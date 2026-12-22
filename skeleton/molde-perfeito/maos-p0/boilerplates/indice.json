@@ -1,0 +1,262 @@
+{
+  "versao": "17/12/2026",
+  "boilerplates": [
+    {
+      "tipo": "site-premio",
+      "variaveis_obrigatorias": [
+        "empresa",
+        "logo",
+        "fotos_reais",
+        "servicos",
+        "cidade",
+        "contato"
+      ],
+      "secoes": [
+        "hero com identidade real",
+        "servicos",
+        "prova e fotos reais",
+        "sobre",
+        "depoimentos reais ou lacuna declarada",
+        "area atendida",
+        "perguntas frequentes",
+        "chamada para contato",
+        "rodape com dados provados"
+      ],
+      "checklist": [
+        "imagem do front primeiro",
+        "logo e fotos reais conferidos",
+        "sem preco no site do cliente",
+        "SEO completo",
+        "mobile conferido",
+        "QA front, texto e identidade"
+      ],
+      "qa": [
+        "qa_front aprovado",
+        "qa_identidade aprovado",
+        "qa_texto com preco proibido aprovado"
+      ],
+      "exemplo_bom": "Empresa com logo e fotos reais provados gerando estrutura completa",
+      "exemplo_ruim": "Preencher com foto generica e preco no site, gerador recusa sem fonte",
+      "camada": "adaptador-operacao",
+      "nucleo_usado": "variavel provada, checklist, QA objetivo, trace"
+    },
+    {
+      "tipo": "pdf-diagnostico",
+      "variaveis_obrigatorias": [
+        "empresa",
+        "logo",
+        "achados_com_evidencia",
+        "oferta_vigente"
+      ],
+      "secoes": [
+        "capa com identidade real",
+        "resumo do diagnostico",
+        "achados com evidencia",
+        "impacto",
+        "plano de correcao",
+        "proximo passo"
+      ],
+      "checklist": [
+        "identidade conferida",
+        "achado ligado a evidencia",
+        "sem promessa proibida",
+        "auditor diferente antes de enviar"
+      ],
+      "qa": [
+        "qa_identidade aprovado",
+        "qa_texto aprovado"
+      ],
+      "exemplo_bom": "Achados com link de evidencia e logo real da fachada",
+      "exemplo_ruim": "Diagnostico generico sem evidencia, gerador recusa sem fonte",
+      "camada": "adaptador-operacao",
+      "nucleo_usado": "variavel provada, checklist, QA objetivo, trace"
+    },
+    {
+      "tipo": "oferta",
+      "variaveis_obrigatorias": [
+        "dor_real",
+        "entrega",
+        "preco_aprovado",
+        "garantia_honesta"
+      ],
+      "secoes": [
+        "dor",
+        "stack de entrega",
+        "preco e condicao",
+        "garantia honesta",
+        "objecoes",
+        "proximo passo com hora"
+      ],
+      "checklist": [
+        "dor com evidencia",
+        "entrega possivel hoje",
+        "escassez so com cota real",
+        "metrica do teste definida"
+      ],
+      "qa": [
+        "qa_texto sem promessa proibida",
+        "policy para gasto e fechamento"
+      ],
+      "exemplo_bom": "Oferta com dor provada em conversa e garantia cumprivel",
+      "exemplo_ruim": "Promessa de resultado garantido, QA reprova",
+      "camada": "adaptador-operacao",
+      "nucleo_usado": "variavel provada, checklist, QA objetivo, trace"
+    },
+    {
+      "tipo": "empresa",
+      "variaveis_obrigatorias": [
+        "nicho",
+        "oferta",
+        "dono",
+        "canal_venda"
+      ],
+      "secoes": [
+        "identidade e dono",
+        "oferta",
+        "funil e mensagens a aprovar",
+        "vigia e fila",
+        "QA e metricas",
+        "rotina do dono"
+      ],
+      "checklist": [
+        "mensagens aprovadas por Thomas antes de ligar",
+        "fila com dono por item",
+        "policy engine ligado",
+        "trace e custo por sucesso"
+      ],
+      "qa": [
+        "contrato de delegacao aprovado",
+        "qa_gate do molde aprovado"
+      ],
+      "exemplo_bom": "Empresa nascendo do molde com dono, oferta e canal provados",
+      "exemplo_ruim": "Empresa generica sem dono nem oferta, gerador recusa",
+      "camada": "nucleo-universal",
+      "nucleo_usado": "variavel provada, checklist, QA objetivo, trace"
+    },
+    {
+      "tipo": "comunidade",
+      "variaveis_obrigatorias": [
+        "publico",
+        "promessa_honesta",
+        "ritual",
+        "moderador"
+      ],
+      "secoes": [
+        "publico e entrada",
+        "ritual recorrente",
+        "regras e moderacao",
+        "conteudo de valor",
+        "metrica de retencao"
+      ],
+      "checklist": [
+        "promessa sem garantia falsa",
+        "moderacao com dono",
+        "dado pessoal protegido"
+      ],
+      "qa": [
+        "qa_texto aprovado",
+        "policy para envio externo"
+      ],
+      "exemplo_bom": "Comunidade com ritual semanal e moderador nomeado",
+      "exemplo_ruim": "Comunidade sem moderador nem ritual, gerador recusa",
+      "camada": "nucleo-universal",
+      "nucleo_usado": "variavel provada, checklist, QA objetivo, trace"
+    },
+    {
+      "tipo": "front",
+      "variaveis_obrigatorias": [
+        "objetivo_tela",
+        "imagem_referencia",
+        "dados_reais"
+      ],
+      "secoes": [
+        "imagem completa primeiro",
+        "estrutura da tela",
+        "estados vazio, erro e sucesso",
+        "mobile",
+        "acessibilidade basica"
+      ],
+      "checklist": [
+        "uma acao por vez",
+        "numero grande, sem overload",
+        "estado testavel com data-testid",
+        "limite visual declarado"
+      ],
+      "qa": [
+        "qa_front aprovado",
+        "print comparado com a referencia"
+      ],
+      "exemplo_bom": "Front fiel a imagem aprovada com dado real",
+      "exemplo_ruim": "Front mocado vendido como vivo, QA e matriz reprovam",
+      "camada": "nucleo-universal",
+      "nucleo_usado": "variavel provada, checklist, QA objetivo, trace"
+    },
+    {
+      "tipo": "backend",
+      "variaveis_obrigatorias": [
+        "entidades",
+        "regras_negocio",
+        "banco"
+      ],
+      "secoes": [
+        "contrato de API",
+        "validacao de entrada",
+        "autorizacao no servidor",
+        "idempotencia",
+        "fila e dead letter",
+        "trace e log sem segredo"
+      ],
+      "checklist": [
+        "dado gravado e relido",
+        "duplicidade travada no banco",
+        "segredo fora do prompt e do log",
+        "rollback ensaiado"
+      ],
+      "qa": [
+        "qa_servidor_sqlite aprovado",
+        "gateway com catalogo e idempotencia"
+      ],
+      "exemplo_bom": "API com idempotencia e leitura de volta provada",
+      "exemplo_ruim": "Retry sem idempotencia duplicando efeito, gateway e fila travam",
+      "camada": "nucleo-universal",
+      "nucleo_usado": "variavel provada, checklist, QA objetivo, trace"
+    },
+    {
+      "tipo": "agente-especialista",
+      "variaveis_obrigatorias": [
+        "nome",
+        "funcao_unica",
+        "dono",
+        "skill_principal",
+        "topologia"
+      ],
+      "secoes": [
+        "identidade e dono",
+        "estado e blackboard",
+        "memoria tipada",
+        "skills e ferramentas com permissao",
+        "ciclos 0 a 6",
+        "verificador independente",
+        "estado honesto"
+      ],
+      "checklist": [
+        "skill antes de persona",
+        "dono unico de escrita",
+        "orcamento e teto anti-loop",
+        "custo por sucesso verificado"
+      ],
+      "qa": [
+        "qa_gate_molde aprovado no manifesto",
+        "contrato de delegacao aprovado"
+      ],
+      "exemplo_bom": "Especialista com fronteira limpa e verificador diferente",
+      "exemplo_ruim": "Persona bonita sem fila, trace nem prova, estado honesto declara",
+      "camada": "nucleo-universal",
+      "nucleo_usado": "variavel provada, checklist, QA objetivo, trace"
+    }
+  ],
+  "camadas": {
+    "nucleo-universal": "estrutura independente de projeto e nicho",
+    "adaptador-operacao": "estrutura comercial da operacao atual sobre o nucleo"
+  }
+}

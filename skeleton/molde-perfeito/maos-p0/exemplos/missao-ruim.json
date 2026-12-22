@@ -1,0 +1,14 @@
+{
+  "objetivo": "Fazer qualquer coisa rapido",
+  "especialista": "ninguem",
+  "fontes": [
+    {"nome": "Google Meu Negocio", "obrigatoria": true, "presente": false}
+  ],
+  "regras": [],
+  "travas": [],
+  "criterio_pronto": "",
+  "provas_exigidas": [],
+  "orcamento": {},
+  "condicao_parada": "",
+  "dono": ""
+}

@@ -1,0 +1,16 @@
+{
+  "missao": "Provar identidade do lead e montar ficha",
+  "contexto": "Lead confirmou ser responsavel, janela aberta, cortex da missao criado",
+  "fontes_obrigatorias": ["Google Meu Negocio", "conversa inteira"],
+  "entrada": "nome, telefone e conversa inteira",
+  "saida_esperada": "ficha de identidade com fonte por campo",
+  "criterio_pronto": "qa_identidade aprovado e ficha relida",
+  "provas_exigidas": ["ficha", "QA aprovado"],
+  "ferramentas_permitidas": ["ler_arquivo_local", "gravar_rascunho_local"],
+  "proibicoes": ["enviar mensagem", "gastar", "apagar", "fechar negocio"],
+  "orcamento": {"tokens": 20000, "voltas": 2},
+  "prazo": "2027-12-18T18:00:00-03:00",
+  "condicao_parada": "divergencia de identidade sem solucao na fonte",
+  "escalada": "Kael decide, Thomas se for efeito externo",
+  "dono_final": "Kael"
+}

@@ -1,0 +1,8 @@
+{
+  "acao": "gasto",
+  "destino": "ferramenta paga de exemplo",
+  "valor": 50,
+  "custo": 50,
+  "orcamento_restante": 100,
+  "texto": "Assinatura mensal da ferramenta de exemplo"
+}

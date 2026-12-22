@@ -1,0 +1,86 @@
+{
+  "versao": "17/12/2026",
+  "skills": [
+    {
+      "nome": "diagnostico",
+      "descricao": "Diagnosticar negocio ou site com fonte, sem inventar achado",
+      "caminho": "diagnostico/SKILL.md",
+      "camada": "nucleo-universal",
+      "nucleo_usado": "contexto, blackboard, contrato, QA, trace"
+    },
+    {
+      "nome": "identidade",
+      "descricao": "Provar identidade real: nome, foto, logo, cor, telefone, endereco",
+      "caminho": "identidade/SKILL.md",
+      "camada": "nucleo-universal",
+      "nucleo_usado": "contexto, blackboard, contrato, QA, trace"
+    },
+    {
+      "nome": "pdf",
+      "descricao": "Montar PDF diagnostico personalizado com identidade real",
+      "caminho": "pdf/SKILL.md",
+      "camada": "adaptador-operacao",
+      "nucleo_usado": "contexto, blackboard, contrato, QA, trace"
+    },
+    {
+      "nome": "site",
+      "descricao": "Construir site premio personalizado, imagem primeiro",
+      "caminho": "site/SKILL.md",
+      "camada": "adaptador-operacao",
+      "nucleo_usado": "contexto, blackboard, contrato, QA, trace"
+    },
+    {
+      "nome": "follow-up",
+      "descricao": "Follow-up por sinal, leve, dentro da janela",
+      "caminho": "follow-up/SKILL.md",
+      "camada": "adaptador-operacao",
+      "nucleo_usado": "contexto, blackboard, contrato, QA, trace"
+    },
+    {
+      "nome": "qa",
+      "descricao": "QA guardiao: matriz mestra, prova clicavel e no servidor",
+      "caminho": "qa/SKILL.md",
+      "camada": "nucleo-universal",
+      "nucleo_usado": "contexto, blackboard, contrato, QA, trace"
+    },
+    {
+      "nome": "pesquisa",
+      "descricao": "Pesquisa profunda com varias fontes e comparacao de alternativas",
+      "caminho": "pesquisa/SKILL.md",
+      "camada": "nucleo-universal",
+      "nucleo_usado": "contexto, blackboard, contrato, QA, trace"
+    },
+    {
+      "nome": "oferta",
+      "descricao": "Montar oferta vendavel com stack, preco e garantia honesta",
+      "caminho": "oferta/SKILL.md",
+      "camada": "adaptador-operacao",
+      "nucleo_usado": "contexto, blackboard, contrato, QA, trace"
+    },
+    {
+      "nome": "call",
+      "descricao": "Call curta de fechamento com hora marcada e proximo passo",
+      "caminho": "call/SKILL.md",
+      "camada": "adaptador-operacao",
+      "nucleo_usado": "contexto, blackboard, contrato, QA, trace"
+    },
+    {
+      "nome": "fechamento",
+      "descricao": "Fechamento com objecao isolada e proximo passo com hora",
+      "caminho": "fechamento/SKILL.md",
+      "camada": "adaptador-operacao",
+      "nucleo_usado": "contexto, blackboard, contrato, QA, trace"
+    },
+    {
+      "nome": "fechamento-missao",
+      "camada": "nucleo-universal",
+      "descricao": "Fechar missao com prova, matriz, trace e proximo passo, sem parcial como pronto",
+      "caminho": "fechamento-missao/SKILL.md",
+      "nucleo_usado": "blackboard, QA, trace, saude"
+    }
+  ],
+  "camadas": {
+    "nucleo-universal": "procedimento independente de projeto, cliente e nicho",
+    "adaptador-operacao": "procedimento da operacao atual sobre o nucleo"
+  }
+}

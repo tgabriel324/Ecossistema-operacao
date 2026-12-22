@@ -1,0 +1,19 @@
+{
+  "objetivo": "Montar diagnostico do cliente com identidade provada",
+  "especialista": "pesquisa-identidade-mercado",
+  "fontes": [
+    {"nome": "Google Meu Negocio", "obrigatoria": true, "referencia": "ficha conferida no cortex da missao"},
+    {"nome": "site atual", "obrigatoria": false, "referencia": "site aberto e registrado"}
+  ],
+  "regras": ["sem fonte para e reporta", "print e evidencia, nunca asset"],
+  "travas": ["qa_identidade", "policy engine", "auditor diferente"],
+  "decisoes": ["Google primeiro na identidade"],
+  "erros_antigos": ["logo de Instagram trocando logo da fachada"],
+  "criterio_pronto": "ficha com fonte por campo e QA aprovado",
+  "provas_exigidas": ["ficha relida", "QA aprovado"],
+  "orcamento": {"tokens": 20000, "custo_reais": 0},
+  "prazo": "2027-12-18T18:00:00-03:00",
+  "condicao_parada": "identidade divergente sem solucao na fonte",
+  "escalada": "Kael, depois Thomas se for dinheiro ou envio fora de padrao",
+  "dono": "Kael"
+}
