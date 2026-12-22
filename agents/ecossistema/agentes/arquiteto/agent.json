@@ -1,0 +1,41 @@
+{
+  "acao_front": "Criar agente novo",
+  "consome": [
+    "agente.solicitado",
+    "erro.repetido"
+  ],
+  "emite": [
+    "agente.criado",
+    "script.promovido"
+  ],
+  "id": "arquiteto",
+  "metrica": "agentes criados aprovados pelo auditor",
+  "missao": "Criar agente especializado a partir do esqueleto mae, com pecas do boilerplate, front, banco, fila, script, wake e teste. Manter o ecossistema coerente.",
+  "nome": "Arquiteto de agentes",
+  "pecas_existentes": [
+    "~/workspace/agente-arquiteto/",
+    "~/workspace/agente-molde-perfeito/",
+    "~/workspace/boilerplate-empresa/BOILERPLATE.md"
+  ],
+  "pecas_proprias": [
+    "gerador de casa",
+    "catalogo de pecas",
+    "mapa de eventos"
+  ],
+  "regras": {
+    "agente.solicitado": {
+      "decisao": "gerar_casa_do_esqueleto",
+      "emite": [
+        "agente.criado"
+      ],
+      "wake": true
+    },
+    "erro.repetido": {
+      "decisao": "transformar_erro_em_script_barato",
+      "emite": [
+        "script.promovido"
+      ],
+      "wake": false
+    }
+  }
+}

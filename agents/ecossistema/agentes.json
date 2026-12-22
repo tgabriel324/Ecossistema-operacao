@@ -1,0 +1,576 @@
+[
+  {
+    "acao_front": "Criar agente novo",
+    "consome": [
+      "agente.solicitado",
+      "erro.repetido"
+    ],
+    "emite": [
+      "agente.criado",
+      "script.promovido"
+    ],
+    "id": "arquiteto",
+    "metrica": "agentes criados aprovados pelo auditor",
+    "missao": "Criar agente especializado a partir do esqueleto mae, com pecas do boilerplate, front, banco, fila, script, wake e teste. Manter o ecossistema coerente.",
+    "nome": "Arquiteto de agentes",
+    "pecas_existentes": [
+      "~/workspace/agente-arquiteto/",
+      "~/workspace/agente-molde-perfeito/",
+      "~/workspace/boilerplate-empresa/BOILERPLATE.md"
+    ],
+    "pecas_proprias": [
+      "gerador de casa",
+      "catalogo de pecas",
+      "mapa de eventos"
+    ],
+    "regras": {
+      "agente.solicitado": {
+        "decisao": "gerar_casa_do_esqueleto",
+        "emite": [
+          "agente.criado"
+        ],
+        "wake": true
+      },
+      "erro.repetido": {
+        "decisao": "transformar_erro_em_script_barato",
+        "emite": [
+          "script.promovido"
+        ],
+        "wake": false
+      }
+    }
+  },
+  {
+    "acao_front": "Auditar entrega",
+    "consome": [
+      "entrega.para_auditar",
+      "peca.barrada",
+      "peca.exemplo_distribuida",
+      "tarefa.atribuida"
+    ],
+    "emite": [
+      "entrega.aprovada",
+      "entrega.reprovada"
+    ],
+    "id": "auditor-guardiao",
+    "metrica": "entregas aprovadas sem furo grave",
+    "missao": "Reprovar meia boca com olho de dono: print comparado, prova no lugar real, dado gravado e relido, parcial nunca vira pronto.",
+    "nome": "Auditor Guardiao",
+    "pecas_existentes": [
+      "~/workspace/guardiao-qualidade-maxima/",
+      "~/workspace/custom-skills/guardiao-qualidade-maxima/",
+      "~/workspace/vektor-guardiao-base-boa/"
+    ],
+    "pecas_proprias": [
+      "checklist de desejo e experiencia",
+      "matriz sim parcial nao",
+      "script de erro repetido"
+    ],
+    "regras": {
+      "entrega.para_auditar": {
+        "decisao": "auditar_com_olho_de_dono",
+        "emite": [
+          "entrega.aprovada"
+        ],
+        "wake": true
+      },
+      "peca.exemplo_distribuida": {
+        "decisao": "registrar_exemplo_ou_tarefa_na_fila",
+        "emite": [],
+        "wake": false
+      },
+      "tarefa.atribuida": {
+        "decisao": "registrar_exemplo_ou_tarefa_na_fila",
+        "emite": [],
+        "wake": false
+      },
+      "peca.barrada": {
+        "decisao": "auditar_peca_barrada_com_olho_de_dono",
+        "emite": [],
+        "wake": true
+      }
+    }
+  },
+  {
+    "acao_front": "Ver gasto e decisoes",
+    "consome": [
+      "cliente.onboarding_concluido",
+      "criativo.aprovado"
+    ],
+    "emite": [
+      "lead.qualificado",
+      "gasto.sem_conversao"
+    ],
+    "id": "gestor-trafego",
+    "metrica": "custo por contato qualificado",
+    "missao": "Google local Search primeiro, Meta com diversidade real de conceito, tracking provado, vigia de gasto, matar manter escalar so com sinal qualificado e aprovacao para gastar.",
+    "nome": "Gestor de trafego",
+    "pecas_existentes": [
+      "~/workspace/gestor-trafego-agente/",
+      "~/workspace/custom-skills/gestor-trafego-cerebro/"
+    ],
+    "pecas_proprias": [
+      "coletor Google Meta",
+      "vigia de gasto e tracking",
+      "detector de fadiga",
+      "calculadora de economia"
+    ],
+    "regras": {
+      "cliente.onboarding_concluido": {
+        "acao": "gastar",
+        "decisao": "preparar_campanha_pausada_para_aprovacao",
+        "emite": [],
+        "wake": true
+      },
+      "criativo.aprovado": {
+        "acao": "gastar",
+        "decisao": "testar_criativo_com_teto",
+        "emite": [
+          "lead.qualificado"
+        ],
+        "wake": false
+      }
+    }
+  },
+  {
+    "acao_front": "Responder lead quente",
+    "consome": [
+      "lead.qualificado",
+      "cliente.respondeu"
+    ],
+    "emite": [
+      "lead.quente",
+      "cliente.fechou",
+      "objecao.repetida"
+    ],
+    "id": "gestor-cliente",
+    "metrica": "tempo de primeira resposta e fechamento",
+    "missao": "Conversa, lead quente, follow-up por sinal, objecao, proposta, fechamento, suporte e renovacao. Gestor digital honesto, nunca afirma ser humano.",
+    "nome": "Gestor de cliente",
+    "pecas_existentes": [
+      "~/workspace/gestor-cliente/",
+      "~/workspace/custom-skills/gestor-cliente-cerebro/"
+    ],
+    "pecas_proprias": [
+      "pipeline de etapas",
+      "rascunho aguardando aprovacao",
+      "classificador de sinal"
+    ],
+    "regras": {
+      "cliente.respondeu": {
+        "decisao": "classificar_sinal_e_preparar_followup",
+        "emite": [],
+        "wake": true
+      },
+      "lead.qualificado": {
+        "decisao": "preparar_primeira_resposta_rascunho",
+        "emite": [
+          "lead.quente"
+        ],
+        "wake": true
+      }
+    }
+  },
+  {
+    "acao_front": "Guiar acessos do cliente",
+    "consome": [
+      "cliente.fechou"
+    ],
+    "emite": [
+      "cliente.onboarding_concluido",
+      "acesso.pendente"
+    ],
+    "id": "gestor-onboarding",
+    "metrica": "onboarding concluido em 48h",
+    "missao": "Cliente passa dominio, BM, pixel, pagina, Instagram, WhatsApp e Google por link guiado, acesso oficial sem senha, cliente dono do ativo.",
+    "nome": "Gestor de onboarding",
+    "pecas_existentes": [
+      "~/workspace/gestor-onboarding/"
+    ],
+    "pecas_proprias": [
+      "link guiado um passo por vez",
+      "conferencia automatica de ativo",
+      "pedido de acesso oficial"
+    ],
+    "regras": {
+      "cliente.fechou": {
+        "decisao": "abrir_link_guiado_de_acessos",
+        "emite": [
+          "acesso.pendente"
+        ],
+        "wake": true
+      }
+    }
+  },
+  {
+    "acao_front": "Destrinchar funil",
+    "consome": [
+      "objecao.repetida",
+      "mercado.sinal"
+    ],
+    "emite": [
+      "criativo.aprovado",
+      "oferta.atualizada"
+    ],
+    "id": "funil-oferta",
+    "metrica": "conversao por etapa do funil",
+    "missao": "Vektor como cerebro de trabalho: benchmarking em camadas, oferta, pagina, copy, VSL, script, proposta e teste A/B com asset visual por no.",
+    "nome": "Funil e oferta",
+    "pecas_existentes": [
+      "~/workspace/benchmarking-auhappy/",
+      "~/workspace/boilerplate-vencedor-nyroh/",
+      "~/workspace/vektor-guardiao-base-boa/"
+    ],
+    "pecas_proprias": [
+      "mapa de funil em camadas",
+      "benchmarking com capa real",
+      "biblioteca de copy e script"
+    ],
+    "regras": {
+      "mercado.sinal": {
+        "decisao": "montar_benchmarking_em_camadas",
+        "emite": [
+          "criativo.aprovado"
+        ],
+        "wake": false
+      },
+      "objecao.repetida": {
+        "decisao": "atualizar_copy_e_script_da_objecao",
+        "emite": [
+          "oferta.atualizada"
+        ],
+        "wake": false
+      }
+    }
+  },
+  {
+    "acao_front": "Produzir entrega do cliente",
+    "consome": [
+      "cliente.onboarding_concluido"
+    ],
+    "emite": [
+      "entrega.para_auditar",
+      "site.publicado"
+    ],
+    "id": "producao-premium",
+    "metrica": "entrega aprovada de primeira pelo auditor",
+    "missao": "Site premio com foto e logo reais, SEO GEO, social media, video e documento com qualidade absurda. Nada generico, nada template no que o cliente ve.",
+    "nome": "Producao premium",
+    "pecas_existentes": [
+      "~/workspace/geo-metodo-nyroh/",
+      "~/workspace/boilerplate-vencedor-nyroh/BOILERPLATE-VENCEDOR.md"
+    ],
+    "pecas_proprias": [
+      "site premio 12 secoes",
+      "metodo GEO",
+      "calendario social"
+    ],
+    "regras": {
+      "cliente.onboarding_concluido": {
+        "decisao": "produzir_site_seo_social_com_identidade_real",
+        "emite": [
+          "entrega.para_auditar"
+        ],
+        "wake": false
+      }
+    }
+  },
+  {
+    "acao_front": "Ver reputacao do cliente",
+    "consome": [
+      "site.publicado",
+      "avaliacao.nova"
+    ],
+    "emite": [
+      "reputacao.alerta",
+      "prova.nova"
+    ],
+    "id": "reputacao",
+    "metrica": "nota, volume de avaliacao real e posicao local",
+    "missao": "Google Meu Negocio arrumado, avaliacao real pedida do jeito certo, resposta a negativa, prova e IA indicando a empresa. Sem review gating, sem avaliacao falsa.",
+    "nome": "Reputacao",
+    "pecas_existentes": [
+      "~/workspace/geo-metodo-nyroh/METODO-GEO-NYROH.md"
+    ],
+    "pecas_proprias": [
+      "plano de nota",
+      "pedido de avaliacao real",
+      "resposta a avaliacao"
+    ],
+    "regras": {
+      "avaliacao.nova": {
+        "decisao": "responder_avaliacao_com_cuidado",
+        "emite": [],
+        "wake": true
+      },
+      "site.publicado": {
+        "decisao": "arrumar_google_e_pedir_avaliacao_real",
+        "emite": [
+          "prova.nova"
+        ],
+        "wake": false
+      }
+    }
+  },
+  {
+    "acao_front": "Ver recebido e margem",
+    "consome": [
+      "cliente.fechou",
+      "pagamento.venceu"
+    ],
+    "emite": [
+      "pagamento.confirmado",
+      "inadimplencia.alerta"
+    ],
+    "id": "financeiro-cobranca",
+    "metrica": "recebido, margem e inadimplencia",
+    "missao": "Contrato, pagamento, inadimplencia, margem por cliente, custo de operacao e alerta de prejuizo. Kael prepara, Thomas clica no dinheiro.",
+    "nome": "Financeiro e cobranca",
+    "pecas_existentes": [
+      "~/workspace/nyroh-sistema-documentacao/"
+    ],
+    "pecas_proprias": [
+      "regua de cobranca",
+      "margem por cliente",
+      "alerta de inadimplencia"
+    ],
+    "regras": {
+      "cliente.fechou": {
+        "acao": "fechar_negocio",
+        "decisao": "gerar_contrato_e_cobranca_para_aprovacao",
+        "emite": [],
+        "wake": true
+      },
+      "pagamento.venceu": {
+        "decisao": "preparar_lembrete_de_cobranca",
+        "emite": [
+          "inadimplencia.alerta"
+        ],
+        "wake": true
+      }
+    }
+  },
+  {
+    "acao_front": "Salvar cliente em risco",
+    "consome": [
+      "pagamento.confirmado",
+      "cliente.insatisfeito"
+    ],
+    "emite": [
+      "renovacao.pronta",
+      "risco.cancelamento"
+    ],
+    "id": "suporte-sucesso",
+    "metrica": "retencao e indicacao",
+    "missao": "Cliente travado, entrega atrasada, satisfacao, renovacao, indicacao e risco de cancelamento antes de virar cancelamento.",
+    "nome": "Suporte e sucesso",
+    "pecas_existentes": [
+      "~/workspace/custom-skills/gestor-cliente-cerebro/"
+    ],
+    "pecas_proprias": [
+      "sinal de risco",
+      "check-in de resultado",
+      "plano de renovacao"
+    ],
+    "regras": {
+      "cliente.insatisfeito": {
+        "decisao": "abrir_recuperacao_com_dono_e_prazo",
+        "emite": [
+          "risco.cancelamento"
+        ],
+        "wake": true
+      },
+      "pagamento.confirmado": {
+        "decisao": "agendar_checkin_de_resultado",
+        "emite": [],
+        "wake": false
+      }
+    }
+  },
+  {
+    "acao_front": "Ver o que esta funcionando",
+    "consome": [
+      "lead.quente",
+      "risco.cancelamento",
+      "prova.nova"
+    ],
+    "emite": [
+      "mercado.sinal",
+      "aprendizado.promovido"
+    ],
+    "id": "dados-aprendizado",
+    "metrica": "aprendizado promovido com prova",
+    "missao": "Correlacao por nicho, cidade, oferta, criativo, objecao e fechamento. O que funciona num cliente melhora todos, sem inventar numero.",
+    "nome": "Dados e aprendizado",
+    "pecas_existentes": [
+      "~/workspace/armazem-conversas/",
+      "~/workspace/boilerplate-empresa/BOILERPLATE.md"
+    ],
+    "pecas_proprias": [
+      "correlacao por nicho",
+      "biblioteca de aprendizado",
+      "alerta de padrao"
+    ],
+    "regras": {
+      "lead.quente": {
+        "decisao": "registrar_origem_e_qualidade_do_lead",
+        "emite": [],
+        "wake": false
+      },
+      "prova.nova": {
+        "decisao": "promover_prova_para_biblioteca",
+        "emite": [
+          "aprendizado.promovido"
+        ],
+        "wake": false
+      },
+      "risco.cancelamento": {
+        "decisao": "correlacionar_motivo_de_risco",
+        "emite": [
+          "mercado.sinal"
+        ],
+        "wake": false
+      }
+    }
+  },
+  {
+    "acao_front": "Ver fila e fogo",
+    "consome": [
+      "agente.criado",
+      "entrega.reprovada",
+      "gasto.sem_conversao",
+      "peca.distribuida",
+      "peca.exemplo_distribuida",
+      "tarefa.atribuida"
+    ],
+    "emite": [
+      "tarefa.atribuida",
+      "fogo.alerta"
+    ],
+    "id": "operacao-fila",
+    "metrica": "fila sem item vencido sem dono",
+    "missao": "Quem faz o que, prazo, dono unico de escrita, gargalo, substituto, plantao e wake so no fogo. Um item travado nao trava a operacao.",
+    "nome": "Operacao e fila",
+    "pecas_existentes": [
+      "~/workspace/agente-molde-perfeito/maos-p0/"
+    ],
+    "pecas_proprias": [
+      "fila com dono e prazo",
+      "detector de gargalo",
+      "plantao e substituto"
+    ],
+    "regras": {
+      "agente.criado": {
+        "decisao": "registrar_agente_na_fila_e_plantao",
+        "emite": [
+          "tarefa.atribuida"
+        ],
+        "wake": false
+      },
+      "entrega.reprovada": {
+        "decisao": "devolver_para_correcao_com_dono_e_prazo",
+        "emite": [
+          "tarefa.atribuida"
+        ],
+        "wake": true
+      },
+      "gasto.sem_conversao": {
+        "decisao": "acordar_gestor_e_pausar_por_aprovacao",
+        "emite": [
+          "fogo.alerta"
+        ],
+        "wake": true
+      },
+      "peca.exemplo_distribuida": {
+        "decisao": "registrar_exemplo_ou_tarefa_na_fila",
+        "emite": [],
+        "wake": false
+      },
+      "tarefa.atribuida": {
+        "decisao": "registrar_exemplo_ou_tarefa_na_fila",
+        "emite": [],
+        "wake": false
+      },
+      "peca.distribuida": {
+        "decisao": "registrar_peca_distribuida_e_acompanhar",
+        "emite": [],
+        "wake": false
+      }
+    }
+  },
+  {
+    "acao_front": "Distribuir peca nova",
+    "consome": [
+      "peca.nova",
+      "boilerplate.atualizado",
+      "peca.conflito",
+      "distribuicao.rollback"
+    ],
+    "emite": [
+      "peca.distribuida",
+      "peca.barrada",
+      "peca.conflito",
+      "peca.exemplo_distribuida",
+      "tarefa.atribuida"
+    ],
+    "id": "bibliotecario-distribuidor",
+    "metrica": "pecas distribuidas aprovadas sem peca ruim promovida",
+    "missao": "Pegar peca nova ou melhorada do boilerplate organizado a noite, classificar por agente destino, versao, compatibilidade e risco, instalar em candidato pelo arquiteto, aprovar pelo Guardiao com teste print dado relido e auditor diferente, promover com rollback e barrar peca ruim. Wake so no importante.",
+    "nome": "Bibliotecario distribuidor de pecas",
+    "pecas_existentes": [
+      "~/workspace/boilerplate-empresa/BOILERPLATE.md",
+      "~/workspace/agente-arquiteto/",
+      "~/workspace/guardiao-qualidade-maxima/",
+      "~/workspace/agente-molde-perfeito/"
+    ],
+    "pecas_proprias": [
+      "vigia de boilerplate por secao e hash",
+      "catalogo de pecas por agente destino",
+      "candidato separado com ponteiro de versao",
+      "rollback para versao anterior guardada"
+    ],
+    "regras": {
+      "boilerplate.atualizado": {
+        "decisao": "distribuir_para_candidato_com_guardiao",
+        "emite": [
+          "peca.distribuida"
+        ],
+        "wake": false
+      },
+      "distribuicao.rollback": {
+        "decisao": "voltar_versao_anterior_guardada",
+        "emite": [
+          "peca.distribuida"
+        ],
+        "wake": false
+      },
+      "peca.conflito": {
+        "decisao": "julgar_conflito_de_versao",
+        "emite": [],
+        "wake": true
+      },
+      "peca.nova": {
+        "decisao": "distribuir_para_candidato_com_guardiao",
+        "emite": [
+          "peca.distribuida"
+        ],
+        "wake": false
+      },
+      "peca.barrada": {
+        "decisao": "auditar_peca_barrada",
+        "emite": [],
+        "wake": true
+      },
+      "peca.exemplo_distribuida": {
+        "decisao": "registrar_exemplo",
+        "emite": [],
+        "wake": false
+      },
+      "tarefa.atribuida": {
+        "decisao": "registrar_tarefa",
+        "emite": [],
+        "wake": false
+      }
+    }
+  }
+]

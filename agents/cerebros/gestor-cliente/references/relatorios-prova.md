@@ -1,0 +1,16 @@
+# Relatorios e prova de valor
+
+## Principio
+Relatorio bom separa fato, interpretacao, incerteza e decisao. Fato e numero com fonte, periodo e denominador. Interpretacao e o que pode significar. Incerteza e o que ainda nao da para saber. Decisao e manter, corrigir, pausar ou escalar, com dono, prazo, verba e criterio de revisao. CRM e verdade de dinheiro e relacionamento, plataforma e gasto, entrega e evento da plataforma, divergencia registrada e investigada, nunca escondida para embelezar.
+
+## Semanal de uma pagina
+Cliente, periodo, responsavel, verba investida, objetivo da semana. Numeros principais: impressao e clique quando relevantes, lead ou conversa, qualificado, agendamento ou proposta, venda confirmada no CRM, receita confirmada quando confiavel, CPL, custo por qualificado, custo por agendamento, CAC so com venda confirmada suficiente. Teste: hipotese, criativo, publico ou canal, verba, resultado e decisao. Leitura honesta com amostra pequena, divergencia plataforma e CRM, ausencia de venda sem causa unica provada, capacidade perto do limite. Decisao e proximo movimento, dono, prazo, dependencia dela e risco.
+Linguagem correta: CPL caiu mas qualidade ainda nao confirmada, amostra pequena nao prova criativo melhor, plataforma e CRM divergem e investigacao aberta, sem venda pode ser oferta, atendimento, preco, maturacao ou registro, custo melhorou mas agenda limita escala.
+
+## Mensal de uma pagina
+Cliente, mes, verba total, receita confirmada no CRM ou nao confirmada, objetivo. Funil: lead, qualificado, agendamento ou proposta, venda, taxa de qualificacao, agendamento e fechamento, ticket confirmado, CPL, custo por qualificado, agendamento e CAC. Comparacao honesta com mes anterior, meta e premissa, canal de volume, canal de qualidade, criativo de resposta, criativo de venda ou agendamento com dado, mudanca de preco, agenda, sazonalidade e atendimento.
+Economia: LTGP premissa, CAC observado, relacao LTGP e CAC com aviso se LTGP e estimativa, margem conhecida ou desconhecida, ponto de equilibrio de CPL ou CAC, conta saudavel, observacao, correcao ou inviavel no desenho atual. Qualidade e operacao: primeira resposta, lead sem retorno, registro incompleto, reclamacao, capacidade restante e risco. Decisao do mes seguinte: continuar, corrigir oferta, criativo, canal ou atendimento, reduzir, pausar, escalar com limite ou trocar objetivo.
+
+## Prova de entrega e de valor
+Prova de entrega: link publicado, print datado, campanha com identificador, objetivo, area e orcamento, post agendado, acesso recebido e pendente, teste de WhatsApp, formulario, ligacao e link, arquivo e versao. Prova de valor: entregue no periodo, mudanca observavel, numero real com fonte e periodo, problema corrigido, o que nao deu resultado, proximo passo, risco de parar sem exagero. Nao atribuir venda sem rastreio ou confirmacao dela, correlacao nao e causa, sem linha de base marcar sem comparacao valida, periodo parcial nao compara com completo sem aviso, vaidade nao substitui contato, venda, margem e retencao.
+Antes de enviar relatorio: numero bate com fonte, periodo certo, cliente certo, preco e verba certos, promessa proibida ausente, divergencia explicada, proxima acao com dono e data, aprovacao quando houver preco, renovacao, desconto ou crise. Relatorio mensal com auditoria total ate operacao provar estabilidade.

@@ -1,0 +1,1 @@
+peca vigia-gasto-trafego versao 1.0.0 hash_conteudo d85fb24169730befaaf75c5071dfac035a8b36f9be2574a2d5ce03270fbed33b auditor auditor-guardiao teste exemplo aprovado, caso bom e caso ruim conferidos

@@ -1,0 +1,25 @@
+# Meta Ads, janela 17/10 a 17/12/2026
+
+Fontes chave: Engineering at Meta Andromeda 28/10/2026 artigo oficial, Meta for Business 28/10/2026, GEM 13/10/2026 fora da janela por 4 dias como fundamento, Jon Loomer 08/12/2026, Foxwell novembro 2026, Dara Denney transcricao de terceiros sem data exata, Pedro Sobral Live 414 descricao sem transcricao, Tiago Tessmann descricao e capitulos crawl 21/11/2026.
+
+## Fatos
+- Andromeda e recuperacao, primeira etapa, reduz milhoes de anuncios elegiveis a poucos milhares antes de ranking e leilao. Meta relata pontuar mais de 1 bilhao de anuncios por segundo em servidor GPU e ganho autorreportado de 2,4% em conversoes no Facebook desde 2025 [selo: conferir fonte oficial antes de usar em proposta]. Sem botao Andromeda, sem opt in. Andromeda 2.0 nao e nome oficial nos textos abertos.
+- GEM e modelo central de ranking, diferente de Andromeda, ganho autorreportado sem baseline publico para conta local.
+- Maior lance nao ganha sozinho. Qualidade pos clique conta. Advantage+ virou padrao em vendas, app e leads. Interesse, idade e genero viram sugestao cada vez mais. Controle manual de posicionamento saindo em liberacao gradual, conferir na conta.
+- Aprendizado limitado gira em torno de 50 eventos de otimizacao na semana apos edicao significativa [selo: conferir fonte oficial antes de usar em proposta]. Orientacao, nao lei de lucro.
+- Meta nao publica numero minimo de criativos nem limiar de similaridade. Frases como precisa 50 criativos ou similaridade acima de 60% pune sao hype sem prova oficial.
+
+## Estrategia
+- Estrutura simples: uma campanha por objetivo e oferta, um conjunto amplo por geografia em orcamento pequeno, conceitos realmente diferentes.
+- Diversidade real: mudar pessoa, cenario, formato, angulo, prova e promessa. Trocar legenda, musica, headline ou corte do mesmo ensaio nao cria alcance novo segundo Foxwell e agrupamento de criativos parecidos citado da Meta.
+- Regra que cede: quantidade de criativo cede, orcamento manda. Conceitos ativos maximos igual orcamento da janela de leitura dividido por 1 a 2 vezes o CPA alvo do evento de otimizacao, arredondando para baixo e usando 2 vezes em conta pequena. Biblioteca preparada pode ser maior, ativo e so o que a verba alimenta. Se a verba diaria nao sustenta 4 conceitos, rodar 2 ou 3 em sequencia, nunca 8 famintos. Exemplo Lara, teto otimista rotulado CPL maximo R$ 25,50, manchete manual de R$ 12,75 a R$ 19,13 e portanto ainda mais restritiva e verba R$ 30 por dia: janela de 3 dias igual R$ 90, dividido por 2 vezes R$ 25,50 igual 1,7, logo 1 a 2 conceitos ativos por vez, o terceiro entra em sequencia depois da leitura ou da morte de um deles. Para sustentar 4 conceitos nessa conta seriam cerca de R$ 204 na janela, perto de R$ 68 por dia. Faixas antigas de 4 a 8 no local pequeno, 8 a 15 no medio e 15 a 40 em escala e-commerce valem so como teto de biblioteca quando a formula acima sustenta, nunca como piso.
+- Broad com travas duras: geografia, raio, idade legal, exclusao de cliente, idioma. Interesse como sugestao em nicho raro, nao parede.
+- Evento certo: conversa qualificada, lead qualificado, agendamento ou compra. WhatsApp com API oficial: salvar ctwa_clid do webhook, devolver LeadSubmitted, QualifiedLead e Purchase via CAPI for Business Messaging. Sem API oficial: sinal degradado, nao prometer ctwa_clid, fallback por hash com consentimento e CRM manual reconciliado.
+- Lead Ads com pergunta de qualificacao: cidade, servico, prazo, faixa quando fizer sentido. Teste de preferencia de qualidade relatado em dezembro, conferir na conta.
+- Auditoria semanal de IA criativa: Advantage+ creative, texto gerado, expansao, fundo, overlay, traducao. Loomer 08/12/2026 relatou texto de IA aparecendo mesmo desligado. Breakdown por texto, reconstruir do zero se aparecer copy nao aprovada, nao duplicar anuncio suspeito.
+- Formato nativo: 9:16 Reels e Stories, 4:5 Feed, legenda queimada, prova sem som.
+- Remarketing amplo e enxuto em conta pequena, exclusao de cliente, criativo de prova e objecao. E-commerce com catalogo e volume pode absorver parte em Advantage+ Sales.
+- Atribuicao: julgar por CRM, conversa qualificada, agendamento e receita. Mudanca de contagem pode simular queda.
+
+## Fadiga e escala
+Fadiga nao e numero magico de frequencia. Cruzar frequencia, CTR, CPM e CPA. Local pequeno: frequencia 7 dias acima de 3 a 4 [selo: conferir fonte oficial antes de usar em proposta], CTR caindo mais de 20% [selo: conferir fonte oficial antes de usar em proposta] e CPA subindo juntos pedem conceito novo. Padrao conta pequena: subir 20% por degrau a cada 48 a 72 horas, so com CRM confirmando custo qualificado ou venda dentro da meta, taxa de qualificacao estavel e capacidade de atendimento e entrega. Usar 15% quando volume e baixo, ciclo de fechamento e longo, qualidade oscila, ticket e alto com poucas vendas ou capacidade esta apertada. Usar 30% so fora do padrao de conta pequena: volume diario consistente, varias vendas confirmadas no CRM, qualidade estavel por ciclo semanal completo e capacidade folgada. Nunca 30% por um dia bom. Nao escalar por um dia bom.

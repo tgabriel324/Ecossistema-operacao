@@ -1,0 +1,75 @@
+{
+  "acao_front": "Distribuir peca nova",
+  "consome": [
+    "peca.nova",
+    "boilerplate.atualizado",
+    "peca.conflito",
+    "distribuicao.rollback"
+  ],
+  "emite": [
+    "peca.distribuida",
+    "peca.barrada",
+    "peca.conflito",
+    "peca.exemplo_distribuida",
+    "tarefa.atribuida"
+  ],
+  "id": "bibliotecario-distribuidor",
+  "metrica": "pecas distribuidas aprovadas sem peca ruim promovida",
+  "missao": "Pegar peca nova ou melhorada do boilerplate organizado a noite, classificar por agente destino, versao, compatibilidade e risco, instalar em candidato pelo arquiteto, aprovar pelo Guardiao com teste print dado relido e auditor diferente, promover com rollback e barrar peca ruim. Wake so no importante.",
+  "nome": "Bibliotecario distribuidor de pecas",
+  "pecas_existentes": [
+    "~/workspace/boilerplate-empresa/BOILERPLATE.md",
+    "~/workspace/agente-arquiteto/",
+    "~/workspace/guardiao-qualidade-maxima/",
+    "~/workspace/agente-molde-perfeito/"
+  ],
+  "pecas_proprias": [
+    "vigia de boilerplate por secao e hash",
+    "catalogo de pecas por agente destino",
+    "candidato separado com ponteiro de versao",
+    "rollback para versao anterior guardada"
+  ],
+  "regras": {
+    "boilerplate.atualizado": {
+      "decisao": "distribuir_para_candidato_com_guardiao",
+      "emite": [
+        "peca.distribuida"
+      ],
+      "wake": false
+    },
+    "distribuicao.rollback": {
+      "decisao": "voltar_versao_anterior_guardada",
+      "emite": [
+        "peca.distribuida"
+      ],
+      "wake": false
+    },
+    "peca.conflito": {
+      "decisao": "julgar_conflito_de_versao",
+      "emite": [],
+      "wake": true
+    },
+    "peca.nova": {
+      "decisao": "distribuir_para_candidato_com_guardiao",
+      "emite": [
+        "peca.distribuida"
+      ],
+      "wake": false
+    },
+    "peca.barrada": {
+      "decisao": "auditar_peca_barrada",
+      "emite": [],
+      "wake": true
+    },
+    "peca.exemplo_distribuida": {
+      "decisao": "registrar_exemplo",
+      "emite": [],
+      "wake": false
+    },
+    "tarefa.atribuida": {
+      "decisao": "registrar_tarefa",
+      "emite": [],
+      "wake": false
+    }
+  }
+}

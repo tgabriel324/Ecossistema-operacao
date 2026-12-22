@@ -1,0 +1,22 @@
+{
+  "id": "vigia-gasto-trafego",
+  "titulo": "Vigia de gasto do gestor de trafego",
+  "versao": "1.0.0",
+  "destinos": [
+    "gestor-trafego"
+  ],
+  "compativel_com": [
+    "gestor-trafego"
+  ],
+  "risco": "medio",
+  "hash_conteudo": "d85fb24169730befaaf75c5071dfac035a8b36f9be2574a2d5ce03270fbed33b",
+  "construtor": "frente-bibliotecario",
+  "auditor": "auditor-guardiao",
+  "teste": {
+    "resultado": "aprovado",
+    "evidencia": "evidencia-teste.txt"
+  },
+  "print": "print-peca.png",
+  "dado_gravado_e_relido": true,
+  "exemplo": true
+}

@@ -1,0 +1,51 @@
+{
+  "acao_front": "Auditar entrega",
+  "consome": [
+    "entrega.para_auditar",
+    "peca.barrada",
+    "peca.exemplo_distribuida",
+    "tarefa.atribuida"
+  ],
+  "emite": [
+    "entrega.aprovada",
+    "entrega.reprovada"
+  ],
+  "id": "auditor-guardiao",
+  "metrica": "entregas aprovadas sem furo grave",
+  "missao": "Reprovar meia boca com olho de dono: print comparado, prova no lugar real, dado gravado e relido, parcial nunca vira pronto.",
+  "nome": "Auditor Guardiao",
+  "pecas_existentes": [
+    "~/workspace/guardiao-qualidade-maxima/",
+    "~/workspace/custom-skills/guardiao-qualidade-maxima/",
+    "~/workspace/vektor-guardiao-base-boa/"
+  ],
+  "pecas_proprias": [
+    "checklist de desejo e experiencia",
+    "matriz sim parcial nao",
+    "script de erro repetido"
+  ],
+  "regras": {
+    "entrega.para_auditar": {
+      "decisao": "auditar_com_olho_de_dono",
+      "emite": [
+        "entrega.aprovada"
+      ],
+      "wake": true
+    },
+    "peca.exemplo_distribuida": {
+      "decisao": "registrar_exemplo_ou_tarefa_na_fila",
+      "emite": [],
+      "wake": false
+    },
+    "tarefa.atribuida": {
+      "decisao": "registrar_exemplo_ou_tarefa_na_fila",
+      "emite": [],
+      "wake": false
+    },
+    "peca.barrada": {
+      "decisao": "auditar_peca_barrada_com_olho_de_dono",
+      "emite": [],
+      "wake": true
+    }
+  }
+}

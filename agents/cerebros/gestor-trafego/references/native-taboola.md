@@ -1,0 +1,20 @@
+# Native, Taboola, Outbrain e MGID, janela 17/10 a 17/12/2026
+
+Fontes chave: Realize Taboola ajuda oficial atualizada 14/12/2026 e politicas dezembro 2026, Marcel Sattler video 13/11/2026 transcricao lida e artigos atualizados 02/12/2026, Wevion novembro e dezembro, Native Ad Specialist atualizado 20/11/2026, SpyFlux dados ate 07/11/2026, NutraStar 07/12/2026, SimpleAds Brasil novembro 2026. Video PT datavel na janela nao provado. CPC e CPA Brasil por nicho nao achados com confianca.
+
+## Veredito
+Native discovery compra atencao fria em portal. Intencao baixa, segmentacao ampla, headline e thumbnail como segmentacao, advertorial como ponte, publico leitor de portal. Nao e canal de inicio. E escala para oferta provada nacional, ticket ou LTV alto, margem, advertorial, tracking server side e caixa de teste.
+Nao serve agora para Nyroh R$ 380, Lara, servico local pequeno. Pode servir ecom DTC, infoproduto nacional, lead gen nacional, financas e seguro com compliance, saude e beleza DTC dentro da regra.
+
+## Plataformas
+- Taboola Realize: Maximize Conversions com SmartBid, orcamento diario recomendado pelo menos 10 vezes CPA [selo: conferir fonte oficial antes de usar em proposta], FAQ 10 a 15 vezes ou 50 dolares se CPA menor que 5 [selo: conferir fonte oficial antes de usar em proposta]. Aprendizado 2 a 5 dias [selo: conferir fonte oficial antes de usar em proposta]. Target CPA depois de pelo menos 50 conversoes em 7 dias [selo: conferir fonte oficial antes de usar em proposta] e CPA estabilizado. Ajuste com 48 horas para avaliar.
+- Outbrain dentro da Teads: Conversion Bid Strategy, guia cita orcamento pelo menos 3 vezes CPA [selo: conferir fonte oficial antes de usar em proposta] e Target ROAS com pelo menos 8 conversoes por semana [selo: conferir fonte oficial antes de usar em proposta]. Portal premium, revisao rigida, volume em queda citado.
+- MGID: deposito minimo 100 dolares [selo: conferir fonte oficial antes de usar em proposta], recomendado 650 [selo: conferir fonte oficial antes de usar em proposta], campanha minima 50 [selo: conferir fonte oficial antes de usar em proposta] citados por guias que conferiram oficial em novembro. CPC pre pago, CPA Tune e lance, nao pagamento por acao. Entrada barata, qualidade desigual, blacklist necessaria.
+- Inventario tradicional encolhendo e consolidando segundo estudo citado em 07/12/2026, impressoes EUA Taboola menos 27% [selo: conferir fonte oficial antes de usar em proposta], Outbrain menos 72% [selo: conferir fonte oficial antes de usar em proposta], Teads mais 155% [selo: conferir fonte oficial antes de usar em proposta] em periodo amplo. Nao construir dependencia.
+
+## Matematica
+CPC maximo igual CPA alvo vezes taxa clique advertorial para oferta vezes taxa conversao oferta. Exemplo ecom CPA 120, advertorial 25%, oferta 4%, CPC maximo 1,20. Nyroh manchete manual CAC maximo de 44,33 a 66,50, clique para conversa qualificada 2%, fechamento 10%, CPC maximo de 0,09 a 0,13, ainda sem geo local. Teto otimista rotulado 3 para 1, CAC 88,67, daria CPC maximo perto de 0,18, nao usar como manchete. Se nao sustenta 10 vezes CPA por dia na Taboola, nao esta testando, esta comprando amostra pequena.
+
+## Teste quando fizer sentido
+Pre requisitos: oferta ja vendeu fora, CPA com margem reembolso taxa imposto producao, pixel e server side, advertorial identificado, caixa com perda maxima, producao semanal. Uma rede, um pais, um idioma, um dispositivo por campanha. Tres angulos, 3 headlines vezes 3 thumbnails por angulo, 2 a 3 advertorials no vencedor inicial. Ler CTR, tempo e rolagem, clique CTA, conversao oferta, CPA margem, qualidade pos clique. Bloquear publisher com gasto 2,5 a 3 vezes CPA sem converter, excecao fraude obvia.
+Advertorial: selo Publicidade ou Conteudo patrocinado visivel no topo, CDC artigo 36 e CONAR artigos 28 e 30 citados para Brasil, headline congruente, problema, tentativas, mecanismo, prova com fonte, objecoes, oferta e condicao, para quem nao serve. Sem masthead falso, celebridade falsa, depoimento inventado, comentario falso, promessa de cura ou ganho.

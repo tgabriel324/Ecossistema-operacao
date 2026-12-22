@@ -1,0 +1,46 @@
+{
+  "acao_front": "Ver o que esta funcionando",
+  "consome": [
+    "lead.quente",
+    "risco.cancelamento",
+    "prova.nova"
+  ],
+  "emite": [
+    "mercado.sinal",
+    "aprendizado.promovido"
+  ],
+  "id": "dados-aprendizado",
+  "metrica": "aprendizado promovido com prova",
+  "missao": "Correlacao por nicho, cidade, oferta, criativo, objecao e fechamento. O que funciona num cliente melhora todos, sem inventar numero.",
+  "nome": "Dados e aprendizado",
+  "pecas_existentes": [
+    "~/workspace/armazem-conversas/",
+    "~/workspace/boilerplate-empresa/BOILERPLATE.md"
+  ],
+  "pecas_proprias": [
+    "correlacao por nicho",
+    "biblioteca de aprendizado",
+    "alerta de padrao"
+  ],
+  "regras": {
+    "lead.quente": {
+      "decisao": "registrar_origem_e_qualidade_do_lead",
+      "emite": [],
+      "wake": false
+    },
+    "prova.nova": {
+      "decisao": "promover_prova_para_biblioteca",
+      "emite": [
+        "aprendizado.promovido"
+      ],
+      "wake": false
+    },
+    "risco.cancelamento": {
+      "decisao": "correlacionar_motivo_de_risco",
+      "emite": [
+        "mercado.sinal"
+      ],
+      "wake": false
+    }
+  }
+}

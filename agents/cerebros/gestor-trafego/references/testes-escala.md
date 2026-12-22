@@ -1,0 +1,20 @@
+# Testes, matar manter escalar
+
+## Pre registro obrigatorio
+Hipotese, variavel unica, metrica primaria custo qualificado ou venda, custo alvo, gasto maximo, amostra minima, data leitura, janela ciclo, regra matar, regra manter, regra escalar, dono. Sem isso resultado vira narrativa.
+
+## Orcamento teste
+Nasce de CPL ou CPA alvo e leads para julgar, nao valor redondo. Numero de conceitos ativos nasce da mesma conta: orcamento da janela de leitura dividido por 1 a 2 vezes o CPA alvo, orcamento manda e quantidade de criativo cede. Google cliques dia e demanda cidade. Meta evento alvo vezes 50 dividido 7 para referencia sair aprendizado, conta pequena aceita aprendizado limitado e julga CRM 14 a 28 dias. Demand Gen e Taboola referencia 10 vezes CPA dia mostra que nao e teste barato. TikTok minimo plataforma nao e orcamento que aprende, conferir tela.
+
+## Matar
+Gasto 2 a 3 vezes CPA alvo sem qualificado e termos ou qualidade errados. Clique sem conversa repetido indica filtro fraco ou oferta confusa. Lead barato fora area, sem data, sem servico, sem resposta, mata por qualidade mesmo CPA bonito. Hook video abaixo 20% [selo: conferir fonte oficial antes de usar em proposta] apos 2.000 impressoes [selo: conferir fonte oficial antes de usar em proposta] e CTR metade dos outros, recortar ou matar. Fraude obvia, bot, pais errado, tempo pagina zero, corta sem esperar.
+
+## Manter e iterar
+CPA dentro alvo ou ate 20% acima com qualidade boa e tendencia estavel 3 dias. Hook bom hold fraco, cortar corpo e prova cedo. Hook fraco CVR bom, trocar 3 primeiros segundos. CTR bom CVR fraco, corrigir oferta pagina preco area WhatsApp lento. Nao editar todo dia, nao trocar orcamento publico criativo pagina juntos.
+
+## Escalar
+Padrao conta pequena: subir 20% por degrau a cada 48 a 72 horas, so com CRM confirmando custo qualificado ou venda dentro da meta, taxa de qualificacao estavel e capacidade de atendimento e entrega. Usar 15% quando volume e baixo, ciclo de fechamento e longo, qualidade oscila, ticket e alto com poucas vendas ou capacidade esta apertada. Usar 30% so fora do padrao de conta pequena: volume diario consistente, varias vendas confirmadas no CRM, qualidade estavel por ciclo semanal completo e capacidade folgada. Nunca 30% por um dia bom. Vale para Meta, video e geral, sem faixa solta por canal. Ciclo de fechamento longo alonga a observacao para 3 a 7 dias antes do proximo degrau. Duplicar vencedor para novo angulo rosto formato antes fadigar. Escalar primeiro intencao provada, cidade ou servico vizinho com landing propria, depois broad AI Max PMax camada separada.
+Fadiga: frequencia, CTR, CPM, hook e CPA juntos. Refresh hook e formato mantendo angulo, original continua ate leitura confirmar queda.
+
+## Contradicoes resolvidas
+Broad contra interesse: broad com sinal e criativo filtro, sugestao estreita nicho raro ou curioso demais. Muitos criativos contra poucos: Regra que cede: quantidade de criativo cede, orcamento manda. Conceitos ativos maximos igual orcamento da janela de leitura dividido por 1 a 2 vezes o CPA alvo do evento de otimizacao, arredondando para baixo e usando 2 vezes em conta pequena. Biblioteca preparada pode ser maior, ativo e so o que a verba alimenta. Se a verba diaria nao sustenta 4 conceitos, rodar 2 ou 3 em sequencia, nunca 8 famintos. Exemplo Lara, teto otimista rotulado CPL maximo R$ 25,50, manchete manual de R$ 12,75 a R$ 19,13 e portanto ainda mais restritiva e verba R$ 30 por dia: janela de 3 dias igual R$ 90, dividido por 2 vezes R$ 25,50 igual 1,7, logo 1 a 2 conceitos ativos por vez, o terceiro entra em sequencia depois da leitura ou da morte de um deles. Para sustentar 4 conceitos nessa conta seriam cerca de R$ 204 na janela, perto de R$ 68 por dia. Advantage contra manual: sinal limpo automacao, isolamento e geo fina manual. Estatico contra video: trabalho decide. Landing contra WhatsApp: ticket e qualificacao decidem, hibrido padrao. Maximizar cliques contra conversoes: historico volume tracking decidem. Native barato contra premium: oferta provada e objetivo decidem, sem prova nenhum.

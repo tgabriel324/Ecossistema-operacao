@@ -1,0 +1,31 @@
+{
+  "id": "vigia-gasto-trafego",
+  "titulo": "Vigia de gasto do gestor de trafego",
+  "versao": "1.0.0",
+  "destinos": [
+    "gestor-trafego",
+    "operacao-fila"
+  ],
+  "compativel_com": [
+    "gestor-trafego",
+    "operacao-fila"
+  ],
+  "risco": "medio",
+  "conteudo": "# Vigia de gasto do gestor de trafego, exemplo marcado\n\nScript barato confere gasto, clique e custo por contato qualificado\ndo gestor de trafego. Wake so no fogo: gasto sem contato qualificado\nacorda o gestor, o resto fica em silencio com registro gravado.\n",
+  "hash_conteudo": "d85fb24169730befaaf75c5071dfac035a8b36f9be2574a2d5ce03270fbed33b",
+  "construtor": "frente-bibliotecario",
+  "auditor": "auditor-guardiao",
+  "teste": {
+    "resultado": "aprovado",
+    "evidencia": "evidencia-teste.txt",
+    "evidencia_hash": "1b33638aaa6dc8a2e8bbfcbbc71ebfe18bad32639e0ade83e701364496088a0f"
+  },
+  "print": "print-peca.png",
+  "exemplo": true,
+  "auditoria": {
+    "resultado": "aprovado",
+    "evidencia": "auditoria.txt",
+    "evidencia_hash": "dbeaff22e98f30e35093d278bb9e85ac689a0beb7dc8db4580c94e36813f49aa"
+  },
+  "print_hash": "707dd7dcc58b41e251fc52f8363998197f64763e174a6172b2772c3318c02285"
+}

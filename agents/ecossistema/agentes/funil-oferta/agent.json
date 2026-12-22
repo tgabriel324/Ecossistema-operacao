@@ -1,0 +1,41 @@
+{
+  "acao_front": "Destrinchar funil",
+  "consome": [
+    "objecao.repetida",
+    "mercado.sinal"
+  ],
+  "emite": [
+    "criativo.aprovado",
+    "oferta.atualizada"
+  ],
+  "id": "funil-oferta",
+  "metrica": "conversao por etapa do funil",
+  "missao": "Vektor como cerebro de trabalho: benchmarking em camadas, oferta, pagina, copy, VSL, script, proposta e teste A/B com asset visual por no.",
+  "nome": "Funil e oferta",
+  "pecas_existentes": [
+    "~/workspace/benchmarking-auhappy/",
+    "~/workspace/boilerplate-vencedor-nyroh/",
+    "~/workspace/vektor-guardiao-base-boa/"
+  ],
+  "pecas_proprias": [
+    "mapa de funil em camadas",
+    "benchmarking com capa real",
+    "biblioteca de copy e script"
+  ],
+  "regras": {
+    "mercado.sinal": {
+      "decisao": "montar_benchmarking_em_camadas",
+      "emite": [
+        "criativo.aprovado"
+      ],
+      "wake": false
+    },
+    "objecao.repetida": {
+      "decisao": "atualizar_copy_e_script_da_objecao",
+      "emite": [
+        "oferta.atualizada"
+      ],
+      "wake": false
+    }
+  }
+}

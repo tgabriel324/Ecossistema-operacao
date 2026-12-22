@@ -1,0 +1,38 @@
+{
+  "acao_front": "Ver recebido e margem",
+  "consome": [
+    "cliente.fechou",
+    "pagamento.venceu"
+  ],
+  "emite": [
+    "pagamento.confirmado",
+    "inadimplencia.alerta"
+  ],
+  "id": "financeiro-cobranca",
+  "metrica": "recebido, margem e inadimplencia",
+  "missao": "Contrato, pagamento, inadimplencia, margem por cliente, custo de operacao e alerta de prejuizo. Kael prepara, Thomas clica no dinheiro.",
+  "nome": "Financeiro e cobranca",
+  "pecas_existentes": [
+    "~/workspace/nyroh-sistema-documentacao/"
+  ],
+  "pecas_proprias": [
+    "regua de cobranca",
+    "margem por cliente",
+    "alerta de inadimplencia"
+  ],
+  "regras": {
+    "cliente.fechou": {
+      "acao": "fechar_negocio",
+      "decisao": "gerar_contrato_e_cobranca_para_aprovacao",
+      "emite": [],
+      "wake": true
+    },
+    "pagamento.venceu": {
+      "decisao": "preparar_lembrete_de_cobranca",
+      "emite": [
+        "inadimplencia.alerta"
+      ],
+      "wake": true
+    }
+  }
+}
