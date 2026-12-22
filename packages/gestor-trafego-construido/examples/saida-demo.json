@@ -1,0 +1,868 @@
+{
+  "integracao": {
+    "cerebro": {
+      "caminho": "/home/hatch/workspace/custom-skills/gestor-trafego-cerebro/SKILL.md",
+      "existe": true,
+      "hash_sha256": "b8e4a0af9f94386da7cc1c3fd62d4be3b056ecacede5f4de9cf6efc114a6cd52",
+      "titulos": [
+        "# Gestor de Trafego Cerebro",
+        "## Regra zero, limites",
+        "## Fluxo obrigatorio, nesta ordem",
+        "## Mapa de referencias",
+        "## Decisoes que esta skill ja tomou, com base na janela",
+        "## Entrega padrao ao pedir estrategia"
+      ],
+      "referencias": [
+        {
+          "nome": "aprendizado-evals.md",
+          "bytes": 27207,
+          "hash_sha256": "8588f46b7f78652b4ae1425e807151462729c62c81dab9d549e7320ff9815a41",
+          "titulos": [
+            "# Aprendizado real, evals e testes simulados, gestor de trafego",
+            "## Quando usar",
+            "## Ciclo obrigatorio, decisao resultado erro regra teste"
+          ]
+        },
+        {
+          "nome": "categorias-especiais-app-b2b.md",
+          "bytes": 27490,
+          "hash_sha256": "0d095e39169e2b5ba0f3e303a955be9514d791dd536cb41a81360cda7e708a38",
+          "titulos": [
+            "# Categorias especiais, app e B2B ticket alto",
+            "## Veredito honesto",
+            "## Trava de triagem antes de montar"
+          ]
+        },
+        {
+          "nome": "ciclos-vida-auto-crescimento.md",
+          "bytes": 30861,
+          "hash_sha256": "88a6ffd45f3ecd6d28c6dc7f2f80aa9888988ce26070614441e424173cc0b68c",
+          "titulos": [
+            "# Ciclos de vida, ronda, plantao, descanso, substituto e auto-crescimento do gestor de trafego",
+            "## 1. Regra zero deste arquivo, alcada e travas",
+            "## 2. Mapa dos ciclos por cliente"
+          ]
+        },
+        {
+          "nome": "criativo-copy.md",
+          "bytes": 5326,
+          "hash_sha256": "5fc64aaef1f4ced65f1a6d5dc5f58819b482e9ce3fc68872e47fe4afa2dd17ba",
+          "titulos": [
+            "# Criativo e copy, janela 17/10 a 17/12/2026",
+            "## Principios",
+            "## Sistema"
+          ]
+        },
+        {
+          "nome": "criativo-produzivel-cliente.md",
+          "bytes": 23188,
+          "hash_sha256": "827b6baf02709d5713a7a83087f15ba0213ddea3ebeb49977536ab55b0a3bd66",
+          "titulos": [
+            "# Criativo produzível pelo cliente, do roteiro à reprovação",
+            "## Como usar esta referência",
+            "## 1. Antes de filmar, conceito e hipótese"
+          ]
+        },
+        {
+          "nome": "diagnostico.md",
+          "bytes": 1758,
+          "hash_sha256": "a56f29e8ac91eea9f87864b08a139ffef62d410dc8cd164465332aa5e72d1d11",
+          "titulos": [
+            "# Diagnostico antes de campanha",
+            "## Coletar, sem inventar",
+            "## Score de prontidao, 0 a 2 por item"
+          ]
+        },
+        {
+          "nome": "economia-capacidade.md",
+          "bytes": 25915,
+          "hash_sha256": "5afcefb23dc5129803e82c01d54103563f5fad300dd8aa536d04cc8cc1feff9f",
+          "titulos": [
+            "# Economia, precificacao, capacidade e calibracao por piloto",
+            "## 1. Regra de honestidade",
+            "## 2. Definicoes e formulas"
+          ]
+        },
+        {
+          "nome": "fontes-2026-10-17-a-2026-12-17.md",
+          "bytes": 6351,
+          "hash_sha256": "e938368ccea6aa7691f8ddb77284153e47bd49e41ea88ebd21271fd893b8abf8",
+          "titulos": [
+            "# Fontes e censo, 17/10/2026 a 17/12/2026",
+            "## Censo por frente",
+            "## Fontes ancora por canal"
+          ]
+        },
+        {
+          "nome": "fontes-benchmark-auditaveis.md",
+          "bytes": 23054,
+          "hash_sha256": "cd194084b4db616540f0ea83ae04a72ab1a53b6d9e3bc6f3eacbf265193f004c",
+          "titulos": [
+            "# Fontes e benchmark auditáveis, Brasil e Portugal",
+            "## Veredito honesto",
+            "## Regra de uso de qualquer número externo"
+          ]
+        },
+        {
+          "nome": "google-local-seo-geo-reputacao.md",
+          "bytes": 19225,
+          "hash_sha256": "adc0e05afbdb79c5509b99a3eb8aefd042543d6a4eb2a96fd34725fade83c1c3",
+          "titulos": [
+            "# Google local, SEO, GEO e reputacao legitima",
+            "## Quando usar, entrada, saida",
+            "## O que o Google diz que manda no local"
+          ]
+        },
+        {
+          "nome": "google.md",
+          "bytes": 4679,
+          "hash_sha256": "b2c515e9ce17af981efa07a69809baa7e5f73ce98daeba1b528325b568ba4da5",
+          "titulos": [
+            "# Google Ads, janela 17/10 a 17/12/2026",
+            "## Fatos da janela",
+            "## Estrategia"
+          ]
+        },
+        {
+          "nome": "meta.md",
+          "bytes": 5120,
+          "hash_sha256": "99c50d3bb0e20c93916ade24590c0e59f6fb797a04ff3bc94203acf735eae5d9",
+          "titulos": [
+            "# Meta Ads, janela 17/10 a 17/12/2026",
+            "## Fatos",
+            "## Estrategia"
+          ]
+        },
+        {
+          "nome": "native-taboola.md",
+          "bytes": 4082,
+          "hash_sha256": "62d733ce4dc8d3da6f122a22a247c034d2fdae659381ee0a526da0523dbdb44e",
+          "titulos": [
+            "# Native, Taboola, Outbrain e MGID, janela 17/10 a 17/12/2026",
+            "## Veredito",
+            "## Plataformas"
+          ]
+        },
+        {
+          "nome": "oferta-funil-cro.md",
+          "bytes": 6013,
+          "hash_sha256": "8ece5f48564878a8083a161ca49d8adda887a5d123375b35427c970386086c1d",
+          "titulos": [
+            "# Oferta, funil, CRO e economia, janela 17/10 a 17/12/2026",
+            "## Economia",
+            "## Casos calculados com premissa declarada"
+          ]
+        },
+        {
+          "nome": "playbooks-nichos-alpha-lara-nyroh.md",
+          "bytes": 16469,
+          "hash_sha256": "2d38519c0ec441b245ff39f59b72d84e5c3f54928beaca8c6b139e00f3c5a099",
+          "titulos": [
+            "# Playbooks por nicho, detalhe: Alpha Solar, Lara e Nyroh",
+            "## 4. Película solar, Alpha Solar, Alphaville, Barueri, Tamboré e Granja Viana",
+            "## 5. Beleza, Lara maquiadora"
+          ]
+        },
+        {
+          "nome": "playbooks-nichos-portugal.md",
+          "bytes": 12266,
+          "hash_sha256": "d8b659bf94004867ca03a49c4e3037f2c34ed372537adfa95152ef852edb7a44",
+          "titulos": [
+            "# Playbooks por nicho, detalhe: Portugal",
+            "## 1. Alojamento local premium em Portugal, reserva direta, oferta de 380 euros",
+            "## 2. Clínica dentária e estética em Portugal"
+          ]
+        },
+        {
+          "nome": "playbooks-nichos-servicos-locais.md",
+          "bytes": 12546,
+          "hash_sha256": "28178b8948e3393d1665b37833793e1a2659fc7bd6634d01d9537504c5724194",
+          "titulos": [
+            "# Playbooks por nicho, detalhe: home services, restauração e oficinas",
+            "## 3. Home services urgentes, canalização, eletricidade, serralharia, AVAC e reparações",
+            "## 7. Restauração, secundário"
+          ]
+        },
+        {
+          "nome": "playbooks-nichos.md",
+          "bytes": 20340,
+          "hash_sha256": "f7c9a9a59f67c8e8d827357a7b046c5f035a8bb0e8c0fca652146d8d0ce4d5e4",
+          "titulos": [
+            "# Playbooks por nicho, tráfego e aquisição",
+            "## Regras que valem para todos",
+            "## Economia padrão"
+          ]
+        },
+        {
+          "nome": "playbooks.md",
+          "bytes": 6990,
+          "hash_sha256": "d5208d290514387394fa28ac2a3941e7a27a2097ce0614acab8e75b7e52eb969",
+          "titulos": [
+            "# Playbooks por modelo e casos Thomas",
+            "## Servico local instalacao, Alpha Solar peliculas e refrigeracao",
+            "## Negocio local"
+          ]
+        },
+        {
+          "nome": "subagentes.md",
+          "bytes": 3677,
+          "hash_sha256": "ae289c40387b17b44e1c890a5b84092e942e074c0149a25ad18c931514bfedd0",
+          "titulos": [
+            "# Subagentes do cerebro de trafego",
+            "## Papeis",
+            "## Brief padrao"
+          ]
+        },
+        {
+          "nome": "testes-escala.md",
+          "bytes": 4085,
+          "hash_sha256": "d4b88b69abcf2b0192fd0519b686b69a53cb3733f7e752015b8181c14726c0b5",
+          "titulos": [
+            "# Testes, matar manter escalar",
+            "## Pre registro obrigatorio",
+            "## Orcamento teste"
+          ]
+        },
+        {
+          "nome": "tracking-atribuicao.md",
+          "bytes": 5786,
+          "hash_sha256": "cdfccd43b531565b8a004a22e5ce8876e95b41a7127189ca393134994606c7c6",
+          "titulos": [
+            "# Tracking, atribuicao e experimentacao, janela 17/10 a 17/12/2026",
+            "## Fatos e regras",
+            "## Arquitetura minima local WhatsApp"
+          ]
+        },
+        {
+          "nome": "youtube-video.md",
+          "bytes": 4388,
+          "hash_sha256": "233ff529fc0a46e42760263c9d9fb0a8ab044edc9729114e85460960b8668a23",
+          "titulos": [
+            "# YouTube Ads, video curto e TikTok, janela 17/10 a 17/12/2026",
+            "## Fatos",
+            "## Estrategia"
+          ]
+        }
+      ],
+      "cobertura_cerebro": "SKILL e referencias lidos e hasheados, aplicacao de julgamento fica com agente",
+      "regras_aplicadas": [
+        "Nunca gastar, criar ou publicar campanha, enviar mensagem a cliente, apagar ou fechar negocio sem aprovacao especifica de Thomas na hora, com valor, canal, publico e texto exatos.",
+        "Auto-crescimento nao e auto-aprovacao. Feedback negativo autoriza investigar e criar peca em rascunho ou sandbox, testar em eval e chamar auditor diferente. Gastar, enviar fora de padrao aprovado, apagar, mudar preco, desconto, escopo ou prazo e fechar negocio continuam precisando de sim especifico de Thomas na hora.",
+        "Ciclo sem dono, substituto, janela, fonte conferida e prova gravada e relida e parcial declarado, nunca rotina viva. Conta critica sem substituto e falha de operacao."
+      ],
+      "uso": "regras, playbooks, limites, ciclos e julgamento do agente"
+    },
+    "modulo_relatorios": {
+      "caminho": "/home/hatch/workspace/gestor-cliente/operacao-viva/modules/trafego-relatorios.js",
+      "existe": true,
+      "carregado": true,
+      "exportacoes": [
+        "handle",
+        "helpers",
+        "initSchema"
+      ],
+      "helpers": [
+        "DECISOES",
+        "PLATAFORMAS",
+        "STATUS_CRIATIVO",
+        "gerarAlertas",
+        "gerarRelatorio",
+        "importarMetricas",
+        "montarRelatorio",
+        "normalizarLinha",
+        "parseCsv",
+        "periodoRelatorio",
+        "reaisParaCentavos",
+        "resumoTrafego",
+        "sugerirDecisao",
+        "validarAssetCriativo",
+        "vendasCrm"
+      ],
+      "erro": null,
+      "uso": "modulo existente importado somente para leitura de contrato, sem alterar conta, banco ou rota dele"
+    }
+  },
+  "coleta": [
+    {
+      "plataforma": "google",
+      "status": "fixture",
+      "metricas": 1,
+      "pendencia": null
+    },
+    {
+      "plataforma": "meta",
+      "status": "fixture",
+      "metricas": 1,
+      "pendencia": null
+    },
+    {
+      "plataforma": "youtube",
+      "status": "pendencia_externa",
+      "metricas": 0,
+      "pendencia": {
+        "dono": "Thomas",
+        "motivo": "conta, token ou cliente de API somente leitura nao configurado",
+        "proximo_passo": "conectar conta com permissao de leitura ou importar CSV e JSON"
+      }
+    },
+    {
+      "plataforma": "native",
+      "status": "pendencia_externa",
+      "metricas": 0,
+      "pendencia": {
+        "dono": "Thomas",
+        "motivo": "conta, token ou cliente de API somente leitura nao configurado",
+        "proximo_passo": "conectar conta com permissao de leitura ou importar CSV e JSON"
+      }
+    }
+  ],
+  "resumo": {
+    "gasto_centavos": 32000,
+    "impressoes": 25200,
+    "cliques": 400,
+    "leads": 28,
+    "conversas": 0,
+    "conversas_qualificadas": 12,
+    "vendas": 3,
+    "receita_centavos": 114000,
+    "ctr_percentual": 1.59,
+    "cpc_centavos": 80,
+    "cpl_centavos": 1143,
+    "custo_por_qualificado_centavos": 2667,
+    "cpa_centavos": 10667,
+    "roas": 3.56,
+    "gasto_bruto_centavos": 32000,
+    "estorno_provado_centavos": 0,
+    "gasto_considerado_centavos": 32000,
+    "gasto_negativo_sem_prova_centavos": 0
+  },
+  "alertas_gasto": [
+    {
+      "id": "alerta_e72e09d4500232ca",
+      "tipo": "gasto_acima_teto_dia",
+      "severidade": "fogo",
+      "titulo": "Gasto acima do teto diario",
+      "detalhe": "Data 2026-12-17, gasto considerado 32000 centavos, teto 25000 centavos.",
+      "contexto": {
+        "data": "2026-12-17",
+        "gasto_centavos": 32000,
+        "gasto_bruto_centavos": 32000,
+        "teto_centavos": 25000
+      },
+      "criado_em": "2026-12-18T12:00:00.000Z",
+      "status": "aberto"
+    },
+    {
+      "id": "alerta_6bb7c778d5e96397",
+      "tipo": "saldo_baixo",
+      "severidade": "atencao",
+      "titulo": "Saldo baixo na conta",
+      "detalhe": "Saldo informado 3000 centavos.",
+      "contexto": {
+        "saldo_centavos": 3000
+      },
+      "criado_em": "2026-12-18T12:00:00.000Z",
+      "status": "aberto"
+    }
+  ],
+  "tracking": {
+    "ok": false,
+    "alertas": [
+      {
+        "id": "alerta_f8f1a12c9a27b3d9",
+        "tipo": "tracking_evento_ausente",
+        "severidade": "fogo",
+        "titulo": "Evento obrigatorio ausente",
+        "detalhe": "Evento Purchase nao encontrado.",
+        "contexto": {
+          "evento": "Purchase"
+        },
+        "criado_em": "2026-12-18T12:00:00.000Z",
+        "status": "aberto"
+      },
+      {
+        "id": "alerta_0d75e71e29ea2315",
+        "tipo": "tracking_duplicado",
+        "severidade": "atencao",
+        "titulo": "Evento duplicado",
+        "detalhe": "Lead com identificador de evento repetido.",
+        "contexto": {
+          "evento": "Lead",
+          "event_id": "lead1",
+          "indice": 2
+        },
+        "criado_em": "2026-12-18T12:00:00.000Z",
+        "status": "aberto"
+      },
+      {
+        "id": "alerta_59dca179cf882629",
+        "tipo": "tracking_quebrado_com_gasto",
+        "severidade": "fogo",
+        "titulo": "Tracking quebrado com gasto rodando",
+        "detalhe": "Gasto informado 32000 centavos com falha grave de tracking.",
+        "contexto": {
+          "gasto_centavos": 32000
+        },
+        "criado_em": "2026-12-18T12:00:00.000Z",
+        "status": "aberto"
+      }
+    ],
+    "eventos_recebidos": 3
+  },
+  "leads": {
+    "classificados": [
+      {
+        "id": "lead-quente",
+        "classe": "quente",
+        "score": 130,
+        "sinais": [
+          "contato",
+          "empresa",
+          "preco_ou_proposta",
+          "urgencia",
+          "intencao_compra",
+          "origem_rastreada",
+          "respondeu"
+        ],
+        "proximo_passo": "chamar Thomas e preparar fechamento"
+      },
+      {
+        "id": "lead-curioso",
+        "classe": "descartar",
+        "score": -60,
+        "sinais": [
+          "sem_interesse"
+        ],
+        "proximo_passo": "nao priorizar"
+      }
+    ],
+    "resumo": {
+      "quente": 1,
+      "descartar": 1
+    }
+  },
+  "economia": {
+    "ticket_centavos": 38000,
+    "margem_percentual": 70,
+    "ltgp_centavos": 79800,
+    "cac_maximo_centavos": 26334,
+    "cpl_maximo_centavos": 5267,
+    "custo_qualificado_maximo_centavos": 13167,
+    "roas_empate": 1.43,
+    "orcamento_teste_sugerido_centavos": 79002,
+    "conta_fecha": true,
+    "premissas_validas": true,
+    "premissas_invalidas": [],
+    "premissas": {
+      "ticket_centavos": 38000,
+      "margem_percentual": 70,
+      "retencao_meses": 3,
+      "taxa_fechamento_percentual": 20,
+      "taxa_qualificacao_percentual": 40,
+      "percentual_ltgp_para_cac": 33,
+      "orcamento_teste_centavos": null
+    }
+  },
+  "decisao": {
+    "decisao": "matar",
+    "motivo": "decisao por campanha, pior sinal manda: Captacao WhatsApp, CPA acima de 150 por cento do alvo apos gasto minimo",
+    "resumo": {
+      "gasto_centavos": 32000,
+      "impressoes": 25200,
+      "cliques": 400,
+      "leads": 28,
+      "conversas": 0,
+      "conversas_qualificadas": 12,
+      "vendas": 3,
+      "receita_centavos": 114000,
+      "ctr_percentual": 1.59,
+      "cpc_centavos": 80,
+      "cpl_centavos": 1143,
+      "custo_por_qualificado_centavos": 2667,
+      "cpa_centavos": 10667,
+      "roas": 3.56
+    },
+    "por_campanha": [
+      {
+        "chave": "google||busca servico local",
+        "plataforma": "google",
+        "conta": "",
+        "campanha_ref": "",
+        "campanha": "Busca servico local",
+        "decisao": "escalar",
+        "motivo": "venda confirmada no CRM e CPA dentro do alvo",
+        "resumo": {
+          "gasto_centavos": 13000,
+          "impressoes": 4200,
+          "cliques": 170,
+          "leads": 17,
+          "conversas": 0,
+          "conversas_qualificadas": 8,
+          "vendas": 2,
+          "receita_centavos": 76000,
+          "ctr_percentual": 4.05,
+          "cpc_centavos": 76,
+          "cpl_centavos": 765,
+          "custo_por_qualificado_centavos": 1625,
+          "cpa_centavos": 6500,
+          "roas": 5.85
+        },
+        "exige_aprovacao": true,
+        "acao_automatica": false
+      },
+      {
+        "chave": "meta||captacao whatsapp",
+        "plataforma": "meta",
+        "conta": "",
+        "campanha_ref": "",
+        "campanha": "Captacao WhatsApp",
+        "decisao": "matar",
+        "motivo": "CPA acima de 150 por cento do alvo apos gasto minimo",
+        "resumo": {
+          "gasto_centavos": 19000,
+          "impressoes": 21000,
+          "cliques": 230,
+          "leads": 11,
+          "conversas": 0,
+          "conversas_qualificadas": 4,
+          "vendas": 1,
+          "receita_centavos": 38000,
+          "ctr_percentual": 1.1,
+          "cpc_centavos": 83,
+          "cpl_centavos": 1727,
+          "custo_por_qualificado_centavos": 4750,
+          "cpa_centavos": 19000,
+          "roas": 2
+        },
+        "exige_aprovacao": true,
+        "acao_automatica": false
+      }
+    ],
+    "exige_aprovacao": true,
+    "acao_automatica": false
+  },
+  "fadiga": {
+    "fadiga": false,
+    "sinais": [],
+    "grupos": [
+      {
+        "chave": "google|vazio|nome:busca-servico-local|vazio|vazio",
+        "plataforma": "google",
+        "conta": "",
+        "conta_ref": "",
+        "campanha": "Busca servico local",
+        "campanha_ref": "",
+        "conjunto": "",
+        "conjunto_ref": "",
+        "anuncio": "",
+        "anuncio_ref": "",
+        "fadiga": false,
+        "motivo": "dias distintos insuficientes",
+        "sinais": []
+      },
+      {
+        "chave": "meta|vazio|nome:captacao-whatsapp|vazio|vazio",
+        "plataforma": "meta",
+        "conta": "",
+        "conta_ref": "",
+        "campanha": "Captacao WhatsApp",
+        "campanha_ref": "",
+        "conjunto": "",
+        "conjunto_ref": "",
+        "anuncio": "",
+        "anuncio_ref": "",
+        "fadiga": false,
+        "motivo": "dias distintos insuficientes",
+        "sinais": []
+      }
+    ],
+    "recomendacao": "monitorar"
+  },
+  "pagina": {
+    "pagina_fraca": true,
+    "sinais": [
+      "campanha_com_pagina_fraca"
+    ],
+    "resumo": {
+      "gasto_centavos": 32000,
+      "impressoes": 25200,
+      "cliques": 400,
+      "leads": 28,
+      "conversas": 0,
+      "conversas_qualificadas": 12,
+      "vendas": 3,
+      "receita_centavos": 114000,
+      "ctr_percentual": 1.59,
+      "cpc_centavos": 80,
+      "cpl_centavos": 1143,
+      "custo_por_qualificado_centavos": 2667,
+      "cpa_centavos": 10667,
+      "roas": 3.56
+    },
+    "taxa_clique_lead_percentual": 7,
+    "taxa_clique_qualificado_percentual": 3,
+    "por_campanha": [
+      {
+        "chave": "google||busca servico local",
+        "plataforma": "google",
+        "conta": "",
+        "campanha": "Busca servico local",
+        "campanha_ref": "",
+        "resumo": {
+          "gasto_centavos": 13000,
+          "impressoes": 4200,
+          "cliques": 170,
+          "leads": 17,
+          "conversas": 0,
+          "conversas_qualificadas": 8,
+          "vendas": 2,
+          "receita_centavos": 76000,
+          "ctr_percentual": 4.05,
+          "cpc_centavos": 76,
+          "cpl_centavos": 765,
+          "custo_por_qualificado_centavos": 1625,
+          "cpa_centavos": 6500,
+          "roas": 5.85
+        },
+        "taxa_clique_lead_percentual": 10,
+        "fraca": false
+      },
+      {
+        "chave": "meta||captacao whatsapp",
+        "plataforma": "meta",
+        "conta": "",
+        "campanha": "Captacao WhatsApp",
+        "campanha_ref": "",
+        "resumo": {
+          "gasto_centavos": 19000,
+          "impressoes": 21000,
+          "cliques": 230,
+          "leads": 11,
+          "conversas": 0,
+          "conversas_qualificadas": 4,
+          "vendas": 1,
+          "receita_centavos": 38000,
+          "ctr_percentual": 1.1,
+          "cpc_centavos": 83,
+          "cpl_centavos": 1727,
+          "custo_por_qualificado_centavos": 4750,
+          "cpa_centavos": 19000,
+          "roas": 2
+        },
+        "taxa_clique_lead_percentual": 4.78,
+        "fraca": true
+      }
+    ],
+    "diagnostico": "revisar oferta, prova, velocidade, CTA, formulario, WhatsApp e tempo de resposta antes de escalar"
+  },
+  "wake": {
+    "acordar_agente": true,
+    "silencio": false,
+    "lote": [
+      {
+        "id": "alerta_e72e09d4500232ca",
+        "tipo": "risco",
+        "severidade": "fogo",
+        "titulo": "Gasto acima do teto diario",
+        "detalhe": "Data 2026-12-17, gasto considerado 32000 centavos, teto 25000 centavos."
+      },
+      {
+        "id": "alerta_6bb7c778d5e96397",
+        "tipo": "erro",
+        "severidade": "atencao",
+        "titulo": "Saldo baixo na conta",
+        "detalhe": "Saldo informado 3000 centavos."
+      },
+      {
+        "id": "alerta_f8f1a12c9a27b3d9",
+        "tipo": "erro",
+        "severidade": "fogo",
+        "titulo": "Evento obrigatorio ausente",
+        "detalhe": "Evento Purchase nao encontrado."
+      },
+      {
+        "id": "alerta_0d75e71e29ea2315",
+        "tipo": "erro",
+        "severidade": "atencao",
+        "titulo": "Evento duplicado",
+        "detalhe": "Lead com identificador de evento repetido."
+      },
+      {
+        "id": "alerta_59dca179cf882629",
+        "tipo": "erro",
+        "severidade": "fogo",
+        "titulo": "Tracking quebrado com gasto rodando",
+        "detalhe": "Gasto informado 32000 centavos com falha grave de tracking."
+      },
+      {
+        "id": "wake_lead-quente",
+        "tipo": "cliente_quente",
+        "titulo": "Lead quente",
+        "detalhe": "score 130"
+      },
+      {
+        "id": "wake_decisao_matar",
+        "tipo": "decisao",
+        "titulo": "Decisao sugerida: matar",
+        "detalhe": "decisao por campanha, pior sinal manda: Captacao WhatsApp, CPA acima de 150 por cento do alvo apos gasto minimo",
+        "exige_decisao": true
+      }
+    ],
+    "excedentes": [],
+    "ignorados": [],
+    "duplicados": [],
+    "estado": {
+      "ids_vistos": [
+        "alerta_e72e09d4500232ca",
+        "alerta_6bb7c778d5e96397",
+        "alerta_f8f1a12c9a27b3d9",
+        "alerta_0d75e71e29ea2315",
+        "alerta_59dca179cf882629",
+        "wake_lead-quente",
+        "wake_decisao_matar"
+      ],
+      "impressoes_vistas": [
+        "alerta_e72e09d4500232ca|00c0450243e21874",
+        "alerta_6bb7c778d5e96397|8407c75e8ac7dc95",
+        "alerta_f8f1a12c9a27b3d9|c7fa092e2f958502",
+        "alerta_0d75e71e29ea2315|a3aaa894d1b42fb9",
+        "alerta_59dca179cf882629|e82f6b11f3a92562",
+        "wake_lead-quente|77163d09978cce39",
+        "wake_decisao_matar|e02f37d337ba839a"
+      ]
+    },
+    "resumo": "7 evento(s) importante(s) em lote"
+  },
+  "problemas_repetidos": [
+    {
+      "causa": "tracking_sem_origem",
+      "ocorrencias": 3,
+      "exemplos": [
+        {
+          "causa": "tracking_sem_origem"
+        },
+        {
+          "causa": "tracking_sem_origem"
+        },
+        {
+          "causa": "tracking_sem_origem"
+        }
+      ]
+    }
+  ],
+  "aprovacao": {
+    "id": "aprovacao_c15abdcb7487a8e2",
+    "tipo": "decisao_trafego",
+    "titulo": "Aprovar decisao sugerida: matar",
+    "detalhe": "decisao por campanha, pior sinal manda: Captacao WhatsApp, CPA acima de 150 por cento do alvo apos gasto minimo",
+    "valor_centavos": 32000,
+    "canal": "google e meta fixture",
+    "publico": "",
+    "texto": "",
+    "risco": "dinheiro",
+    "status": "pendente",
+    "criado_em": "2026-12-18T12:00:00.000Z",
+    "decidido_por": null,
+    "decidido_em": null,
+    "motivo_decisao": ""
+  },
+  "decisao_gravada": {
+    "gravado": false,
+    "duplicado": true,
+    "registro": {
+      "id": "decisao_fixture_2026_12_18",
+      "cliente": "Cliente fixture",
+      "plataforma": "google e meta",
+      "campanha": "fixture",
+      "decisao": "matar",
+      "motivo": "decisao por campanha, pior sinal manda: Captacao WhatsApp, CPA acima de 150 por cento do alvo apos gasto minimo",
+      "numero_antes": {
+        "gasto_centavos": 32000,
+        "impressoes": 25200,
+        "cliques": 400,
+        "leads": 28,
+        "conversas": 0,
+        "conversas_qualificadas": 12,
+        "vendas": 3,
+        "receita_centavos": 114000,
+        "ctr_percentual": 1.59,
+        "cpc_centavos": 80,
+        "cpl_centavos": 1143,
+        "custo_por_qualificado_centavos": 2667,
+        "cpa_centavos": 10667,
+        "roas": 3.56
+      },
+      "numero_depois": null,
+      "dono": "Kael",
+      "aprovacao_id": "aprovacao_c15abdcb7487a8e2",
+      "criado_em": "2026-12-18T12:00:00.000Z"
+    }
+  },
+  "autocriacao_promovida": {
+    "id": "autocriacao_11470d42c489d3df",
+    "causa": "tracking_sem_origem",
+    "ocorrencias": 3,
+    "peca_proposta": "checklist interno",
+    "status": "promovido",
+    "criador": "Kael",
+    "mexe_dinheiro": false,
+    "mexe_cliente": false,
+    "mexe_promessa": false,
+    "sandbox": "/home/hatch/workspace/gestor-trafego-agente/state/autocriacao/sandbox/autocriacao_11470d42c489d3df.json",
+    "antes": {
+      "ocorrencias": 3
+    },
+    "depois": {
+      "prova": "teste e auditoria aprovados"
+    },
+    "teste": {
+      "passou": true,
+      "prova": "fixture com evento sem origem detectado"
+    },
+    "auditoria": {
+      "auditor": "auditor-diferente",
+      "aprovado": true,
+      "prova": "revisao separada do criador"
+    },
+    "aprovacao": {
+      "aprovado_por": "Kael",
+      "motivo": "regra interna sem dinheiro, cliente ou promessa"
+    },
+    "criado_em": "2026-12-18T12:00:00.000Z",
+    "atualizado_em": "2026-12-18T12:03:00.000Z"
+  },
+  "conferencia_modulo_existente": {
+    "status": "aguardando_thomas",
+    "aguardando_thomas": true,
+    "ajuste_percentual": 20,
+    "gasto_centavos": 32000,
+    "cpa_alvo_centavos": 12000,
+    "qualificados": 12,
+    "vendas": 3,
+    "crm_confirmado": true,
+    "cpa_atual_centavos": 10667,
+    "sugestao": "escalar",
+    "decisao_sugerida": "escalar",
+    "regra": "crm_confirmando_cpa_dentro_do_alvo",
+    "motivo": "CRM confirmando resultado com CPA de R$ 106,67 dentro do alvo de R$ 120,00. Regra do cerebro: escalar 20% por degrau, com 48 a 72 horas de leitura. Sugestao aguardando Thomas."
+  },
+  "reconciliacao_decisao": {
+    "decisao_por_campanha": "matar",
+    "sugestao_modulo_existente": "escalar",
+    "regra_modulo_existente": "crm_confirmando_cpa_dentro_do_alvo",
+    "estado": "com_sugestao",
+    "divergente": true,
+    "modulo_indisponivel": false,
+    "crm_confirmado_entrada": true,
+    "crm_inferido_descartado": false,
+    "regra": "pior sinal por campanha manda, conferencia agregada nao mascara campanha ruim, sugestao nula nao e divergencia e venda nao confirma CRM"
+  },
+  "limites": {
+    "gastou": false,
+    "publicou_campanha": false,
+    "enviou_mensagem_externa": false,
+    "apagou": false,
+    "fechou_negocio": false,
+    "alterou_conta_real": false
+  }
+}

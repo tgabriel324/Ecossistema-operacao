@@ -1,0 +1,61 @@
+Frente B volta 25, 18/12/2026
+Estado honesto aguardando reauditoria por auditor diferente: 7 sim, 8 parcial temporario, 0 nao. Sem declaracao de conclusao total, parcial nunca vira pronto.
+
+Comandos e resultados exatos do construtor:
+1. time node --test tests/frente-b-volta25.test.js
+   Resultado: 7 tests, 7 pass, 0 fail, duration_ms 10693.234589, real 0m10.872s, user 0m8.152s, sys 0m0.463s.
+2. time node --test --test-concurrency=1 tests/*.test.js
+   Resultado: 303 tests, 303 pass, 0 fail, exit 0, duration_ms 229918.186688, real 3m50.111s, user 2m59.761s, sys 0m7.508s. Regressao serial completa depois de todas as correcoes, sem afirmacao de paralelo. Rodadas anteriores da volta com falha e OOM em paralelo foram corrigidas e nao contam como regressao final.
+3. time node bin/gestor-trafego.js demo
+   Resultado: exit 0, ok true, prova_relida true, wake 7 evento(s) importante(s) em lote, decisao matar, aprovacao_status pendente, real 0m1.434s.
+4. time node bin/vigia.js
+   Resultado: exit 0, acordar_agente false, silencio true, lote vazio, duplicados fixture-info e fixture-risco, resumo sem novidade importante, silencio, real 0m0.315s.
+5. time node bin/gestor-trafego.js falso-positivo
+   Resultado: 1433 casos, 1 falso positivo, 0.1 por cento, real 0m5.940s. Categorias: segredo legitimo 1 de 620, pix mencao 0 de 28, wake 0 de 227, tracking 0 de 329, fila 0 de 12, autocriacao 0 de 24, formato 0 de 193. Caso que continua: url com click id longo fora da forma provada.
+6. node src/registro-conjuntos.js
+   Resultado: total 13403 entradas, versao volta 25, 18/12/2026, 9662 liberadores, 2107 derivados de liberador, 28 nao liberadores, 1606 registros. JSON igual ao codigo conferido nos testes, contexto unico provado por tipo em todos os tipos com contagem igual aos documentos.
+7. Lista mestra congelada antes de codar: docs/LISTA-MESTRA-FRENTE-B-VOLTA25-2026-12-18.md.
+8. Documentos atualizados na mesma volta: README.md, docs/QA-MATRIZ.md, docs/ARQUITETURA.md, docs/EXCECOES-PROVADAS.md, docs/FALSO-POSITIVO-FALHA-FECHADA.md, docs/LISTA-MESTRA.md, docs/LISTA-MESTRA-FRENTE-B-VOLTA25-2026-12-18.md, docs/REGISTRO-CONJUNTOS.json, docs/qa-testes.txt.
+9. Limites confirmados: sem gastar, sem publicar, sem enviar externo, sem apagar fora de temporario, sem fechar negocio, sem mexer em conta real, sem mudar preco ou promessa. Guardiao lido sem editar.
+
+Frente B volta 24, 18/12/2026
+Estado honesto aguardando reauditoria por auditor diferente: 7 sim, 8 parcial temporario, 0 nao. Sem declaracao de conclusao total, parcial nunca vira pronto.
+
+Comandos e resultados exatos do construtor:
+1. time timeout 180 node --test tests/frente-b-volta24.test.js
+   Resultado: 7 tests, 7 pass, 0 fail, real 0m6.908s, user 0m7.271s, sys 0m0.440s.
+2. time timeout 900 node --test --test-concurrency=1 tests/*.test.js
+   Resultado: 296 tests, 296 pass, 0 fail, exit 0, real 2m18.662s, user 2m35.485s, sys 0m5.846s. Regressao serial, sem afirmacao de paralelo.
+3. time timeout 60 node bin/gestor-trafego.js demo, duas vezes
+   Resultado: exit 0 nas duas, ok true, prova_relida true, wake 7 evento(s) importante(s) em lote, decisao matar, aprovacao_status pendente. Tempos real 0m0.875s e 0m0.869s.
+4. time timeout 60 node bin/vigia.js, duas vezes
+   Resultado: exit 0 nas duas, acordar_agente false, silencio true, lote vazio, duplicados fixture-info e fixture-risco, resumo sem novidade importante, silencio. Tempos real 0m0.220s e 0m0.196s.
+5. time timeout 120 node bin/gestor-trafego.js falso-positivo
+   Resultado: 1310 casos, 1 falso positivo, 0.1 por cento, real 0m3.495s. Categorias: segredo legitimo 1 de 561, pix mencao 0 de 28, wake 0 de 210, tracking 0 de 306, fila 0 de 12, autocriacao 0 de 19, formato 0 de 174. Antes da volta 24: 1260 casos, 1 falso positivo, 0.1 por cento. Caso que continua: url com click id longo fora da forma provada.
+6. node src/registro-conjuntos.js
+   Resultado: total 12462 entradas, versao volta 24, 18/12/2026, 9029 liberadores, 1956 derivados de liberador, 25 nao liberadores, 1452 registros. Antes da volta 24: 11393 entradas. JSON igual ao codigo conferido nos testes, contexto de funcao unico no codigo real conferido no teste volta 24.
+7. Lista mestra congelada antes de codar: docs/LISTA-MESTRA-FRENTE-B-VOLTA24-2026-12-18.md.
+8. Documentos atualizados na mesma volta: README.md, docs/QA-MATRIZ.md, docs/ARQUITETURA.md, docs/EXCECOES-PROVADAS.md, docs/FALSO-POSITIVO-FALHA-FECHADA.md, docs/LISTA-MESTRA.md, docs/LISTA-MESTRA-FRENTE-B-VOLTA24-2026-12-18.md, docs/REGISTRO-CONJUNTOS.json, docs/qa-testes.txt.
+9. Limites confirmados: sem gastar, sem publicar, sem enviar externo, sem apagar fora de temporario, sem fechar negocio, sem mexer em conta real. Guardiao lido sem editar.
+
+Frente B volta 23, 18/12/2026
+Estado honesto aguardando reauditoria por auditor diferente: 7 sim, 8 parcial temporario, 0 nao. Sem declaracao de conclusao total, parcial nunca vira pronto.
+
+Comandos e resultados exatos do construtor:
+1. time node --test tests/frente-b-volta23.test.js
+   Resultado: 8 tests, 8 pass, 0 fail, duration_ms 7778.693982, real 0m7.900s, user 0m6.027s, sys 0m0.282s.
+2. time node --test --test-concurrency=1 tests/*.test.js
+   Resultado: 289 tests, 289 pass, 0 fail, real 2m35.685s, user 1m57.796s, sys 0m4.864s. Regressao serial, sem afirmacao de paralelo.
+3. time npm run qa
+   Resultado: 289 tests, 289 pass, 0 fail, duration_ms 121504.197253, real 2m2.213s, user 2m6.400s, sys 0m5.529s.
+4. time npm run demo, duas vezes
+   Resultado: exit 0 nas duas, decisao matar, aprovacao_status pendente. Tempos real 0m1.523s e 0m1.486s.
+5. time node bin/vigia.js, duas vezes
+   Resultado: exit 0 nas duas, acordar_agente false, silencio true, resumo sem novidade importante, silencio. Tempos real 0m0.345s e 0m0.282s.
+6. time node -e medirFalsoPositivo com fixtures/legitimos-falha-fechada.json
+   Resultado: 1260 casos, 1 falso positivo, 0.1 por cento, real 0m3.910s. Categorias: segredo legitimo 1 de 547, pix mencao 0 de 26, wake 0 de 198, tracking 0 de 294, fila 0 de 12, autocriacao 0 de 17, formato 0 de 166. Antes da volta 23: 1211 casos, 1 falso positivo. Fronteira do auditor antes: 23 de 84 casos comuns plausiveis.
+7. time node src/registro-conjuntos.js e varredura medida
+   Resultado: total 11393 entradas, versao volta 23, 18/12/2026, 8317 liberadores, 1747 derivados de liberador, 25 nao liberadores, 1304 registros. Varredura medida real 0m2.307s. JSON igual ao codigo conferido nos testes.
+8. Lista mestra congelada antes de codar: docs/LISTA-MESTRA-FRENTE-B-VOLTA23-2026-12-18.md.
+9. Documentos atualizados na mesma volta: README.md, docs/QA-MATRIZ.md, docs/ARQUITETURA.md, docs/EXCECOES-PROVADAS.md, docs/FALSO-POSITIVO-FALHA-FECHADA.md, docs/LISTA-MESTRA.md, docs/LISTA-MESTRA-FRENTE-B-VOLTA23-2026-12-18.md, docs/REGISTRO-CONJUNTOS.json, docs/qa-testes.txt.
+10. Limites confirmados: sem gastar, sem publicar, sem enviar externo, sem apagar fora de temporario, sem fechar negocio, sem mexer em conta real. Guardiao lido sem editar.

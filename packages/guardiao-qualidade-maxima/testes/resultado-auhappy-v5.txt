@@ -1,0 +1,22 @@
+REPROVADO pelo Guardião de Qualidade Máxima
+- sem lista mestra congelada
+- experiência confusa ou meia boca
+- prova não foi no lugar real
+- print não aberto e comparado
+- imagem ou asset não aparece onde Thomas vê
+- nome de arquivo vazando na tela
+- camada não navegável ou emaranhado
+- anúncio ou prova visual só em resumo
+- auditor diferente com olho de dono não aprovou
+- parcial vendido como pronto
+- dado gravado não relido ou não aplicável declarado
+- travessão gigante presente
+- gastou, enviou, apagou ou fechou sem aprovação específica
+- evidência não existe: referencia em funil em camadas com capa visual
+- evidência não existe: lista_mestra em contagem de nos e assets
+- evidência não existe: print em preview com emaranhado
+- evidência não existe: auditoria em auditoria de lista
+- lugar_real precisa URL https ou caminho existente
+- auditor precisa nome diferente do construtor
+- JSON precisa ser preenchido pelo auditor, não pelo construtor
+auhappy_exit:1

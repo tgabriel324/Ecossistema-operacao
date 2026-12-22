@@ -1,0 +1,14 @@
+[
+  {
+    "erro": "nome de arquivo vazando na tela",
+    "script": "/home/hatch/workspace/agente-arquiteto/scripts/nome-de-arquivo-vazando-na-tela.py",
+    "construtor": "Kael",
+    "auditor": "AuditorOlhoDeDono",
+    "quando": "2026-12-18T22:06:48.154193+00:00",
+    "revogavel": true,
+    "prova": {
+      "caso_ruim_reprovado": true,
+      "caso_bom_aprovado": true
+    }
+  }
+]

@@ -1,0 +1,18 @@
+[
+  {
+    "id": "aprovacao_c15abdcb7487a8e2",
+    "tipo": "decisao_trafego",
+    "titulo": "Aprovar decisao sugerida: matar",
+    "detalhe": "decisao por campanha, pior sinal manda: Captacao WhatsApp, CPA acima de 150 por cento do alvo apos gasto minimo",
+    "valor_centavos": 32000,
+    "canal": "google e meta fixture",
+    "publico": "",
+    "texto": "",
+    "risco": "dinheiro",
+    "status": "pendente",
+    "criado_em": "2026-12-18T12:00:00.000Z",
+    "decidido_por": null,
+    "decidido_em": null,
+    "motivo_decisao": ""
+  }
+]

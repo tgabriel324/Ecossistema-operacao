@@ -1,0 +1,35 @@
+[
+  {
+    "id": "autocriacao_11470d42c489d3df",
+    "causa": "tracking_sem_origem",
+    "ocorrencias": 3,
+    "peca_proposta": "checklist interno",
+    "status": "promovido",
+    "criador": "Kael",
+    "mexe_dinheiro": false,
+    "mexe_cliente": false,
+    "mexe_promessa": false,
+    "sandbox": "/home/hatch/workspace/gestor-trafego-agente/state/autocriacao/sandbox/autocriacao_11470d42c489d3df.json",
+    "antes": {
+      "ocorrencias": 3
+    },
+    "depois": {
+      "prova": "teste e auditoria aprovados"
+    },
+    "teste": {
+      "passou": true,
+      "prova": "fixture com evento sem origem detectado"
+    },
+    "auditoria": {
+      "auditor": "auditor-diferente",
+      "aprovado": true,
+      "prova": "revisao separada do criador"
+    },
+    "aprovacao": {
+      "aprovado_por": "Kael",
+      "motivo": "regra interna sem dinheiro, cliente ou promessa"
+    },
+    "criado_em": "2026-12-18T12:00:00.000Z",
+    "atualizado_em": "2026-12-18T12:03:00.000Z"
+  }
+]

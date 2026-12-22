@@ -1,0 +1,31 @@
+{
+  "agente": "Gestor de Onboarding",
+  "tipo": "cliente",
+  "versao_esqueleto": "2026-12-18.2",
+  "arquivos": {
+    "manifesto.json": "cb222d7ee834ec04a15eb195405cb6f55cd2abf816942279b15c47edecc4cc76",
+    "README.md": "35cd2567bc270f9a39283f73c14bfbe5b3bbffe26292b0c6c7cdba2c49bfc62c",
+    "cerebro/CEREBRO.md": "06df546a0a8547dae358b09f5febe3a25e7cbf249d85bb8d2db7f44987536c4d",
+    "cortex/00-missao.md": "99ca8b3ba64aebcca67126a3df4c54a4416b8aa7c8d7dc1e90eb0a4cda6ae174",
+    "cortex/01-conversa.md": "63c9cc01ab13c6e8e01bfd4b12a989496f4fc7819634a9e811fc42b375985183",
+    "cortex/02-fontes.md": "f8311f05211aad9092a0c2ece1b6cba6d10bdc5a755a30501d8a45ff5c133e1c",
+    "cortex/03-regras.md": "2e2ba56a5672198c0c208d67a5ffb295e8f0a2ec78bd0b48383b58ff4b1d7d9c",
+    "cortex/04-decisoes.md": "bf34deb556cbcf934ac483eab326a6a8e81819ae3cc2839eee2836fefc860f71",
+    "cortex/05-erros.md": "b35a74d38eb4ec7a174bc70fe964954c862114d5216c37aa6355d63e494b23ab",
+    "cortex/06-qa.md": "5b129d2a2adde085110ce8f180d841a03f23ac3e56ab8e26f509e2357d5b5df4",
+    "cortex/07-memoria.md": "d03098dc0556e4236f40c33447539f414f4b40f810e49e3075f6bb70f5bf293c",
+    "scripts/vigia_wake.py": "dbac6e3ed9bf47e20c57611d862d3fe99f19fa81444ad0d72a271baa8046a913",
+    "scripts/autocriacao.py": "098d834c583fa60be02246a580de656cfaff163178029e95dc0208ae4c70a5c8",
+    "scripts/qualidade.py": "911c89e33f5a3c08e8c7a82fa0d2d206228e8a7715de57718df1ba705cf68698",
+    "estado/fila.json": "42044ca669986578df6761666f402a1288fdf394f9239615e1b30c43e77934c1",
+    "estado/wake.json": "320c8e9ba71e515941a960e5bfc823745bba371846ab2e7b6ef9466c525cc952",
+    "estado/registro-decisoes.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "adaptadores/catalogo.json": "641b791ef6bfed40085955f34291a5d7c70e2b5708f894875f3f50478b66a899",
+    "adaptadores/fixtures.json": "a436181c9e8347e9b8a3a740883d9cfad55577d0304522e6e134e04c1284c0ae",
+    "piloto/metricas.json": "7f2336e8097e781b102de551231d86f52c0a4fda093c97d786dc7e707eee6bf7",
+    "tests/test_agente_gerado.py": "0e9749f0bde599a11aba0bfd08e8cda0d59d39afeec063738762104d74e8da68",
+    "qa/MATRIZ.md": "1f5b3b9c909028f44d42eab43e1292dec919451c16ebfb666a9dc157ef37cc10"
+  },
+  "gerado_em": "2026-12-18T22:06:36.922149+00:00",
+  "estado": "gerado_local_sem_operacao_real"
+}

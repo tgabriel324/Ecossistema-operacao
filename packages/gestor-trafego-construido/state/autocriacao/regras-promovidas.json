@@ -1,0 +1,14 @@
+[
+  {
+    "id": "autocriacao_11470d42c489d3df",
+    "causa": "tracking_sem_origem",
+    "peca_proposta": "checklist interno",
+    "promovido_em": "2026-12-18T12:03:00.000Z",
+    "antes": {
+      "ocorrencias": 3
+    },
+    "depois": {
+      "prova": "teste e auditoria aprovados"
+    }
+  }
+]

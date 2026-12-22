@@ -1,0 +1,73 @@
+{
+  "tipo": "cliente",
+  "adaptadores": [
+    {
+      "nome": "crm",
+      "modo": "fixture",
+      "schema": [
+        "cliente",
+        "etapa",
+        "proximo_passo"
+      ],
+      "schema_tipos": {
+        "cliente": "texto",
+        "etapa": "texto",
+        "proximo_passo": "texto"
+      },
+      "leitura": "provada por fixture",
+      "escrita": "simulada local, sem efeito externo",
+      "conta_real": "nao ligada, depende de acesso e aprovacao de Thomas"
+    },
+    {
+      "nome": "email",
+      "modo": "fixture",
+      "schema": [
+        "remetente",
+        "assunto",
+        "data"
+      ],
+      "schema_tipos": {
+        "remetente": "texto",
+        "assunto": "texto",
+        "data": "texto"
+      },
+      "leitura": "provada por fixture",
+      "escrita": "simulada local, sem efeito externo",
+      "conta_real": "nao ligada, depende de acesso e aprovacao de Thomas"
+    },
+    {
+      "nome": "calendario",
+      "modo": "fixture",
+      "schema": [
+        "id",
+        "status",
+        "fonte"
+      ],
+      "schema_tipos": {
+        "id": "id",
+        "status": "texto",
+        "fonte": "texto"
+      },
+      "leitura": "provada por fixture",
+      "escrita": "simulada local, sem efeito externo",
+      "conta_real": "nao ligada, depende de acesso e aprovacao de Thomas"
+    },
+    {
+      "nome": "planilha",
+      "modo": "fixture",
+      "schema": [
+        "id",
+        "status",
+        "fonte"
+      ],
+      "schema_tipos": {
+        "id": "id",
+        "status": "texto",
+        "fonte": "texto"
+      },
+      "leitura": "provada por fixture",
+      "escrita": "simulada local, sem efeito externo",
+      "conta_real": "nao ligada, depende de acesso e aprovacao de Thomas"
+    }
+  ]
+}

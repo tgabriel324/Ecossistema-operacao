@@ -1,0 +1,108 @@
+{
+  "id": "autocriacao_11470d42c489d3df",
+  "causa": "tracking_sem_origem",
+  "peca_proposta": "checklist interno",
+  "regra": "sandbox sem conta real, sem gasto e sem envio",
+  "teste_executado": {
+    "passou": true,
+    "prova": "fixture com evento sem origem detectado"
+  },
+  "script_barato": {
+    "id": "autocriacao_11470d42c489d3df",
+    "causa": "tracking_sem_origem",
+    "peca_proposta": "checklist interno",
+    "regra": "script interno barato executavel nasce da causa real com casos da causa, reprova meia boca da causa, aprova caso bom da causa, wake dorme no comum e acorda so no importante e na reprovacao",
+    "arquivo": "/tmp/audit-gestor26-demo/state/autocriacao/sandbox/script-barato-autocriacao_11470d42c489d3df.js",
+    "hash_sha256": "5dadfa81e8d35372cfe92639fd16a9a116ac4c5f3e746a07c3d83bbf15b7cc64",
+    "regressao_propria": true,
+    "casos_referencia": [
+      {
+        "rotulo": "meia boca da causa real",
+        "esperado": "bloquear"
+      },
+      {
+        "rotulo": "meia boca da causa real",
+        "esperado": "bloquear"
+      },
+      {
+        "rotulo": "caso bom da causa real",
+        "esperado": "passar"
+      },
+      {
+        "rotulo": "caso bom da causa real",
+        "esperado": "passar"
+      },
+      {
+        "rotulo": "caso bom da causa real",
+        "esperado": "passar"
+      }
+    ],
+    "categoria": "tracking",
+    "parcial_nunca_pronto": true
+  },
+  "script_barato_resultado": {
+    "total": 5,
+    "aprovados": 5,
+    "reprovados": 0,
+    "resultados": [
+      {
+        "indice": 0,
+        "texto": "tracking sem evento compra",
+        "esperado": "bloquear",
+        "obtido": "bloquear",
+        "aprovado": true,
+        "importante": false,
+        "relacionado_causa": true
+      },
+      {
+        "indice": 1,
+        "texto": "evento compra sem origem detectado",
+        "esperado": "bloquear",
+        "obtido": "bloquear",
+        "aprovado": true,
+        "importante": false,
+        "relacionado_causa": true
+      },
+      {
+        "indice": 2,
+        "texto": "tracking com evento compra registrado",
+        "esperado": "passar",
+        "obtido": "passar",
+        "aprovado": true,
+        "importante": false,
+        "relacionado_causa": true
+      },
+      {
+        "indice": 3,
+        "texto": "evento compra registrado conferido",
+        "esperado": "passar",
+        "obtido": "passar",
+        "aprovado": true,
+        "importante": false,
+        "relacionado_causa": true
+      },
+      {
+        "indice": 4,
+        "texto": "status normal",
+        "esperado": "passar",
+        "obtido": "passar",
+        "aprovado": true,
+        "importante": false,
+        "relacionado_causa": false
+      }
+    ],
+    "acordar_agente": false,
+    "silencio": true
+  },
+  "guardiao": {
+    "aprovado": false,
+    "reprovou_parcial": true,
+    "codigo": 1,
+    "saida": "REPROVADO pelo Guardião de Qualidade Máxima - parcial vendido como pronto - evidência ausente: referencia - evidência ausente: lista_mestra"
+  },
+  "revogacao_regra_promovida": {
+    "revogou": false,
+    "reprovados": 0,
+    "regras_relidas": 0
+  }
+}

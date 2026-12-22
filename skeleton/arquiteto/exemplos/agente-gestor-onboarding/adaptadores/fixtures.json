@@ -1,0 +1,90 @@
+{
+  "crm": {
+    "adaptador": "crm",
+    "modo": "fixture",
+    "schema": [
+      "cliente",
+      "etapa",
+      "proximo_passo"
+    ],
+    "schema_tipos": {
+      "cliente": "texto",
+      "etapa": "texto",
+      "proximo_passo": "texto"
+    },
+    "registros": [
+      {
+        "cliente": "fixture",
+        "etapa": "fixture",
+        "proximo_passo": "fixture"
+      }
+    ],
+    "conta_real_ligada": false
+  },
+  "email": {
+    "adaptador": "email",
+    "modo": "fixture",
+    "schema": [
+      "remetente",
+      "assunto",
+      "data"
+    ],
+    "schema_tipos": {
+      "remetente": "texto",
+      "assunto": "texto",
+      "data": "texto"
+    },
+    "registros": [
+      {
+        "remetente": "fixture",
+        "assunto": "fixture",
+        "data": "fixture"
+      }
+    ],
+    "conta_real_ligada": false
+  },
+  "calendario": {
+    "adaptador": "calendario",
+    "modo": "fixture",
+    "schema": [
+      "id",
+      "status",
+      "fonte"
+    ],
+    "schema_tipos": {
+      "id": "id",
+      "status": "texto",
+      "fonte": "texto"
+    },
+    "registros": [
+      {
+        "id": "fixture-1",
+        "status": "fixture",
+        "fonte": "fixture"
+      }
+    ],
+    "conta_real_ligada": false
+  },
+  "planilha": {
+    "adaptador": "planilha",
+    "modo": "fixture",
+    "schema": [
+      "id",
+      "status",
+      "fonte"
+    ],
+    "schema_tipos": {
+      "id": "id",
+      "status": "texto",
+      "fonte": "texto"
+    },
+    "registros": [
+      {
+        "id": "fixture-1",
+        "status": "fixture",
+        "fonte": "fixture"
+      }
+    ],
+    "conta_real_ligada": false
+  }
+}
