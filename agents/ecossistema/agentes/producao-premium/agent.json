@@ -1,0 +1,32 @@
+{
+  "acao_front": "Produzir entrega do cliente",
+  "consome": [
+    "cliente.onboarding_concluido"
+  ],
+  "emite": [
+    "entrega.para_auditar",
+    "site.publicado"
+  ],
+  "id": "producao-premium",
+  "metrica": "entrega aprovada de primeira pelo auditor",
+  "missao": "Site premio com foto e logo reais, SEO GEO, social media, video e documento com qualidade absurda. Nada generico, nada template no que o cliente ve.",
+  "nome": "Producao premium",
+  "pecas_existentes": [
+    "~/workspace/geo-metodo-nyroh/",
+    "~/workspace/boilerplate-vencedor-nyroh/BOILERPLATE-VENCEDOR.md"
+  ],
+  "pecas_proprias": [
+    "site premio 12 secoes",
+    "metodo GEO",
+    "calendario social"
+  ],
+  "regras": {
+    "cliente.onboarding_concluido": {
+      "decisao": "produzir_site_seo_social_com_identidade_real",
+      "emite": [
+        "entrega.para_auditar"
+      ],
+      "wake": false
+    }
+  }
+}

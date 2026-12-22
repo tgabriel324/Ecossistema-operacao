@@ -1,0 +1,238 @@
+{
+  "base": "http://127.0.0.1:4179",
+  "macroId": "fnl-4f8cdaf4",
+  "macroStatus": 201,
+  "macroNos": 3,
+  "portaisComFilho": 3,
+  "fases": [
+    {
+      "nome": "Nyroh · Aquisição · Agora, vender",
+      "id": "fnl-b3228bab",
+      "status": 201,
+      "canais": 4,
+      "nosLidos": 4,
+      "portaisComFilho": 4,
+      "nomeLido": "Nyroh · Aquisição · Agora, vender"
+    },
+    {
+      "nome": "Nyroh · Aquisição · Depois, escalar",
+      "id": "fnl-9d2414b6",
+      "status": 201,
+      "canais": 6,
+      "nosLidos": 6,
+      "portaisComFilho": 6,
+      "nomeLido": "Nyroh · Aquisição · Depois, escalar"
+    },
+    {
+      "nome": "Nyroh · Aquisição · Depois, expandir",
+      "id": "fnl-25b9f3f0",
+      "status": 201,
+      "canais": 11,
+      "nosLidos": 11,
+      "portaisComFilho": 11,
+      "nomeLido": "Nyroh · Aquisição · Depois, expandir"
+    }
+  ],
+  "filhos": [
+    {
+      "prioridade": 1,
+      "nome": "01 · Disparo WhatsApp",
+      "id": "fnl-7f651134",
+      "status": 201,
+      "nos": 10,
+      "arestas": 11,
+      "nomeLido": "01 · Disparo WhatsApp"
+    },
+    {
+      "prioridade": 2,
+      "nome": "02 · Ligação em lead quente",
+      "id": "fnl-bc069af0",
+      "status": 201,
+      "nos": 10,
+      "arestas": 11,
+      "nomeLido": "02 · Ligação em lead quente"
+    },
+    {
+      "prioridade": 3,
+      "nome": "03 · Reativação de base antiga",
+      "id": "fnl-e7d281ed",
+      "status": 201,
+      "nos": 10,
+      "arestas": 11,
+      "nomeLido": "03 · Reativação de base antiga"
+    },
+    {
+      "prioridade": 4,
+      "nome": "04 · Captura com PDF e WhatsApp",
+      "id": "fnl-fa235121",
+      "status": 201,
+      "nos": 10,
+      "arestas": 11,
+      "nomeLido": "04 · Captura com PDF e WhatsApp"
+    },
+    {
+      "prioridade": 5,
+      "nome": "05 · Meta Ads para VSL",
+      "id": "fnl-c2dec0e9",
+      "status": 201,
+      "nos": 10,
+      "arestas": 11,
+      "nomeLido": "05 · Meta Ads para VSL"
+    },
+    {
+      "prioridade": 6,
+      "nome": "06 · YouTube VSL e cortes",
+      "id": "fnl-8a7451f5",
+      "status": 201,
+      "nos": 10,
+      "arestas": 11,
+      "nomeLido": "06 · YouTube VSL e cortes"
+    },
+    {
+      "prioridade": 7,
+      "nome": "07 · Instagram Thomas",
+      "id": "fnl-4a473de3",
+      "status": 201,
+      "nos": 10,
+      "arestas": 11,
+      "nomeLido": "07 · Instagram Thomas"
+    },
+    {
+      "prioridade": 8,
+      "nome": "08 · Instagram Nyroh",
+      "id": "fnl-ac3ac7da",
+      "status": 201,
+      "nos": 10,
+      "arestas": 11,
+      "nomeLido": "08 · Instagram Nyroh"
+    },
+    {
+      "prioridade": 9,
+      "nome": "09 · Google Ads busca quente",
+      "id": "fnl-46ff2906",
+      "status": 201,
+      "nos": 10,
+      "arestas": 11,
+      "nomeLido": "09 · Google Ads busca quente"
+    },
+    {
+      "prioridade": 10,
+      "nome": "10 · Retargeting",
+      "id": "fnl-6935a28a",
+      "status": 201,
+      "nos": 10,
+      "arestas": 11,
+      "nomeLido": "10 · Retargeting"
+    },
+    {
+      "prioridade": 11,
+      "nome": "11 · Google orgânico e GEO",
+      "id": "fnl-fa0e3115",
+      "status": 201,
+      "nos": 10,
+      "arestas": 11,
+      "nomeLido": "11 · Google orgânico e GEO"
+    },
+    {
+      "prioridade": 12,
+      "nome": "12 · Parceria B2B",
+      "id": "fnl-3711c621",
+      "status": 201,
+      "nos": 10,
+      "arestas": 11,
+      "nomeLido": "12 · Parceria B2B"
+    },
+    {
+      "prioridade": 13,
+      "nome": "13 · Ponto de venda com QR Code",
+      "id": "fnl-3686cf22",
+      "status": 201,
+      "nos": 10,
+      "arestas": 11,
+      "nomeLido": "13 · Ponto de venda com QR Code"
+    },
+    {
+      "prioridade": 14,
+      "nome": "14 · Indicação de cliente",
+      "id": "fnl-6976a36a",
+      "status": 201,
+      "nos": 10,
+      "arestas": 11,
+      "nomeLido": "14 · Indicação de cliente"
+    },
+    {
+      "prioridade": 15,
+      "nome": "15 · Afiliado e revendedor",
+      "id": "fnl-8e9f8fee",
+      "status": 201,
+      "nos": 10,
+      "arestas": 11,
+      "nomeLido": "15 · Afiliado e revendedor"
+    },
+    {
+      "prioridade": 16,
+      "nome": "16 · Rede e franquia",
+      "id": "fnl-dbd172b7",
+      "status": 201,
+      "nos": 10,
+      "arestas": 11,
+      "nomeLido": "16 · Rede e franquia"
+    },
+    {
+      "prioridade": 17,
+      "nome": "17 · Evento, live e comunidade",
+      "id": "fnl-52ac3efc",
+      "status": 201,
+      "nos": 10,
+      "arestas": 11,
+      "nomeLido": "17 · Evento, live e comunidade"
+    },
+    {
+      "prioridade": 18,
+      "nome": "18 · Prospecção Brasil",
+      "id": "fnl-a847561e",
+      "status": 201,
+      "nos": 10,
+      "arestas": 11,
+      "nomeLido": "18 · Prospecção Brasil"
+    },
+    {
+      "prioridade": 19,
+      "nome": "19 · Marketplace e diretório local",
+      "id": "fnl-8cb0c227",
+      "status": 201,
+      "nos": 10,
+      "arestas": 11,
+      "nomeLido": "19 · Marketplace e diretório local"
+    },
+    {
+      "prioridade": 20,
+      "nome": "20 · E-mail e SMS com permissão",
+      "id": "fnl-355b82fd",
+      "status": 201,
+      "nos": 10,
+      "arestas": 11,
+      "nomeLido": "20 · E-mail e SMS com permissão"
+    },
+    {
+      "prioridade": 21,
+      "nome": "21 · Prospecção fora do Brasil",
+      "id": "fnl-12211635",
+      "status": 201,
+      "nos": 10,
+      "arestas": 11,
+      "nomeLido": "21 · Prospecção fora do Brasil"
+    }
+  ],
+  "mcpTools": [
+    "list_funnels",
+    "get_funnel",
+    "create_funnel_from_json",
+    "update_funnel_metrics",
+    "ingest_funnel_event",
+    "create_variation",
+    "toggle_variation",
+    "list_hot_leads",
+    "upsert_lead"
+  ]
+}

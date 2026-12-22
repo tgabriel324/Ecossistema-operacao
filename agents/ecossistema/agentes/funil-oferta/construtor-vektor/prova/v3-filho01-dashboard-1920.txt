@@ -1,0 +1,191 @@
+Geral
+Cérebro
+Empresas
+Funis
+Canvas
+Modelos
+API/MCP
+Controle
+Operação
+Entrar
+VektorFunnel
+/
+01 · Disparo WhatsApp
+Canvas Visual
+Dashboard Funil
+Fila Quente (0)
+Variações (0)
+Buscar
+Ctrl+K
+Capturar
+Pacote ZIP
+Criar com IA
+Importar JSON
+Todos os Funis
+Análise & Gargalos
+Simulador "E se?"
+Unit Economics (LTV/CAC)
+Dashboard Analítico do Funil
+
+Cascata de retenção, gargalos e eventos ingeridos filtrados por janela temporal.
+
+Hoje
+7 dias
+30 dias
+Todo período
+Recalcular (Censo Real)
+Tráfego / Base
+0
+Leads Captados
+0
+Vendas Totais
+0
+Conv. Global
+0%
+Investimento
+R$ 0
+Receita Bruta
+R$ 0
+Lucro Líquido
+R$ 0
+Margem Líquida
+0%
+ACV / CPA Equilíbrio
+—
+ROAS / CPL
+0x · —
+Visualização em Funil & Retenção
+
+Fluxo progressivo por etapa mostrando volume, taxa de passagem e perda entre etapas.
+
+10 etapas mapeadas
+01
+Disparo WhatsApp
+· Fontes de Tráfego
+0
+0%
+Topo
+02
+Respondeu ao disparo
+· Ações & Conversas
+0
+0%
+-100%
+03
+Conversa no WhatsApp, janela 24h
+· Ações & Conversas
+0
+0%
+-100%
+04
+Onboarding Raphael e Luiz
+· Ações & Conversas
+0
+0%
+-100%
+05
+Qualificado, dono da empresa
+· Comercial
+0
+0%
+-100%
+06
+Cliente R$ 1.000
+· Comercial
+0
+0%
+-100%
+07
+Call com Thomas, 10 min
+· Comercial
+0
+0%
+-100%
+08
+Decisão na call
+· Comercial
+0
+0%
+-100%
+09
+Downsell R$ 380
+· Comercial
+0
+0%
+-100%
+10
+Follow-up pelo sinal, sem cobrança
+· Ações & Conversas
+0
+0%
+-100%
+Gargalo Principal Detectado
+
+Conecte nós com volume para identificar automaticamente gargalos de conversão.
+
+Eventos Recentes (API / MCP)
+0 únicos · 0 brutos
+
+Nenhum evento recebido via API/MCP ainda. Envie eventos pelo endpoint /events ou teste direto no Canvas.
+
+Detalhamento por Etapa do Funil
+Métricas consolidadas e origem de dados
+Etapa	Categoria	Volume / Visitas	Conversões	Taxa Etapa	Acumulado	Custo	Receita
+Disparo WhatsApp	Fontes de Tráfego	0	0	0%	
+0%	—	—
+Respondeu ao disparo	Ações & Conversas	0	0	0%	
+0%	—	—
+Conversa no WhatsApp, janela 24h	Ações & Conversas	0	0	0%	
+0%	—	—
+Onboarding Raphael e Luiz	Ações & Conversas	0	0	0%	
+0%	—	—
+Qualificado, dono da empresa	Comercial	0	0	0%	
+0%	—	—
+Cliente R$ 1.000	Comercial	0	0	0%	
+0%	—	—
+Call com Thomas, 10 min	Comercial	0	0	0%	
+0%	—	—
+Decisão na call	Comercial	0	0	0%	
+0%	—	—
+Downsell R$ 380	Comercial	0	0	0%	
+0%	—	—
+Follow-up pelo sinal, sem cobrança	Ações & Conversas	0	0	0%	
+0%	—	—
+ROI & Atribuição por Canal de Entrada
+
+Participação de cada fonte de tráfego ou disparo nas compras e receita final do funil.
+
+Proporcional
+First-Touch
+Last-Touch
+Canal / Origem	Volume Entrada	Share	Compras Atribuídas	Investimento	CPA	Receita Atribuída	ROAS
+Disparo WhatsApp	0	0%	0	—	—	R$ 0	—
+Pedidos, Clientes (LTV), Lucro Real & Criativos deste Funil
+
+Dados financeiros e de atribuição vinculados diretamente a “01 · Disparo WhatsApp”.
+
+Lucro Líquido
+Pedidos
+Clientes (LTV)
+Criativos & Ads
+Escopo: 01 · Disparo WhatsApp
+Receita Bruta
+R$ 0,00
+Reportado nos funis
+Anúncios + Custos
+R$ 0,00
+Ads R$ 0,00 · Fixos R$ 0,00
+Lucro Líquido Real
+R$ 0,00
+Margem Real
+0%
+Mês 2026-12
+Custo Fixo
+Imposto
+Comissão
+Taxa Gateway
+Software/Ferramenta
+Equipe/Salário
+Outro
+Adicionar Custo
+Nenhum custo operacional lançado neste escopo no mês 2026-12.

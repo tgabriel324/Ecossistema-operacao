@@ -1,0 +1,540 @@
+{
+  "name": "02 · Ligação em lead quente",
+  "description": "Canal 2 de 21, fase Agora, vender. Caminho próprio com decisão Sim, Não e espera, downsell R$ 380 controlado e onboarding Raphael e Luiz. Nichos película e refrigeração primeiro. Métricas zeradas, zero honesto.",
+  "category": "trafego",
+  "mode": "live",
+  "status": "rascunho",
+  "currency": "BRL",
+  "companyId": "comp-1869e0fe",
+  "brandId": "brd-fbac3b18",
+  "isSubfunnel": true,
+  "zones": [
+    {
+      "id": "z-descoberta",
+      "label": "Descoberta",
+      "color": "blue",
+      "x": 20,
+      "y": 40,
+      "width": 760,
+      "height": 800
+    },
+    {
+      "id": "z-conversa",
+      "label": "Conversa e qualificação",
+      "color": "emerald",
+      "x": 800,
+      "y": 40,
+      "width": 800,
+      "height": 800
+    },
+    {
+      "id": "z-fechamento",
+      "label": "Fechamento",
+      "color": "amber",
+      "x": 1620,
+      "y": 40,
+      "width": 840,
+      "height": 800
+    },
+    {
+      "id": "z-entrega",
+      "label": "Entrega",
+      "color": "slate",
+      "x": 800,
+      "y": 500,
+      "width": 800,
+      "height": 340
+    }
+  ],
+  "nodes": [
+    {
+      "id": "acq-ligacao-quente",
+      "type": "lead_mql",
+      "label": "Ligação em lead quente",
+      "subtitle": "Dono: Thomas · Película e refrigeração",
+      "x": 60,
+      "y": 160,
+      "metrics": {
+        "visitors": 0,
+        "conversions": 0,
+        "conversionRate": 0,
+        "cost": 0,
+        "revenue": 0
+      },
+      "opsRules": {
+        "phase": "Conversa",
+        "criteria": "Preço, objeção ou janela vencida sem texto livre.",
+        "qaGate": "Call curta com dois horários.",
+        "thinker": "Zero honesto até medir.",
+        "checklist": [
+          "Listar quentes",
+          "Ligar",
+          "Registrar objeção"
+        ]
+      },
+      "nodeSpec": {
+        "nichoPrimario": "pelicula",
+        "nichoSecundario": "refrigeracao",
+        "cidade": "Belo Horizonte",
+        "fase": "Agora, vender",
+        "prioridade": 2,
+        "canal": "ligacao-quente",
+        "etapa": "entrada-canal",
+        "origem": "canal-marcado",
+        "metrica": "zero-honesto-ate-medir"
+      },
+      "trafficConfig": {
+        "utmSource": "ligacao-quente",
+        "utmCampaign": "nyroh-ligacao-quente",
+        "cpc": 0,
+        "ctr": 0
+      },
+      "whatsappConfig": {
+        "exactMessage": "Rascunho não aprovado do canal Ligação em lead quente: conversa curta, qualificar responsável e oferecer call de 10 min com Thomas. Nada enviar sem sim.",
+        "customerCondition": "Veio de Ligação em lead quente.",
+        "owner": "Thomas",
+        "window24hActive": true,
+        "followUpDeadlineHours": 24,
+        "nextStep": "Próximo passo de Ligação em lead quente com dono Thomas, sem envio sem aprovação."
+      }
+    },
+    {
+      "id": "ligacao-quente-captura",
+      "type": "lead_mql",
+      "label": "Atendeu a ligação",
+      "subtitle": "Dono: Kael · Origem marcada",
+      "x": 460,
+      "y": 160,
+      "metrics": {
+        "visitors": 0,
+        "conversions": 0,
+        "conversionRate": 0,
+        "cost": 0,
+        "revenue": 0
+      },
+      "nodeSpec": {
+        "nichoPrimario": "pelicula",
+        "nichoSecundario": "refrigeracao",
+        "cidade": "Belo Horizonte",
+        "fase": "Agora, vender",
+        "prioridade": 2,
+        "canal": "ligacao-quente",
+        "etapa": "captura",
+        "origem": "canal-marcado",
+        "metrica": "zero-honesto-ate-medir"
+      },
+      "trafficConfig": {
+        "utmSource": "ligacao-quente",
+        "utmCampaign": "nyroh-ligacao-quente",
+        "cpc": 0,
+        "ctr": 0
+      },
+      "whatsappConfig": {
+        "exactMessage": "Rascunho não aprovado do canal Ligação em lead quente: conversa curta, qualificar responsável e oferecer call de 10 min com Thomas. Nada enviar sem sim.",
+        "customerCondition": "Veio de Ligação em lead quente.",
+        "owner": "Thomas",
+        "window24hActive": true,
+        "followUpDeadlineHours": 24,
+        "nextStep": "Próximo passo de Ligação em lead quente com dono Thomas, sem envio sem aprovação."
+      }
+    },
+    {
+      "id": "ligacao-quente-conversa",
+      "type": "lead_mql",
+      "label": "Diagnóstico curto na ligação",
+      "subtitle": "Respondeu, pediu preço ou mostrou objeção",
+      "x": 860,
+      "y": 160,
+      "metrics": {
+        "visitors": 0,
+        "conversions": 0,
+        "conversionRate": 0,
+        "cost": 0,
+        "revenue": 0
+      },
+      "whatsappConfig": {
+        "exactMessage": "Rascunho não aprovado do canal Ligação em lead quente: conversa curta, qualificar responsável e oferecer call de 10 min com Thomas. Nada enviar sem sim.",
+        "customerCondition": "Veio de Ligação em lead quente. Atendeu a ligação. Pediu preço, mostrou objeção ou confirmou ser responsável.",
+        "owner": "Kael e Thomas",
+        "window24hActive": true,
+        "followUpDeadlineHours": 24,
+        "nextStep": "Quente de Ligação em lead quente: call de 10 min com Thomas, dois horários. Não quente: nova tentativa com horário marcado."
+      },
+      "nodeSpec": {
+        "nichoPrimario": "pelicula",
+        "nichoSecundario": "refrigeracao",
+        "cidade": "Belo Horizonte",
+        "fase": "Agora, vender",
+        "prioridade": 2,
+        "canal": "ligacao-quente",
+        "etapa": "conversa",
+        "origem": "canal-marcado",
+        "metrica": "zero-honesto-ate-medir"
+      },
+      "trafficConfig": {
+        "utmSource": "ligacao-quente",
+        "utmCampaign": "nyroh-ligacao-quente",
+        "cpc": 0,
+        "ctr": 0
+      }
+    },
+    {
+      "id": "ligacao-quente-qualificado",
+      "type": "lead_sql",
+      "label": "Qualificado, dono da empresa",
+      "subtitle": "Dono: Kael e Thomas · Responsável confirmado",
+      "x": 1260,
+      "y": 160,
+      "metrics": {
+        "visitors": 0,
+        "conversions": 0,
+        "conversionRate": 0,
+        "cost": 0,
+        "revenue": 0
+      },
+      "nodeSpec": {
+        "nichoPrimario": "pelicula",
+        "nichoSecundario": "refrigeracao",
+        "cidade": "Belo Horizonte",
+        "fase": "Agora, vender",
+        "prioridade": 2,
+        "canal": "ligacao-quente",
+        "etapa": "qualificado",
+        "origem": "canal-marcado",
+        "metrica": "zero-honesto-ate-medir"
+      },
+      "trafficConfig": {
+        "utmSource": "ligacao-quente",
+        "utmCampaign": "nyroh-ligacao-quente",
+        "cpc": 0,
+        "ctr": 0
+      }
+    },
+    {
+      "id": "ligacao-quente-call",
+      "type": "closer_meeting",
+      "label": "Call com Thomas, 10 min",
+      "subtitle": "Dono: Thomas · Dois horários",
+      "x": 1660,
+      "y": 160,
+      "metrics": {
+        "visitors": 0,
+        "conversions": 0,
+        "conversionRate": 0,
+        "cost": 0,
+        "revenue": 0
+      },
+      "themeConfig": {
+        "showRate": 0,
+        "callDurationMin": 10
+      },
+      "nodeSpec": {
+        "nichoPrimario": "pelicula",
+        "nichoSecundario": "refrigeracao",
+        "cidade": "Belo Horizonte",
+        "fase": "Agora, vender",
+        "prioridade": 2,
+        "canal": "ligacao-quente",
+        "etapa": "call",
+        "origem": "canal-marcado",
+        "metrica": "zero-honesto-ate-medir"
+      },
+      "trafficConfig": {
+        "utmSource": "ligacao-quente",
+        "utmCampaign": "nyroh-ligacao-quente",
+        "cpc": 0,
+        "ctr": 0
+      }
+    },
+    {
+      "id": "ligacao-quente-decisao",
+      "type": "lead_opportunity",
+      "label": "Decisão na call",
+      "subtitle": "Dono: Thomas · Sim, não ou espera",
+      "x": 1660,
+      "y": 560,
+      "metrics": {
+        "visitors": 0,
+        "conversions": 0,
+        "conversionRate": 0,
+        "cost": 0,
+        "revenue": 0
+      },
+      "nodeSpec": {
+        "nichoPrimario": "pelicula",
+        "nichoSecundario": "refrigeracao",
+        "cidade": "Belo Horizonte",
+        "fase": "Agora, vender",
+        "prioridade": 2,
+        "canal": "ligacao-quente",
+        "etapa": "decisao",
+        "origem": "canal-marcado",
+        "metrica": "zero-honesto-ate-medir"
+      },
+      "trafficConfig": {
+        "utmSource": "ligacao-quente",
+        "utmCampaign": "nyroh-ligacao-quente",
+        "cpc": 0,
+        "ctr": 0
+      }
+    },
+    {
+      "id": "ligacao-quente-cliente",
+      "type": "subscription_mrr",
+      "label": "Cliente R$ 1.000",
+      "subtitle": "Dono: Thomas · Sem fidelidade",
+      "x": 1260,
+      "y": 560,
+      "metrics": {
+        "visitors": 0,
+        "conversions": 0,
+        "conversionRate": 0,
+        "cost": 0,
+        "revenue": 0,
+        "avgTicket": 1000
+      },
+      "nodeSpec": {
+        "nichoPrimario": "pelicula",
+        "nichoSecundario": "refrigeracao",
+        "cidade": "Belo Horizonte",
+        "fase": "Agora, vender",
+        "prioridade": 2,
+        "canal": "ligacao-quente",
+        "etapa": "cliente",
+        "origem": "canal-marcado",
+        "metrica": "zero-honesto-ate-medir"
+      },
+      "trafficConfig": {
+        "utmSource": "ligacao-quente",
+        "utmCampaign": "nyroh-ligacao-quente",
+        "cpc": 0,
+        "ctr": 0
+      }
+    },
+    {
+      "id": "ligacao-quente-onboarding",
+      "type": "lead_mql",
+      "label": "Onboarding Raphael e Luiz",
+      "subtitle": "Dono: Raphael e Luiz · Resultado",
+      "x": 860,
+      "y": 560,
+      "metrics": {
+        "visitors": 0,
+        "conversions": 0,
+        "conversionRate": 0,
+        "cost": 0,
+        "revenue": 0
+      },
+      "opsRules": {
+        "phase": "Entrega",
+        "criteria": "Cliente entrou, origem do canal registrada.",
+        "qaGate": "Checklist cliente entrou antes de prometer prazo.",
+        "thinker": "Resultado e retenção, sem promessa de resultado.",
+        "checklist": [
+          "Registrar origem",
+          "Abrir onboarding",
+          "Primeira entrega",
+          "Pedir indicação no resultado"
+        ]
+      },
+      "nodeSpec": {
+        "nichoPrimario": "pelicula",
+        "nichoSecundario": "refrigeracao",
+        "cidade": "Belo Horizonte",
+        "fase": "Agora, vender",
+        "prioridade": 2,
+        "canal": "ligacao-quente",
+        "etapa": "onboarding",
+        "origem": "canal-marcado",
+        "metrica": "zero-honesto-ate-medir"
+      },
+      "trafficConfig": {
+        "utmSource": "ligacao-quente",
+        "utmCampaign": "nyroh-ligacao-quente",
+        "cpc": 0,
+        "ctr": 0
+      }
+    },
+    {
+      "id": "ligacao-quente-downsell",
+      "type": "lead_opportunity",
+      "label": "Downsell R$ 380",
+      "subtitle": "Dono: Thomas · Só objeção de preço",
+      "x": 2060,
+      "y": 560,
+      "metrics": {
+        "visitors": 0,
+        "conversions": 0,
+        "conversionRate": 0,
+        "cost": 0,
+        "revenue": 0,
+        "avgTicket": 380
+      },
+      "nodeSpec": {
+        "nichoPrimario": "pelicula",
+        "nichoSecundario": "refrigeracao",
+        "cidade": "Belo Horizonte",
+        "fase": "Agora, vender",
+        "prioridade": 2,
+        "canal": "ligacao-quente",
+        "etapa": "downsell",
+        "origem": "canal-marcado",
+        "metrica": "zero-honesto-ate-medir"
+      },
+      "trafficConfig": {
+        "utmSource": "ligacao-quente",
+        "utmCampaign": "nyroh-ligacao-quente",
+        "cpc": 0,
+        "ctr": 0
+      }
+    },
+    {
+      "id": "ligacao-quente-nao",
+      "type": "lead_mql",
+      "label": "Nova tentativa com horário marcado",
+      "subtitle": "Dono: Kael · Caminho do não",
+      "x": 2060,
+      "y": 160,
+      "metrics": {
+        "visitors": 0,
+        "conversions": 0,
+        "conversionRate": 0,
+        "cost": 0,
+        "revenue": 0
+      },
+      "nodeSpec": {
+        "nichoPrimario": "pelicula",
+        "nichoSecundario": "refrigeracao",
+        "cidade": "Belo Horizonte",
+        "fase": "Agora, vender",
+        "prioridade": 2,
+        "canal": "ligacao-quente",
+        "etapa": "nao",
+        "origem": "canal-marcado",
+        "metrica": "zero-honesto-ate-medir"
+      },
+      "trafficConfig": {
+        "utmSource": "ligacao-quente",
+        "utmCampaign": "nyroh-ligacao-quente",
+        "cpc": 0,
+        "ctr": 0
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "e-ligacao-quente-cap",
+      "source": "acq-ligacao-quente",
+      "target": "ligacao-quente-captura",
+      "label": "entrou",
+      "conversionRate": 0,
+      "volume": 0
+    },
+    {
+      "id": "e-ligacao-quente-conv",
+      "source": "ligacao-quente-captura",
+      "target": "ligacao-quente-conversa",
+      "label": "chamou",
+      "conversionRate": 0,
+      "volume": 0
+    },
+    {
+      "id": "e-ligacao-quente-qual",
+      "source": "ligacao-quente-conversa",
+      "target": "ligacao-quente-qualificado",
+      "label": "qualificou",
+      "conversionRate": 0,
+      "volume": 0
+    },
+    {
+      "id": "e-ligacao-quente-call",
+      "source": "ligacao-quente-qualificado",
+      "target": "ligacao-quente-call",
+      "label": "agendou",
+      "conversionRate": 0,
+      "volume": 0
+    },
+    {
+      "id": "e-ligacao-quente-dec",
+      "source": "ligacao-quente-call",
+      "target": "ligacao-quente-decisao",
+      "label": "decidiu",
+      "conversionRate": 0,
+      "volume": 0
+    },
+    {
+      "id": "e-ligacao-quente-sim",
+      "source": "ligacao-quente-decisao",
+      "target": "ligacao-quente-cliente",
+      "label": "sim, fechou",
+      "conversionRate": 0,
+      "volume": 0,
+      "edgeKind": "positive"
+    },
+    {
+      "id": "e-ligacao-quente-onb",
+      "source": "ligacao-quente-cliente",
+      "target": "ligacao-quente-onboarding",
+      "label": "entrou",
+      "conversionRate": 0,
+      "volume": 0,
+      "edgeKind": "positive"
+    },
+    {
+      "id": "e-ligacao-quente-preco",
+      "source": "ligacao-quente-decisao",
+      "target": "ligacao-quente-downsell",
+      "label": "não, preço",
+      "conversionRate": 0,
+      "volume": 0,
+      "edgeKind": "negative"
+    },
+    {
+      "id": "e-ligacao-quente-down-onb",
+      "source": "ligacao-quente-downsell",
+      "target": "ligacao-quente-onboarding",
+      "label": "aceitou R$ 380",
+      "conversionRate": 0,
+      "volume": 0,
+      "edgeKind": "positive"
+    },
+    {
+      "id": "e-ligacao-quente-espera",
+      "source": "ligacao-quente-decisao",
+      "target": "ligacao-quente-nao",
+      "label": "espera ou não",
+      "conversionRate": 0,
+      "volume": 0,
+      "edgeKind": "negative"
+    },
+    {
+      "id": "e-ligacao-quente-volta",
+      "source": "ligacao-quente-nao",
+      "target": "ligacao-quente-call",
+      "label": "voltou quente",
+      "conversionRate": 0,
+      "volume": 0
+    }
+  ],
+  "documents": [
+    {
+      "id": "doc-ligacao-quente",
+      "title": "Como construir Ligação em lead quente",
+      "kind": "doc",
+      "content": "Canal Ligação em lead quente, fase Agora, vender. Entrada: Atendeu a ligação. Conversa: Diagnóstico curto na ligação. Caminho do não: Nova tentativa com horário marcado. Peças reais na ordem: peça de entrada do canal, rascunho de mensagem do canal, aprovar texto exato antes de enviar, qualificação de responsável, call de 10 min com Thomas, proposta R$ 1.000, downsell R$ 380 só com objeção de preço real, onboarding Raphael e Luiz. Nichos película e refrigeração primeiro, cidade como etiqueta. Nada gastar, enviar ou fechar sem aprovação específica. Métrica só com dado real, zero honesto até medir.",
+      "summary": "Construção própria de Ligação em lead quente e trava de aprovação.",
+      "createdAt": "2026-12-21T13:30:00-03:00"
+    },
+    {
+      "id": "doc-ligacao-quente-proposta",
+      "title": "Proposta assinatura Nyroh R$ 1.000",
+      "kind": "doc",
+      "content": "Peça de fechamento do canal Ligação em lead quente. Assinatura R$ 1.000 com social, site, SEO GEO, Meta Ads, Google Ads e CRM, sem fidelidade, sem promessa de resultado. Downsell R$ 380 só controlado com objeção de preço real. Thomas fecha, Raphael e Luiz assumem pós entrada. PDF final só com aprovação de Thomas antes de enviar.",
+      "summary": "Proposta e downsell controlados, sem envio sem aprovação.",
+      "createdAt": "2026-12-21T13:30:00-03:00"
+    }
+  ],
+  "_prioridade": 2,
+  "_fase": "Agora, vender",
+  "_canalId": "acq-ligacao-quente"
+}

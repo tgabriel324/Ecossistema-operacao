@@ -1,0 +1,39 @@
+{
+  "acao_front": "Responder lead quente",
+  "consome": [
+    "lead.qualificado",
+    "cliente.respondeu"
+  ],
+  "emite": [
+    "lead.quente",
+    "cliente.fechou",
+    "objecao.repetida"
+  ],
+  "id": "gestor-cliente",
+  "metrica": "tempo de primeira resposta e fechamento",
+  "missao": "Conversa, lead quente, follow-up por sinal, objecao, proposta, fechamento, suporte e renovacao. Gestor digital honesto, nunca afirma ser humano.",
+  "nome": "Gestor de cliente",
+  "pecas_existentes": [
+    "~/workspace/gestor-cliente/",
+    "~/workspace/custom-skills/gestor-cliente-cerebro/"
+  ],
+  "pecas_proprias": [
+    "pipeline de etapas",
+    "rascunho aguardando aprovacao",
+    "classificador de sinal"
+  ],
+  "regras": {
+    "cliente.respondeu": {
+      "decisao": "classificar_sinal_e_preparar_followup",
+      "emite": [],
+      "wake": true
+    },
+    "lead.qualificado": {
+      "decisao": "preparar_primeira_resposta_rascunho",
+      "emite": [
+        "lead.quente"
+      ],
+      "wake": true
+    }
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "exemplo": true,
+  "geradoEm": "2026-12-18T21:35:55.719Z",
+  "saudacao": "Boa noite, Thomas.",
+  "linhaDoDia": "Dado de exemplo vindo do banco local. So o que importa.",
+  "clientes": [
+    {
+      "id": "todos",
+      "rotulo": "Todos"
+    }
+  ],
+  "resumo": {
+    "todos": {
+      "gastou": 100,
+      "voltou": 380,
+      "lucro": 280,
+      "cac": 100,
+      "cacNota": "por venda fechada",
+      "conversasQualificadas": 2,
+      "conversasNota": "4 conversas no total",
+      "reservasVendas": 1,
+      "reservasNota": "0 reservas, 1 vendas, 0 cancelamentos"
+    }
+  },
+  "decisao": null,
+  "criativoQueVende": {
+    "titulo": "Sem criativo provado ainda",
+    "nota": "Entra aqui quando fechar venda com origem marcada.",
+    "fotoRealUrl": null,
+    "fotoNota": "EXEMPLO, a foto real autorizada entra aqui"
+  },
+  "campanhaMorta": {
+    "titulo": "Nenhuma campanha morta no periodo",
+    "nota": "O motor de teste registra aqui quando matar com regra pre-registrada."
+  },
+  "vigia": {
+    "ligado": true,
+    "fogo": false,
+    "textoSemFogo": "Vigia ligado, sem fogo. Silencio e bom sinal.",
+    "textoComFogo": "Fogo no vigia. Veja a decisao acima."
+  }
+}

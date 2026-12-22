@@ -1,0 +1,231 @@
+{
+  "geradoEm": "2026-12-18T21:27:49.530Z",
+  "exemplo": true,
+  "avisos": [
+    "asset marcado EXEMPLO: saida nao pode ir para cliente"
+  ],
+  "variacaoDeConceitoProvada": true,
+  "conceitos": [
+    {
+      "conceitoId": "antes-depois",
+      "hook": "Olha esse resultado para maquiagem para formatura aqui em Savassi e regiao",
+      "estrutura": [
+        "hook-prova",
+        "contexto-ocasiao",
+        "processo-curto",
+        "filtro-data-bairro",
+        "cta"
+      ],
+      "saidas": [
+        {
+          "formato": "9:16",
+          "arquivo": "antes-depois/peca-9x16.png",
+          "esperado": {
+            "largura": 1080,
+            "altura": 1920
+          },
+          "real": {
+            "largura": 1080,
+            "altura": 1920
+          },
+          "dimensaoConfere": true,
+          "overlay": "hook-queimado"
+        },
+        {
+          "formato": "4:5",
+          "arquivo": "antes-depois/peca-4x5.png",
+          "esperado": {
+            "largura": 1080,
+            "altura": 1350
+          },
+          "real": {
+            "largura": 1080,
+            "altura": 1350
+          },
+          "dimensaoConfere": true,
+          "overlay": "hook-queimado"
+        },
+        {
+          "formato": "1:1",
+          "arquivo": "antes-depois/peca-1x1.png",
+          "esperado": {
+            "largura": 1080,
+            "altura": 1080
+          },
+          "real": {
+            "largura": 1080,
+            "altura": 1080
+          },
+          "dimensaoConfere": true,
+          "overlay": "hook-queimado"
+        }
+      ]
+    },
+    {
+      "conceitoId": "bastidor-processo",
+      "hook": "Bastidor real de maquiagem para formatura: e assim que eu faco, sem atalho",
+      "estrutura": [
+        "hook-bastidor",
+        "passo-a-passo",
+        "prova",
+        "filtro-data-bairro",
+        "cta"
+      ],
+      "saidas": [
+        {
+          "formato": "9:16",
+          "arquivo": "bastidor-processo/peca-9x16.png",
+          "esperado": {
+            "largura": 1080,
+            "altura": 1920
+          },
+          "real": {
+            "largura": 1080,
+            "altura": 1920
+          },
+          "dimensaoConfere": true,
+          "overlay": "hook-queimado"
+        },
+        {
+          "formato": "4:5",
+          "arquivo": "bastidor-processo/peca-4x5.png",
+          "esperado": {
+            "largura": 1080,
+            "altura": 1350
+          },
+          "real": {
+            "largura": 1080,
+            "altura": 1350
+          },
+          "dimensaoConfere": true,
+          "overlay": "hook-queimado"
+        },
+        {
+          "formato": "1:1",
+          "arquivo": "bastidor-processo/peca-1x1.png",
+          "esperado": {
+            "largura": 1080,
+            "altura": 1080
+          },
+          "real": {
+            "largura": 1080,
+            "altura": 1080
+          },
+          "dimensaoConfere": true,
+          "overlay": "hook-queimado"
+        }
+      ]
+    },
+    {
+      "conceitoId": "dor-data",
+      "hook": "Medo de a maquiagem nao durar a noite toda? Se a sua data e em Savassi e regiao, le isso antes de fechar",
+      "estrutura": [
+        "hook-dor",
+        "filtro-data-bairro",
+        "prova",
+        "como-funciona",
+        "cta"
+      ],
+      "saidas": [
+        {
+          "formato": "9:16",
+          "arquivo": "dor-data/peca-9x16.png",
+          "esperado": {
+            "largura": 1080,
+            "altura": 1920
+          },
+          "real": {
+            "largura": 1080,
+            "altura": 1920
+          },
+          "dimensaoConfere": true,
+          "overlay": "hook-queimado"
+        },
+        {
+          "formato": "4:5",
+          "arquivo": "dor-data/peca-4x5.png",
+          "esperado": {
+            "largura": 1080,
+            "altura": 1350
+          },
+          "real": {
+            "largura": 1080,
+            "altura": 1350
+          },
+          "dimensaoConfere": true,
+          "overlay": "hook-queimado"
+        },
+        {
+          "formato": "1:1",
+          "arquivo": "dor-data/peca-1x1.png",
+          "esperado": {
+            "largura": 1080,
+            "altura": 1080
+          },
+          "real": {
+            "largura": 1080,
+            "altura": 1080
+          },
+          "dimensaoConfere": true,
+          "overlay": "hook-queimado"
+        }
+      ]
+    },
+    {
+      "conceitoId": "depoimento",
+      "hook": "Quem fez maquiagem para formatura comigo contou como foi, com autorizacao dela",
+      "estrutura": [
+        "hook-depoimento",
+        "contexto-ocasiao",
+        "prova",
+        "filtro-data-bairro",
+        "cta"
+      ],
+      "saidas": [
+        {
+          "formato": "9:16",
+          "arquivo": "depoimento/peca-9x16.png",
+          "esperado": {
+            "largura": 1080,
+            "altura": 1920
+          },
+          "real": {
+            "largura": 1080,
+            "altura": 1920
+          },
+          "dimensaoConfere": true,
+          "overlay": "hook-queimado"
+        },
+        {
+          "formato": "4:5",
+          "arquivo": "depoimento/peca-4x5.png",
+          "esperado": {
+            "largura": 1080,
+            "altura": 1350
+          },
+          "real": {
+            "largura": 1080,
+            "altura": 1350
+          },
+          "dimensaoConfere": true,
+          "overlay": "hook-queimado"
+        },
+        {
+          "formato": "1:1",
+          "arquivo": "depoimento/peca-1x1.png",
+          "esperado": {
+            "largura": 1080,
+            "altura": 1080
+          },
+          "real": {
+            "largura": 1080,
+            "altura": 1080
+          },
+          "dimensaoConfere": true,
+          "overlay": "hook-queimado"
+        }
+      ]
+    }
+  ],
+  "todasDimensoesConferem": true
+}

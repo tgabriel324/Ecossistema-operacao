@@ -1,0 +1,1 @@
+{"description":"Itens 3 e 4 do gestor de trafego bruto: fabrica de criativo local e destino que converte. Sem dependencias.","name":"frente-b-criativo-destino","private":true,"scripts":{"gerar-exemplo":"node fabrica/src/gerar.js fabrica/exemplos/asset-exemplo.json","test":"node --test testes/*.test.js"},"version":"0.1.0"}

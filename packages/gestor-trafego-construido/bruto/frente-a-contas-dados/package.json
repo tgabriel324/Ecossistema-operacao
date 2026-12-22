@@ -1,0 +1,1 @@
+{"description":"Frente A do gestor de trafego bruto: adaptadores Meta e Google com trava, banco proprio, motor de teste e vigia barato. Sem gasto, sem publicacao, dry-run padrao.","engines":{"node":">=20"},"name":"frente-a-contas-dados","private":true,"scripts":{"demo":"node bin/demo.js","test":"node --test tests/*.test.js"},"type":"commonjs","version":"1.0.0"}

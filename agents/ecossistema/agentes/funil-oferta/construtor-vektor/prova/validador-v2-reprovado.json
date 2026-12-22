@@ -1,0 +1,28 @@
+{
+  "aprovado": false,
+  "resultados": [
+    {
+      "funil": "Nyroh · Canais de Aquisição",
+      "nos": 146,
+      "arestas": 125,
+      "raizes": 21,
+      "portais": 0,
+      "altura": 6600,
+      "largura": 2640,
+      "aprovado": false,
+      "erros": [
+        "146 nós numa camada, limite 28. Quebrar em macro, fase, filho e subfunil.",
+        "altura 6600 acima de 2600, sem exceção de portal. Grade ou camada nova.",
+        "rótulo 'Captura' repetido 20 vezes na mesma camada.",
+        "rótulo 'Conversa' repetido 21 vezes na mesma camada.",
+        "rótulo 'Qualificado' repetido 21 vezes na mesma camada.",
+        "rótulo 'Call com Thomas' repetido 21 vezes na mesma camada.",
+        "rótulo 'Proposta' repetido 21 vezes na mesma camada.",
+        "rótulo 'Cliente R$ 1.000' repetido 21 vezes na mesma camada.",
+        "21 raízes paralelas de fluxo. Dashboard ordena por x e lê como sequência falsa.",
+        "colunas paralelas densas. Dashboard buildWaterfallSteps ordena por x e transforma linhas paralelas em etapas."
+      ],
+      "avisos": []
+    }
+  ]
+}

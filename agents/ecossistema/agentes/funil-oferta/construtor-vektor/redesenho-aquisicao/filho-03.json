@@ -1,0 +1,540 @@
+{
+  "name": "03 · Reativação de base antiga",
+  "description": "Canal 3 de 21, fase Agora, vender. Caminho próprio com decisão Sim, Não e espera, downsell R$ 380 controlado e onboarding Raphael e Luiz. Nichos película e refrigeração primeiro. Métricas zeradas, zero honesto.",
+  "category": "trafego",
+  "mode": "live",
+  "status": "rascunho",
+  "currency": "BRL",
+  "companyId": "comp-1869e0fe",
+  "brandId": "brd-fbac3b18",
+  "isSubfunnel": true,
+  "zones": [
+    {
+      "id": "z-descoberta",
+      "label": "Descoberta",
+      "color": "blue",
+      "x": 20,
+      "y": 40,
+      "width": 760,
+      "height": 800
+    },
+    {
+      "id": "z-conversa",
+      "label": "Conversa e qualificação",
+      "color": "emerald",
+      "x": 800,
+      "y": 40,
+      "width": 800,
+      "height": 800
+    },
+    {
+      "id": "z-fechamento",
+      "label": "Fechamento",
+      "color": "amber",
+      "x": 1620,
+      "y": 40,
+      "width": 840,
+      "height": 800
+    },
+    {
+      "id": "z-entrega",
+      "label": "Entrega",
+      "color": "slate",
+      "x": 800,
+      "y": 500,
+      "width": 800,
+      "height": 340
+    }
+  ],
+  "nodes": [
+    {
+      "id": "acq-reativacao",
+      "type": "lead_mql",
+      "label": "Reativação de base antiga",
+      "subtitle": "Dono: Kael · Película e refrigeração",
+      "x": 60,
+      "y": 160,
+      "metrics": {
+        "visitors": 0,
+        "conversions": 0,
+        "conversionRate": 0,
+        "cost": 0,
+        "revenue": 0
+      },
+      "opsRules": {
+        "phase": "Conversa",
+        "criteria": "Quem pediu proposta e silenciou volta primeiro.",
+        "qaGate": "Follow-up pelo sinal, sem cobrança.",
+        "thinker": "Zero honesto até medir.",
+        "checklist": [
+          "Separar base",
+          "Priorizar quente",
+          "Retomar com contexto"
+        ]
+      },
+      "nodeSpec": {
+        "nichoPrimario": "pelicula",
+        "nichoSecundario": "refrigeracao",
+        "cidade": "Belo Horizonte",
+        "fase": "Agora, vender",
+        "prioridade": 3,
+        "canal": "reativacao",
+        "etapa": "entrada-canal",
+        "origem": "canal-marcado",
+        "metrica": "zero-honesto-ate-medir"
+      },
+      "trafficConfig": {
+        "utmSource": "reativacao",
+        "utmCampaign": "nyroh-reativacao",
+        "cpc": 0,
+        "ctr": 0
+      },
+      "whatsappConfig": {
+        "exactMessage": "Rascunho não aprovado do canal Reativação de base antiga: conversa curta, qualificar responsável e oferecer call de 10 min com Thomas. Nada enviar sem sim.",
+        "customerCondition": "Veio de Reativação de base antiga.",
+        "owner": "Kael",
+        "window24hActive": true,
+        "followUpDeadlineHours": 24,
+        "nextStep": "Próximo passo de Reativação de base antiga com dono Kael, sem envio sem aprovação."
+      }
+    },
+    {
+      "id": "reativacao-captura",
+      "type": "lead_mql",
+      "label": "Voltou a responder",
+      "subtitle": "Dono: Kael · Origem marcada",
+      "x": 460,
+      "y": 160,
+      "metrics": {
+        "visitors": 0,
+        "conversions": 0,
+        "conversionRate": 0,
+        "cost": 0,
+        "revenue": 0
+      },
+      "nodeSpec": {
+        "nichoPrimario": "pelicula",
+        "nichoSecundario": "refrigeracao",
+        "cidade": "Belo Horizonte",
+        "fase": "Agora, vender",
+        "prioridade": 3,
+        "canal": "reativacao",
+        "etapa": "captura",
+        "origem": "canal-marcado",
+        "metrica": "zero-honesto-ate-medir"
+      },
+      "trafficConfig": {
+        "utmSource": "reativacao",
+        "utmCampaign": "nyroh-reativacao",
+        "cpc": 0,
+        "ctr": 0
+      },
+      "whatsappConfig": {
+        "exactMessage": "Rascunho não aprovado do canal Reativação de base antiga: conversa curta, qualificar responsável e oferecer call de 10 min com Thomas. Nada enviar sem sim.",
+        "customerCondition": "Veio de Reativação de base antiga.",
+        "owner": "Kael",
+        "window24hActive": true,
+        "followUpDeadlineHours": 24,
+        "nextStep": "Próximo passo de Reativação de base antiga com dono Kael, sem envio sem aprovação."
+      }
+    },
+    {
+      "id": "reativacao-conversa",
+      "type": "whatsapp_flow",
+      "label": "Retomada de quem pediu proposta",
+      "subtitle": "Respondeu, pediu preço ou mostrou objeção",
+      "x": 860,
+      "y": 160,
+      "metrics": {
+        "visitors": 0,
+        "conversions": 0,
+        "conversionRate": 0,
+        "cost": 0,
+        "revenue": 0
+      },
+      "whatsappConfig": {
+        "exactMessage": "Rascunho não aprovado do canal Reativação de base antiga: conversa curta, qualificar responsável e oferecer call de 10 min com Thomas. Nada enviar sem sim.",
+        "customerCondition": "Veio de Reativação de base antiga. Voltou a responder. Pediu preço, mostrou objeção ou confirmou ser responsável.",
+        "owner": "Kael e Thomas",
+        "window24hActive": true,
+        "followUpDeadlineHours": 24,
+        "nextStep": "Quente de Reativação de base antiga: call de 10 min com Thomas, dois horários. Não quente: espera nomeada, reativar com fato novo."
+      },
+      "nodeSpec": {
+        "nichoPrimario": "pelicula",
+        "nichoSecundario": "refrigeracao",
+        "cidade": "Belo Horizonte",
+        "fase": "Agora, vender",
+        "prioridade": 3,
+        "canal": "reativacao",
+        "etapa": "conversa",
+        "origem": "canal-marcado",
+        "metrica": "zero-honesto-ate-medir"
+      },
+      "trafficConfig": {
+        "utmSource": "reativacao",
+        "utmCampaign": "nyroh-reativacao",
+        "cpc": 0,
+        "ctr": 0
+      }
+    },
+    {
+      "id": "reativacao-qualificado",
+      "type": "lead_sql",
+      "label": "Qualificado, dono da empresa",
+      "subtitle": "Dono: Kael e Thomas · Responsável confirmado",
+      "x": 1260,
+      "y": 160,
+      "metrics": {
+        "visitors": 0,
+        "conversions": 0,
+        "conversionRate": 0,
+        "cost": 0,
+        "revenue": 0
+      },
+      "nodeSpec": {
+        "nichoPrimario": "pelicula",
+        "nichoSecundario": "refrigeracao",
+        "cidade": "Belo Horizonte",
+        "fase": "Agora, vender",
+        "prioridade": 3,
+        "canal": "reativacao",
+        "etapa": "qualificado",
+        "origem": "canal-marcado",
+        "metrica": "zero-honesto-ate-medir"
+      },
+      "trafficConfig": {
+        "utmSource": "reativacao",
+        "utmCampaign": "nyroh-reativacao",
+        "cpc": 0,
+        "ctr": 0
+      }
+    },
+    {
+      "id": "reativacao-call",
+      "type": "closer_meeting",
+      "label": "Call com Thomas, 10 min",
+      "subtitle": "Dono: Thomas · Dois horários",
+      "x": 1660,
+      "y": 160,
+      "metrics": {
+        "visitors": 0,
+        "conversions": 0,
+        "conversionRate": 0,
+        "cost": 0,
+        "revenue": 0
+      },
+      "themeConfig": {
+        "showRate": 0,
+        "callDurationMin": 10
+      },
+      "nodeSpec": {
+        "nichoPrimario": "pelicula",
+        "nichoSecundario": "refrigeracao",
+        "cidade": "Belo Horizonte",
+        "fase": "Agora, vender",
+        "prioridade": 3,
+        "canal": "reativacao",
+        "etapa": "call",
+        "origem": "canal-marcado",
+        "metrica": "zero-honesto-ate-medir"
+      },
+      "trafficConfig": {
+        "utmSource": "reativacao",
+        "utmCampaign": "nyroh-reativacao",
+        "cpc": 0,
+        "ctr": 0
+      }
+    },
+    {
+      "id": "reativacao-decisao",
+      "type": "lead_opportunity",
+      "label": "Decisão na call",
+      "subtitle": "Dono: Thomas · Sim, não ou espera",
+      "x": 1660,
+      "y": 560,
+      "metrics": {
+        "visitors": 0,
+        "conversions": 0,
+        "conversionRate": 0,
+        "cost": 0,
+        "revenue": 0
+      },
+      "nodeSpec": {
+        "nichoPrimario": "pelicula",
+        "nichoSecundario": "refrigeracao",
+        "cidade": "Belo Horizonte",
+        "fase": "Agora, vender",
+        "prioridade": 3,
+        "canal": "reativacao",
+        "etapa": "decisao",
+        "origem": "canal-marcado",
+        "metrica": "zero-honesto-ate-medir"
+      },
+      "trafficConfig": {
+        "utmSource": "reativacao",
+        "utmCampaign": "nyroh-reativacao",
+        "cpc": 0,
+        "ctr": 0
+      }
+    },
+    {
+      "id": "reativacao-cliente",
+      "type": "subscription_mrr",
+      "label": "Cliente R$ 1.000",
+      "subtitle": "Dono: Thomas · Sem fidelidade",
+      "x": 1260,
+      "y": 560,
+      "metrics": {
+        "visitors": 0,
+        "conversions": 0,
+        "conversionRate": 0,
+        "cost": 0,
+        "revenue": 0,
+        "avgTicket": 1000
+      },
+      "nodeSpec": {
+        "nichoPrimario": "pelicula",
+        "nichoSecundario": "refrigeracao",
+        "cidade": "Belo Horizonte",
+        "fase": "Agora, vender",
+        "prioridade": 3,
+        "canal": "reativacao",
+        "etapa": "cliente",
+        "origem": "canal-marcado",
+        "metrica": "zero-honesto-ate-medir"
+      },
+      "trafficConfig": {
+        "utmSource": "reativacao",
+        "utmCampaign": "nyroh-reativacao",
+        "cpc": 0,
+        "ctr": 0
+      }
+    },
+    {
+      "id": "reativacao-onboarding",
+      "type": "lead_mql",
+      "label": "Onboarding Raphael e Luiz",
+      "subtitle": "Dono: Raphael e Luiz · Resultado",
+      "x": 860,
+      "y": 560,
+      "metrics": {
+        "visitors": 0,
+        "conversions": 0,
+        "conversionRate": 0,
+        "cost": 0,
+        "revenue": 0
+      },
+      "opsRules": {
+        "phase": "Entrega",
+        "criteria": "Cliente entrou, origem do canal registrada.",
+        "qaGate": "Checklist cliente entrou antes de prometer prazo.",
+        "thinker": "Resultado e retenção, sem promessa de resultado.",
+        "checklist": [
+          "Registrar origem",
+          "Abrir onboarding",
+          "Primeira entrega",
+          "Pedir indicação no resultado"
+        ]
+      },
+      "nodeSpec": {
+        "nichoPrimario": "pelicula",
+        "nichoSecundario": "refrigeracao",
+        "cidade": "Belo Horizonte",
+        "fase": "Agora, vender",
+        "prioridade": 3,
+        "canal": "reativacao",
+        "etapa": "onboarding",
+        "origem": "canal-marcado",
+        "metrica": "zero-honesto-ate-medir"
+      },
+      "trafficConfig": {
+        "utmSource": "reativacao",
+        "utmCampaign": "nyroh-reativacao",
+        "cpc": 0,
+        "ctr": 0
+      }
+    },
+    {
+      "id": "reativacao-downsell",
+      "type": "lead_opportunity",
+      "label": "Downsell R$ 380",
+      "subtitle": "Dono: Thomas · Só objeção de preço",
+      "x": 2060,
+      "y": 560,
+      "metrics": {
+        "visitors": 0,
+        "conversions": 0,
+        "conversionRate": 0,
+        "cost": 0,
+        "revenue": 0,
+        "avgTicket": 380
+      },
+      "nodeSpec": {
+        "nichoPrimario": "pelicula",
+        "nichoSecundario": "refrigeracao",
+        "cidade": "Belo Horizonte",
+        "fase": "Agora, vender",
+        "prioridade": 3,
+        "canal": "reativacao",
+        "etapa": "downsell",
+        "origem": "canal-marcado",
+        "metrica": "zero-honesto-ate-medir"
+      },
+      "trafficConfig": {
+        "utmSource": "reativacao",
+        "utmCampaign": "nyroh-reativacao",
+        "cpc": 0,
+        "ctr": 0
+      }
+    },
+    {
+      "id": "reativacao-nao",
+      "type": "lead_mql",
+      "label": "Espera nomeada, reativar com fato novo",
+      "subtitle": "Dono: Kael · Caminho do não",
+      "x": 2060,
+      "y": 160,
+      "metrics": {
+        "visitors": 0,
+        "conversions": 0,
+        "conversionRate": 0,
+        "cost": 0,
+        "revenue": 0
+      },
+      "nodeSpec": {
+        "nichoPrimario": "pelicula",
+        "nichoSecundario": "refrigeracao",
+        "cidade": "Belo Horizonte",
+        "fase": "Agora, vender",
+        "prioridade": 3,
+        "canal": "reativacao",
+        "etapa": "nao",
+        "origem": "canal-marcado",
+        "metrica": "zero-honesto-ate-medir"
+      },
+      "trafficConfig": {
+        "utmSource": "reativacao",
+        "utmCampaign": "nyroh-reativacao",
+        "cpc": 0,
+        "ctr": 0
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "e-reativacao-cap",
+      "source": "acq-reativacao",
+      "target": "reativacao-captura",
+      "label": "entrou",
+      "conversionRate": 0,
+      "volume": 0
+    },
+    {
+      "id": "e-reativacao-conv",
+      "source": "reativacao-captura",
+      "target": "reativacao-conversa",
+      "label": "chamou",
+      "conversionRate": 0,
+      "volume": 0
+    },
+    {
+      "id": "e-reativacao-qual",
+      "source": "reativacao-conversa",
+      "target": "reativacao-qualificado",
+      "label": "qualificou",
+      "conversionRate": 0,
+      "volume": 0
+    },
+    {
+      "id": "e-reativacao-call",
+      "source": "reativacao-qualificado",
+      "target": "reativacao-call",
+      "label": "agendou",
+      "conversionRate": 0,
+      "volume": 0
+    },
+    {
+      "id": "e-reativacao-dec",
+      "source": "reativacao-call",
+      "target": "reativacao-decisao",
+      "label": "decidiu",
+      "conversionRate": 0,
+      "volume": 0
+    },
+    {
+      "id": "e-reativacao-sim",
+      "source": "reativacao-decisao",
+      "target": "reativacao-cliente",
+      "label": "sim, fechou",
+      "conversionRate": 0,
+      "volume": 0,
+      "edgeKind": "positive"
+    },
+    {
+      "id": "e-reativacao-onb",
+      "source": "reativacao-cliente",
+      "target": "reativacao-onboarding",
+      "label": "entrou",
+      "conversionRate": 0,
+      "volume": 0,
+      "edgeKind": "positive"
+    },
+    {
+      "id": "e-reativacao-preco",
+      "source": "reativacao-decisao",
+      "target": "reativacao-downsell",
+      "label": "não, preço",
+      "conversionRate": 0,
+      "volume": 0,
+      "edgeKind": "negative"
+    },
+    {
+      "id": "e-reativacao-down-onb",
+      "source": "reativacao-downsell",
+      "target": "reativacao-onboarding",
+      "label": "aceitou R$ 380",
+      "conversionRate": 0,
+      "volume": 0,
+      "edgeKind": "positive"
+    },
+    {
+      "id": "e-reativacao-espera",
+      "source": "reativacao-decisao",
+      "target": "reativacao-nao",
+      "label": "espera ou não",
+      "conversionRate": 0,
+      "volume": 0,
+      "edgeKind": "negative"
+    },
+    {
+      "id": "e-reativacao-volta",
+      "source": "reativacao-nao",
+      "target": "reativacao-call",
+      "label": "voltou quente",
+      "conversionRate": 0,
+      "volume": 0
+    }
+  ],
+  "documents": [
+    {
+      "id": "doc-reativacao",
+      "title": "Como construir Reativação de base antiga",
+      "kind": "doc",
+      "content": "Canal Reativação de base antiga, fase Agora, vender. Entrada: Voltou a responder. Conversa: Retomada de quem pediu proposta. Caminho do não: Espera nomeada, reativar com fato novo. Peças reais na ordem: peça de entrada do canal, rascunho de mensagem do canal, aprovar texto exato antes de enviar, qualificação de responsável, call de 10 min com Thomas, proposta R$ 1.000, downsell R$ 380 só com objeção de preço real, onboarding Raphael e Luiz. Nichos película e refrigeração primeiro, cidade como etiqueta. Nada gastar, enviar ou fechar sem aprovação específica. Métrica só com dado real, zero honesto até medir.",
+      "summary": "Construção própria de Reativação de base antiga e trava de aprovação.",
+      "createdAt": "2026-12-21T13:30:00-03:00"
+    },
+    {
+      "id": "doc-reativacao-proposta",
+      "title": "Proposta assinatura Nyroh R$ 1.000",
+      "kind": "doc",
+      "content": "Peça de fechamento do canal Reativação de base antiga. Assinatura R$ 1.000 com social, site, SEO GEO, Meta Ads, Google Ads e CRM, sem fidelidade, sem promessa de resultado. Downsell R$ 380 só controlado com objeção de preço real. Thomas fecha, Raphael e Luiz assumem pós entrada. PDF final só com aprovação de Thomas antes de enviar.",
+      "summary": "Proposta e downsell controlados, sem envio sem aprovação.",
+      "createdAt": "2026-12-21T13:30:00-03:00"
+    }
+  ],
+  "_prioridade": 3,
+  "_fase": "Agora, vender",
+  "_canalId": "acq-reativacao"
+}

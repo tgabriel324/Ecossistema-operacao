@@ -1,0 +1,61 @@
+{
+  "rotulo": "EXEMPLO LOCAL, sem cliente real, sem producao",
+  "fila": {
+    "pending": 1,
+    "leased": 0,
+    "done": 1,
+    "dead": 0
+  },
+  "observabilidade": {
+    "tenant": "",
+    "spans": 1,
+    "span_errors": 0,
+    "metrics": 1,
+    "logs": 0
+  },
+  "custo": {
+    "total_brl": 0.041,
+    "by_kind": {
+      "llm": {
+        "tasks": 1,
+        "cost_brl": 0.04,
+        "tokens": 320
+      },
+      "script": {
+        "tasks": 1,
+        "cost_brl": 0.001,
+        "tokens": 0
+      }
+    },
+    "tasks": 2
+  },
+  "auditoria_integra": true,
+  "aprovacoes_pendentes": 1,
+  "integracoes": [
+    {
+      "nome": "meta_ads_oficial",
+      "dry_run": true,
+      "rede": false
+    },
+    {
+      "nome": "google_ads_oficial",
+      "dry_run": true,
+      "rede": false
+    },
+    {
+      "nome": "whatsapp_cloud_oficial",
+      "dry_run": true,
+      "rede": false
+    },
+    {
+      "nome": "gateway_pagamento",
+      "dry_run": true,
+      "rede": false
+    },
+    {
+      "nome": "crm_oficial",
+      "dry_run": true,
+      "rede": false
+    }
+  ]
+}

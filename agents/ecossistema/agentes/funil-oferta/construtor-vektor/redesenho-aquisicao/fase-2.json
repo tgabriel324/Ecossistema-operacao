@@ -1,0 +1,285 @@
+{
+  "name": "Nyroh · Aquisição · Depois, escalar",
+  "description": "Canais 05 a 10. Escalar com VSL, conteúdo e mídia. Cada canal é portal para funil filho próprio, em linha de prioridade com x crescente para o dashboard ler na ordem certa, sem aresta entre canais. Métricas zeradas, zero honesto.",
+  "category": "trafego",
+  "mode": "live",
+  "status": "rascunho",
+  "currency": "BRL",
+  "companyId": "comp-1869e0fe",
+  "brandId": "brd-fbac3b18",
+  "isSubfunnel": true,
+  "zones": [
+    {
+      "id": "z-fase",
+      "label": "Depois, escalar",
+      "color": "blue",
+      "x": 20,
+      "y": 40,
+      "width": 3480,
+      "height": 560
+    }
+  ],
+  "nodes": [
+    {
+      "id": "portal-meta-vsl",
+      "type": "lead_mql",
+      "label": "05 Meta Ads para VSL",
+      "subtitle": "Dono: Kael · Próximo: aprovar verba e criativo",
+      "x": 60,
+      "y": 200,
+      "metrics": {
+        "visitors": 0,
+        "conversions": 0,
+        "conversionRate": 0,
+        "cost": 0,
+        "revenue": 0
+      },
+      "childFunnelRelation": "owned",
+      "childFunnelSyncMode": "rollup",
+      "nodeSpec": {
+        "nichoPrimario": "pelicula",
+        "nichoSecundario": "refrigeracao",
+        "cidade": "Belo Horizonte",
+        "fase": "Depois, escalar",
+        "prioridade": 5,
+        "canal": "meta-vsl",
+        "etapa": "portal-canal",
+        "origem": "canal-marcado",
+        "metrica": "zero-honesto-ate-medir"
+      },
+      "trafficConfig": {
+        "utmSource": "meta-vsl",
+        "utmCampaign": "nyroh-meta-vsl",
+        "cpc": 0,
+        "ctr": 0
+      },
+      "whatsappConfig": {
+        "exactMessage": "",
+        "customerCondition": "Portal do canal.",
+        "owner": "Kael",
+        "window24hActive": true,
+        "followUpDeadlineHours": 24,
+        "nextStep": "Abrir funil filho do canal."
+      },
+      "_prioridade": 5
+    },
+    {
+      "id": "portal-youtube-vsl",
+      "type": "lead_mql",
+      "label": "06 YouTube VSL e cortes",
+      "subtitle": "Dono: Thomas e Kael · Próximo: gravar VSL",
+      "x": 620,
+      "y": 200,
+      "metrics": {
+        "visitors": 0,
+        "conversions": 0,
+        "conversionRate": 0,
+        "cost": 0,
+        "revenue": 0
+      },
+      "childFunnelRelation": "owned",
+      "childFunnelSyncMode": "rollup",
+      "nodeSpec": {
+        "nichoPrimario": "pelicula",
+        "nichoSecundario": "refrigeracao",
+        "cidade": "Belo Horizonte",
+        "fase": "Depois, escalar",
+        "prioridade": 6,
+        "canal": "youtube-vsl",
+        "etapa": "portal-canal",
+        "origem": "canal-marcado",
+        "metrica": "zero-honesto-ate-medir"
+      },
+      "trafficConfig": {
+        "utmSource": "youtube-vsl",
+        "utmCampaign": "nyroh-youtube-vsl",
+        "cpc": 0,
+        "ctr": 0
+      },
+      "whatsappConfig": {
+        "exactMessage": "",
+        "customerCondition": "Portal do canal.",
+        "owner": "Thomas e Kael",
+        "window24hActive": true,
+        "followUpDeadlineHours": 24,
+        "nextStep": "Abrir funil filho do canal."
+      },
+      "_prioridade": 6
+    },
+    {
+      "id": "portal-instagram-thomas",
+      "type": "lead_mql",
+      "label": "07 Instagram Thomas",
+      "subtitle": "Dono: Thomas · Próximo: posicionamento e jornada",
+      "x": 1180,
+      "y": 200,
+      "metrics": {
+        "visitors": 0,
+        "conversions": 0,
+        "conversionRate": 0,
+        "cost": 0,
+        "revenue": 0
+      },
+      "childFunnelRelation": "owned",
+      "childFunnelSyncMode": "rollup",
+      "nodeSpec": {
+        "nichoPrimario": "pelicula",
+        "nichoSecundario": "refrigeracao",
+        "cidade": "Belo Horizonte",
+        "fase": "Depois, escalar",
+        "prioridade": 7,
+        "canal": "instagram-thomas",
+        "etapa": "portal-canal",
+        "origem": "canal-marcado",
+        "metrica": "zero-honesto-ate-medir"
+      },
+      "trafficConfig": {
+        "utmSource": "instagram-thomas",
+        "utmCampaign": "nyroh-instagram-thomas",
+        "cpc": 0,
+        "ctr": 0
+      },
+      "whatsappConfig": {
+        "exactMessage": "",
+        "customerCondition": "Portal do canal.",
+        "owner": "Thomas",
+        "window24hActive": true,
+        "followUpDeadlineHours": 24,
+        "nextStep": "Abrir funil filho do canal."
+      },
+      "_prioridade": 7
+    },
+    {
+      "id": "portal-instagram-nyroh",
+      "type": "lead_mql",
+      "label": "08 Instagram Nyroh",
+      "subtitle": "Dono: Kael · Próximo: calendário e prova",
+      "x": 1740,
+      "y": 200,
+      "metrics": {
+        "visitors": 0,
+        "conversions": 0,
+        "conversionRate": 0,
+        "cost": 0,
+        "revenue": 0
+      },
+      "childFunnelRelation": "owned",
+      "childFunnelSyncMode": "rollup",
+      "nodeSpec": {
+        "nichoPrimario": "pelicula",
+        "nichoSecundario": "refrigeracao",
+        "cidade": "Belo Horizonte",
+        "fase": "Depois, escalar",
+        "prioridade": 8,
+        "canal": "instagram-nyroh",
+        "etapa": "portal-canal",
+        "origem": "canal-marcado",
+        "metrica": "zero-honesto-ate-medir"
+      },
+      "trafficConfig": {
+        "utmSource": "instagram-nyroh",
+        "utmCampaign": "nyroh-instagram-nyroh",
+        "cpc": 0,
+        "ctr": 0
+      },
+      "whatsappConfig": {
+        "exactMessage": "",
+        "customerCondition": "Portal do canal.",
+        "owner": "Kael",
+        "window24hActive": true,
+        "followUpDeadlineHours": 24,
+        "nextStep": "Abrir funil filho do canal."
+      },
+      "_prioridade": 8
+    },
+    {
+      "id": "portal-google-ads",
+      "type": "lead_mql",
+      "label": "09 Google Ads busca quente",
+      "subtitle": "Dono: Kael · Próximo: palavras por nicho e cidade",
+      "x": 2300,
+      "y": 200,
+      "metrics": {
+        "visitors": 0,
+        "conversions": 0,
+        "conversionRate": 0,
+        "cost": 0,
+        "revenue": 0
+      },
+      "childFunnelRelation": "owned",
+      "childFunnelSyncMode": "rollup",
+      "nodeSpec": {
+        "nichoPrimario": "pelicula",
+        "nichoSecundario": "refrigeracao",
+        "cidade": "Belo Horizonte",
+        "fase": "Depois, escalar",
+        "prioridade": 9,
+        "canal": "google-ads",
+        "etapa": "portal-canal",
+        "origem": "canal-marcado",
+        "metrica": "zero-honesto-ate-medir"
+      },
+      "trafficConfig": {
+        "utmSource": "google-ads",
+        "utmCampaign": "nyroh-google-ads",
+        "cpc": 0,
+        "ctr": 0
+      },
+      "whatsappConfig": {
+        "exactMessage": "",
+        "customerCondition": "Portal do canal.",
+        "owner": "Kael",
+        "window24hActive": true,
+        "followUpDeadlineHours": 24,
+        "nextStep": "Abrir funil filho do canal."
+      },
+      "_prioridade": 9
+    },
+    {
+      "id": "portal-retargeting",
+      "type": "lead_mql",
+      "label": "10 Retargeting",
+      "subtitle": "Dono: Kael · Próximo: públicos de quem viu e não fechou",
+      "x": 2860,
+      "y": 200,
+      "metrics": {
+        "visitors": 0,
+        "conversions": 0,
+        "conversionRate": 0,
+        "cost": 0,
+        "revenue": 0
+      },
+      "childFunnelRelation": "owned",
+      "childFunnelSyncMode": "rollup",
+      "nodeSpec": {
+        "nichoPrimario": "pelicula",
+        "nichoSecundario": "refrigeracao",
+        "cidade": "Belo Horizonte",
+        "fase": "Depois, escalar",
+        "prioridade": 10,
+        "canal": "retargeting",
+        "etapa": "portal-canal",
+        "origem": "canal-marcado",
+        "metrica": "zero-honesto-ate-medir"
+      },
+      "trafficConfig": {
+        "utmSource": "retargeting",
+        "utmCampaign": "nyroh-retargeting",
+        "cpc": 0,
+        "ctr": 0
+      },
+      "whatsappConfig": {
+        "exactMessage": "",
+        "customerCondition": "Portal do canal.",
+        "owner": "Kael",
+        "window24hActive": true,
+        "followUpDeadlineHours": 24,
+        "nextStep": "Abrir funil filho do canal."
+      },
+      "_prioridade": 10
+    }
+  ],
+  "edges": [],
+  "_fase": "Depois, escalar",
+  "_subtitulo": "Dono: Thomas e Kael · Próximo: VSL e verba aprovadas"
+}

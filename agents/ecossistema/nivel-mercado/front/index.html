@@ -1,0 +1,11 @@
+<!doctype html><html lang=pt-BR><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'>
+<title>Nyroh agentes, nivel mercado</title><style>
+body{font-family:Inter,Arial,sans-serif;background:#f7f7f2;color:#161616;margin:0;padding:32px}main{max-width:1100px;margin:auto}
+.badge{display:inline-block;background:#ffe08a;padding:8px 12px;border-radius:999px;font-weight:700}h1{font-size:44px;margin:16px 0 8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px;margin:24px 0}.card{background:white;border:1px solid #ddd;border-radius:20px;padding:20px}
+.card span{color:#666}.card strong{display:block;font-size:42px;margin-top:8px}button{background:#111;color:white;border:0;border-radius:999px;padding:14px 22px;font-size:17px}
+.panel{background:white;border:1px solid #ddd;border-radius:20px;padding:20px}</style><main>
+<span class=badge>EXEMPLO LOCAL, sem cliente real, sem producao</span><h1>Agentes Nyroh sob controle</h1>
+<p>Script vigia, LLM julga, Thomas aprova o que muda o mundo.</p><div class=grid><section class=card><span>Fogo dead letter</span><strong>0</strong></section><section class=card><span>Fila pendente</span><strong>1</strong></section><section class=card><span>Concluidas</span><strong>1</strong></section><section class=card><span>Custo R$</span><strong>0.041</strong></section><section class=card><span>Aprovacoes</span><strong>1</strong></section><section class=card><span>Auditoria</span><strong>sim</strong></section></div>
+<button onclick="fetch('/api/estado').then(r=>r.json()).then(s=>document.getElementById('estado').textContent=JSON.stringify(s,null,2))">Ver fogo e aprovacao</button><pre id=estado></pre><section class=panel><h2>Integracoes oficiais preparadas</h2><ul><li>meta_ads_oficial: dry-run, sem rede</li><li>google_ads_oficial: dry-run, sem rede</li><li>whatsapp_cloud_oficial: dry-run, sem rede</li><li>gateway_pagamento: dry-run, sem rede</li><li>crm_oficial: dry-run, sem rede</li></ul></section>
+</main></html>

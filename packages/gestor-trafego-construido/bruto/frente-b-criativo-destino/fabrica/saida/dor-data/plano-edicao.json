@@ -1,0 +1,70 @@
+{
+  "conceitoId": "dor-data",
+  "duracaoAlvoSeg": 25,
+  "cortes": [
+    {
+      "bloco": "hook-dor",
+      "de": 0,
+      "ate": 3,
+      "visual": "rosto ou cena real ligada a dor, texto grande por cima",
+      "textoNaTela": "Medo de a maquiagem nao durar a noite toda? Se a sua data e em Savassi e regiao, le isso antes de fechar"
+    },
+    {
+      "bloco": "filtro-data-bairro",
+      "de": 16,
+      "ate": 20,
+      "visual": "texto grande com bairro e janela de data",
+      "textoNaTela": "Filtro: Savassi e regiao, Belo Horizonte, datas de formatura de janeiro e fevereiro. Fora disso, nao chama."
+    },
+    {
+      "bloco": "prova",
+      "de": 10,
+      "ate": 16,
+      "visual": "prova real em tela, fonte visivel quando for numero",
+      "textoNaTela": "Prova real: foto real do resultado final autorizado pela cliente (no exemplo, asset marcado EXEMPLO) (fonte: asset autorizado registrado neste JSON)."
+    },
+    {
+      "bloco": "como-funciona",
+      "de": 10,
+      "ate": 15,
+      "visual": "texto grande, uma ideia por tela",
+      "textoNaTela": "Explicar em uma frase como funciona e o que a cliente recebe."
+    },
+    {
+      "bloco": "cta",
+      "de": 20,
+      "ate": 25,
+      "visual": "botao ou texto unico de acao, nada competindo",
+      "textoNaTela": "Chama no WhatsApp com a data da sua formatura"
+    }
+  ],
+  "legendaQueimada": "sim, fonte grande, area segura longe das bordas e da interface do app",
+  "audio": "audio real do bastidor ou silencio com legenda, nunca voz inventada como se fosse cliente",
+  "formatos": [
+    {
+      "formato": "9x16",
+      "largura": 1080,
+      "altura": 1920,
+      "regra": "scale para cobrir e crop central, nunca esticar, rosto e prova fora da area de corte"
+    },
+    {
+      "formato": "4x5",
+      "largura": 1080,
+      "altura": 1350,
+      "regra": "scale para cobrir e crop central, nunca esticar, rosto e prova fora da area de corte"
+    },
+    {
+      "formato": "1x1",
+      "largura": 1080,
+      "altura": 1080,
+      "regra": "scale para cobrir e crop central, nunca esticar, rosto e prova fora da area de corte"
+    }
+  ],
+  "proibido": [
+    "foto de banco como se fosse trabalho real",
+    "numero sem fonte e data na tela",
+    "preco sem fonte",
+    "segundo CTA competindo",
+    "travessao gigante em qualquer texto"
+  ]
+}

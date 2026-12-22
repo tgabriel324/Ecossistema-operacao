@@ -1,0 +1,540 @@
+{
+  "name": "07 · Instagram Thomas",
+  "description": "Canal 7 de 21, fase Depois, escalar. Caminho próprio com decisão Sim, Não e espera, downsell R$ 380 controlado e onboarding Raphael e Luiz. Nichos película e refrigeração primeiro. Métricas zeradas, zero honesto.",
+  "category": "trafego",
+  "mode": "live",
+  "status": "rascunho",
+  "currency": "BRL",
+  "companyId": "comp-1869e0fe",
+  "brandId": "brd-fbac3b18",
+  "isSubfunnel": true,
+  "zones": [
+    {
+      "id": "z-descoberta",
+      "label": "Descoberta",
+      "color": "blue",
+      "x": 20,
+      "y": 40,
+      "width": 760,
+      "height": 800
+    },
+    {
+      "id": "z-conversa",
+      "label": "Conversa e qualificação",
+      "color": "emerald",
+      "x": 800,
+      "y": 40,
+      "width": 800,
+      "height": 800
+    },
+    {
+      "id": "z-fechamento",
+      "label": "Fechamento",
+      "color": "amber",
+      "x": 1620,
+      "y": 40,
+      "width": 840,
+      "height": 800
+    },
+    {
+      "id": "z-entrega",
+      "label": "Entrega",
+      "color": "slate",
+      "x": 800,
+      "y": 500,
+      "width": 800,
+      "height": 340
+    }
+  ],
+  "nodes": [
+    {
+      "id": "acq-instagram-thomas",
+      "type": "direct_social",
+      "label": "Instagram Thomas",
+      "subtitle": "Dono: Thomas · Película e refrigeração",
+      "x": 60,
+      "y": 160,
+      "metrics": {
+        "visitors": 0,
+        "conversions": 0,
+        "conversionRate": 0,
+        "cost": 0,
+        "revenue": 0
+      },
+      "opsRules": {
+        "phase": "Descoberta",
+        "criteria": "Movimento e autoridade sem revelar oferta completa.",
+        "qaGate": "Não expor R$ 1.000 com tudo dentro sem decisão.",
+        "thinker": "Zero honesto até medir.",
+        "checklist": [
+          "Definir narrativa",
+          "Postar bastidor",
+          "Levar para conversa"
+        ]
+      },
+      "nodeSpec": {
+        "nichoPrimario": "pelicula",
+        "nichoSecundario": "refrigeracao",
+        "cidade": "Belo Horizonte",
+        "fase": "Depois, escalar",
+        "prioridade": 7,
+        "canal": "instagram-thomas",
+        "etapa": "entrada-canal",
+        "origem": "canal-marcado",
+        "metrica": "zero-honesto-ate-medir"
+      },
+      "trafficConfig": {
+        "utmSource": "instagram-thomas",
+        "utmCampaign": "nyroh-instagram-thomas",
+        "cpc": 0,
+        "ctr": 0
+      },
+      "whatsappConfig": {
+        "exactMessage": "Rascunho não aprovado do canal Instagram Thomas: conversa curta, qualificar responsável e oferecer call de 10 min com Thomas. Nada enviar sem sim.",
+        "customerCondition": "Veio de Instagram Thomas.",
+        "owner": "Thomas",
+        "window24hActive": true,
+        "followUpDeadlineHours": 24,
+        "nextStep": "Próximo passo de Instagram Thomas com dono Thomas, sem envio sem aprovação."
+      }
+    },
+    {
+      "id": "instagram-thomas-captura",
+      "type": "direct_social",
+      "label": "Chamou no perfil do Thomas",
+      "subtitle": "Dono: Kael · Origem marcada",
+      "x": 460,
+      "y": 160,
+      "metrics": {
+        "visitors": 0,
+        "conversions": 0,
+        "conversionRate": 0,
+        "cost": 0,
+        "revenue": 0
+      },
+      "nodeSpec": {
+        "nichoPrimario": "pelicula",
+        "nichoSecundario": "refrigeracao",
+        "cidade": "Belo Horizonte",
+        "fase": "Depois, escalar",
+        "prioridade": 7,
+        "canal": "instagram-thomas",
+        "etapa": "captura",
+        "origem": "canal-marcado",
+        "metrica": "zero-honesto-ate-medir"
+      },
+      "trafficConfig": {
+        "utmSource": "instagram-thomas",
+        "utmCampaign": "nyroh-instagram-thomas",
+        "cpc": 0,
+        "ctr": 0
+      },
+      "whatsappConfig": {
+        "exactMessage": "Rascunho não aprovado do canal Instagram Thomas: conversa curta, qualificar responsável e oferecer call de 10 min com Thomas. Nada enviar sem sim.",
+        "customerCondition": "Veio de Instagram Thomas.",
+        "owner": "Thomas",
+        "window24hActive": true,
+        "followUpDeadlineHours": 24,
+        "nextStep": "Próximo passo de Instagram Thomas com dono Thomas, sem envio sem aprovação."
+      }
+    },
+    {
+      "id": "instagram-thomas-conversa",
+      "type": "whatsapp_flow",
+      "label": "Conversa com contexto do post",
+      "subtitle": "Respondeu, pediu preço ou mostrou objeção",
+      "x": 860,
+      "y": 160,
+      "metrics": {
+        "visitors": 0,
+        "conversions": 0,
+        "conversionRate": 0,
+        "cost": 0,
+        "revenue": 0
+      },
+      "whatsappConfig": {
+        "exactMessage": "Rascunho não aprovado do canal Instagram Thomas: conversa curta, qualificar responsável e oferecer call de 10 min com Thomas. Nada enviar sem sim.",
+        "customerCondition": "Veio de Instagram Thomas. Chamou no perfil do Thomas. Pediu preço, mostrou objeção ou confirmou ser responsável.",
+        "owner": "Kael e Thomas",
+        "window24hActive": true,
+        "followUpDeadlineHours": 24,
+        "nextStep": "Quente de Instagram Thomas: call de 10 min com Thomas, dois horários. Não quente: conteúdo de prova para quem segue."
+      },
+      "nodeSpec": {
+        "nichoPrimario": "pelicula",
+        "nichoSecundario": "refrigeracao",
+        "cidade": "Belo Horizonte",
+        "fase": "Depois, escalar",
+        "prioridade": 7,
+        "canal": "instagram-thomas",
+        "etapa": "conversa",
+        "origem": "canal-marcado",
+        "metrica": "zero-honesto-ate-medir"
+      },
+      "trafficConfig": {
+        "utmSource": "instagram-thomas",
+        "utmCampaign": "nyroh-instagram-thomas",
+        "cpc": 0,
+        "ctr": 0
+      }
+    },
+    {
+      "id": "instagram-thomas-qualificado",
+      "type": "lead_sql",
+      "label": "Qualificado, dono da empresa",
+      "subtitle": "Dono: Kael e Thomas · Responsável confirmado",
+      "x": 1260,
+      "y": 160,
+      "metrics": {
+        "visitors": 0,
+        "conversions": 0,
+        "conversionRate": 0,
+        "cost": 0,
+        "revenue": 0
+      },
+      "nodeSpec": {
+        "nichoPrimario": "pelicula",
+        "nichoSecundario": "refrigeracao",
+        "cidade": "Belo Horizonte",
+        "fase": "Depois, escalar",
+        "prioridade": 7,
+        "canal": "instagram-thomas",
+        "etapa": "qualificado",
+        "origem": "canal-marcado",
+        "metrica": "zero-honesto-ate-medir"
+      },
+      "trafficConfig": {
+        "utmSource": "instagram-thomas",
+        "utmCampaign": "nyroh-instagram-thomas",
+        "cpc": 0,
+        "ctr": 0
+      }
+    },
+    {
+      "id": "instagram-thomas-call",
+      "type": "closer_meeting",
+      "label": "Call com Thomas, 10 min",
+      "subtitle": "Dono: Thomas · Dois horários",
+      "x": 1660,
+      "y": 160,
+      "metrics": {
+        "visitors": 0,
+        "conversions": 0,
+        "conversionRate": 0,
+        "cost": 0,
+        "revenue": 0
+      },
+      "themeConfig": {
+        "showRate": 0,
+        "callDurationMin": 10
+      },
+      "nodeSpec": {
+        "nichoPrimario": "pelicula",
+        "nichoSecundario": "refrigeracao",
+        "cidade": "Belo Horizonte",
+        "fase": "Depois, escalar",
+        "prioridade": 7,
+        "canal": "instagram-thomas",
+        "etapa": "call",
+        "origem": "canal-marcado",
+        "metrica": "zero-honesto-ate-medir"
+      },
+      "trafficConfig": {
+        "utmSource": "instagram-thomas",
+        "utmCampaign": "nyroh-instagram-thomas",
+        "cpc": 0,
+        "ctr": 0
+      }
+    },
+    {
+      "id": "instagram-thomas-decisao",
+      "type": "lead_opportunity",
+      "label": "Decisão na call",
+      "subtitle": "Dono: Thomas · Sim, não ou espera",
+      "x": 1660,
+      "y": 560,
+      "metrics": {
+        "visitors": 0,
+        "conversions": 0,
+        "conversionRate": 0,
+        "cost": 0,
+        "revenue": 0
+      },
+      "nodeSpec": {
+        "nichoPrimario": "pelicula",
+        "nichoSecundario": "refrigeracao",
+        "cidade": "Belo Horizonte",
+        "fase": "Depois, escalar",
+        "prioridade": 7,
+        "canal": "instagram-thomas",
+        "etapa": "decisao",
+        "origem": "canal-marcado",
+        "metrica": "zero-honesto-ate-medir"
+      },
+      "trafficConfig": {
+        "utmSource": "instagram-thomas",
+        "utmCampaign": "nyroh-instagram-thomas",
+        "cpc": 0,
+        "ctr": 0
+      }
+    },
+    {
+      "id": "instagram-thomas-cliente",
+      "type": "subscription_mrr",
+      "label": "Cliente R$ 1.000",
+      "subtitle": "Dono: Thomas · Sem fidelidade",
+      "x": 1260,
+      "y": 560,
+      "metrics": {
+        "visitors": 0,
+        "conversions": 0,
+        "conversionRate": 0,
+        "cost": 0,
+        "revenue": 0,
+        "avgTicket": 1000
+      },
+      "nodeSpec": {
+        "nichoPrimario": "pelicula",
+        "nichoSecundario": "refrigeracao",
+        "cidade": "Belo Horizonte",
+        "fase": "Depois, escalar",
+        "prioridade": 7,
+        "canal": "instagram-thomas",
+        "etapa": "cliente",
+        "origem": "canal-marcado",
+        "metrica": "zero-honesto-ate-medir"
+      },
+      "trafficConfig": {
+        "utmSource": "instagram-thomas",
+        "utmCampaign": "nyroh-instagram-thomas",
+        "cpc": 0,
+        "ctr": 0
+      }
+    },
+    {
+      "id": "instagram-thomas-onboarding",
+      "type": "lead_mql",
+      "label": "Onboarding Raphael e Luiz",
+      "subtitle": "Dono: Raphael e Luiz · Resultado",
+      "x": 860,
+      "y": 560,
+      "metrics": {
+        "visitors": 0,
+        "conversions": 0,
+        "conversionRate": 0,
+        "cost": 0,
+        "revenue": 0
+      },
+      "opsRules": {
+        "phase": "Entrega",
+        "criteria": "Cliente entrou, origem do canal registrada.",
+        "qaGate": "Checklist cliente entrou antes de prometer prazo.",
+        "thinker": "Resultado e retenção, sem promessa de resultado.",
+        "checklist": [
+          "Registrar origem",
+          "Abrir onboarding",
+          "Primeira entrega",
+          "Pedir indicação no resultado"
+        ]
+      },
+      "nodeSpec": {
+        "nichoPrimario": "pelicula",
+        "nichoSecundario": "refrigeracao",
+        "cidade": "Belo Horizonte",
+        "fase": "Depois, escalar",
+        "prioridade": 7,
+        "canal": "instagram-thomas",
+        "etapa": "onboarding",
+        "origem": "canal-marcado",
+        "metrica": "zero-honesto-ate-medir"
+      },
+      "trafficConfig": {
+        "utmSource": "instagram-thomas",
+        "utmCampaign": "nyroh-instagram-thomas",
+        "cpc": 0,
+        "ctr": 0
+      }
+    },
+    {
+      "id": "instagram-thomas-downsell",
+      "type": "lead_opportunity",
+      "label": "Downsell R$ 380",
+      "subtitle": "Dono: Thomas · Só objeção de preço",
+      "x": 2060,
+      "y": 560,
+      "metrics": {
+        "visitors": 0,
+        "conversions": 0,
+        "conversionRate": 0,
+        "cost": 0,
+        "revenue": 0,
+        "avgTicket": 380
+      },
+      "nodeSpec": {
+        "nichoPrimario": "pelicula",
+        "nichoSecundario": "refrigeracao",
+        "cidade": "Belo Horizonte",
+        "fase": "Depois, escalar",
+        "prioridade": 7,
+        "canal": "instagram-thomas",
+        "etapa": "downsell",
+        "origem": "canal-marcado",
+        "metrica": "zero-honesto-ate-medir"
+      },
+      "trafficConfig": {
+        "utmSource": "instagram-thomas",
+        "utmCampaign": "nyroh-instagram-thomas",
+        "cpc": 0,
+        "ctr": 0
+      }
+    },
+    {
+      "id": "instagram-thomas-nao",
+      "type": "lead_mql",
+      "label": "Conteúdo de prova para quem segue",
+      "subtitle": "Dono: Kael · Caminho do não",
+      "x": 2060,
+      "y": 160,
+      "metrics": {
+        "visitors": 0,
+        "conversions": 0,
+        "conversionRate": 0,
+        "cost": 0,
+        "revenue": 0
+      },
+      "nodeSpec": {
+        "nichoPrimario": "pelicula",
+        "nichoSecundario": "refrigeracao",
+        "cidade": "Belo Horizonte",
+        "fase": "Depois, escalar",
+        "prioridade": 7,
+        "canal": "instagram-thomas",
+        "etapa": "nao",
+        "origem": "canal-marcado",
+        "metrica": "zero-honesto-ate-medir"
+      },
+      "trafficConfig": {
+        "utmSource": "instagram-thomas",
+        "utmCampaign": "nyroh-instagram-thomas",
+        "cpc": 0,
+        "ctr": 0
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "e-instagram-thomas-cap",
+      "source": "acq-instagram-thomas",
+      "target": "instagram-thomas-captura",
+      "label": "entrou",
+      "conversionRate": 0,
+      "volume": 0
+    },
+    {
+      "id": "e-instagram-thomas-conv",
+      "source": "instagram-thomas-captura",
+      "target": "instagram-thomas-conversa",
+      "label": "chamou",
+      "conversionRate": 0,
+      "volume": 0
+    },
+    {
+      "id": "e-instagram-thomas-qual",
+      "source": "instagram-thomas-conversa",
+      "target": "instagram-thomas-qualificado",
+      "label": "qualificou",
+      "conversionRate": 0,
+      "volume": 0
+    },
+    {
+      "id": "e-instagram-thomas-call",
+      "source": "instagram-thomas-qualificado",
+      "target": "instagram-thomas-call",
+      "label": "agendou",
+      "conversionRate": 0,
+      "volume": 0
+    },
+    {
+      "id": "e-instagram-thomas-dec",
+      "source": "instagram-thomas-call",
+      "target": "instagram-thomas-decisao",
+      "label": "decidiu",
+      "conversionRate": 0,
+      "volume": 0
+    },
+    {
+      "id": "e-instagram-thomas-sim",
+      "source": "instagram-thomas-decisao",
+      "target": "instagram-thomas-cliente",
+      "label": "sim, fechou",
+      "conversionRate": 0,
+      "volume": 0,
+      "edgeKind": "positive"
+    },
+    {
+      "id": "e-instagram-thomas-onb",
+      "source": "instagram-thomas-cliente",
+      "target": "instagram-thomas-onboarding",
+      "label": "entrou",
+      "conversionRate": 0,
+      "volume": 0,
+      "edgeKind": "positive"
+    },
+    {
+      "id": "e-instagram-thomas-preco",
+      "source": "instagram-thomas-decisao",
+      "target": "instagram-thomas-downsell",
+      "label": "não, preço",
+      "conversionRate": 0,
+      "volume": 0,
+      "edgeKind": "negative"
+    },
+    {
+      "id": "e-instagram-thomas-down-onb",
+      "source": "instagram-thomas-downsell",
+      "target": "instagram-thomas-onboarding",
+      "label": "aceitou R$ 380",
+      "conversionRate": 0,
+      "volume": 0,
+      "edgeKind": "positive"
+    },
+    {
+      "id": "e-instagram-thomas-espera",
+      "source": "instagram-thomas-decisao",
+      "target": "instagram-thomas-nao",
+      "label": "espera ou não",
+      "conversionRate": 0,
+      "volume": 0,
+      "edgeKind": "negative"
+    },
+    {
+      "id": "e-instagram-thomas-volta",
+      "source": "instagram-thomas-nao",
+      "target": "instagram-thomas-call",
+      "label": "voltou quente",
+      "conversionRate": 0,
+      "volume": 0
+    }
+  ],
+  "documents": [
+    {
+      "id": "doc-instagram-thomas",
+      "title": "Como construir Instagram Thomas",
+      "kind": "doc",
+      "content": "Canal Instagram Thomas, fase Depois, escalar. Entrada: Chamou no perfil do Thomas. Conversa: Conversa com contexto do post. Caminho do não: Conteúdo de prova para quem segue. Peças reais na ordem: peça de entrada do canal, rascunho de mensagem do canal, aprovar texto exato antes de enviar, qualificação de responsável, call de 10 min com Thomas, proposta R$ 1.000, downsell R$ 380 só com objeção de preço real, onboarding Raphael e Luiz. Nichos película e refrigeração primeiro, cidade como etiqueta. Nada gastar, enviar ou fechar sem aprovação específica. Métrica só com dado real, zero honesto até medir.",
+      "summary": "Construção própria de Instagram Thomas e trava de aprovação.",
+      "createdAt": "2026-12-21T13:30:00-03:00"
+    },
+    {
+      "id": "doc-instagram-thomas-proposta",
+      "title": "Proposta assinatura Nyroh R$ 1.000",
+      "kind": "doc",
+      "content": "Peça de fechamento do canal Instagram Thomas. Assinatura R$ 1.000 com social, site, SEO GEO, Meta Ads, Google Ads e CRM, sem fidelidade, sem promessa de resultado. Downsell R$ 380 só controlado com objeção de preço real. Thomas fecha, Raphael e Luiz assumem pós entrada. PDF final só com aprovação de Thomas antes de enviar.",
+      "summary": "Proposta e downsell controlados, sem envio sem aprovação.",
+      "createdAt": "2026-12-21T13:30:00-03:00"
+    }
+  ],
+  "_prioridade": 7,
+  "_fase": "Depois, escalar",
+  "_canalId": "acq-instagram-thomas"
+}

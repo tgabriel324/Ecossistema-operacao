@@ -1,0 +1,139 @@
+{
+  "marcado": "exemplo local, dry-run, sem conta real",
+  "previa_criar_pausada": {
+    "canal": "meta",
+    "dry_run": true,
+    "executado": false,
+    "requisicao": {
+      "metodo": "POST",
+      "url": "https://graph.facebook.com/v21.0/act_exemplo/campaigns",
+      "corpo": {
+        "name": "Exemplo pausado",
+        "objective": "OUTCOME_LEADS",
+        "status": "PAUSED",
+        "special_ad_categories": [],
+        "daily_budget": 3000
+      }
+    },
+    "status_forcado": "PAUSED"
+  },
+  "relatorio_gasto_vs_voltou": {
+    "filtro": {},
+    "eventos_lidos": 5,
+    "gasto_centavos": 10000,
+    "cliques": 40,
+    "conversas": 4,
+    "leads_qualificados": 2,
+    "reservas": 0,
+    "reservas_valor_centavos": 0,
+    "vendas": 1,
+    "vendas_valor_centavos": 38000,
+    "cancelamentos": 0,
+    "cancelamentos_valor_centavos": 0,
+    "voltou_centavos": 38000,
+    "saldo_centavos": 28000,
+    "roas": 3.8,
+    "custo_por_lead_qualificado_centavos": 5000,
+    "cpa_centavos": 10000,
+    "cancelamento_maior_que_venda": false,
+    "por_canal": {
+      "meta": {
+        "gasto_centavos": 10000,
+        "voltou_centavos": 38000,
+        "leads_qualificados": 2,
+        "vendas": 1
+      }
+    },
+    "por_campanha": {
+      "exemplo": {
+        "gasto_centavos": 10000,
+        "voltou_centavos": 38000,
+        "leads_qualificados": 2,
+        "vendas": 1
+      }
+    },
+    "por_origem": {
+      "EX1": {
+        "gasto_centavos": 10000,
+        "voltou_centavos": 38000,
+        "leads_qualificados": 2,
+        "vendas": 1
+      }
+    },
+    "prova": {
+      "eventos": 5,
+      "ids_unicos": 5,
+      "sem_duplicidade": true,
+      "estado_presente": true,
+      "total_bate": true,
+      "hash_bate": true,
+      "hash_eventos": "099cc428eb3a503f3f71f6f442fc394c5b85fc564d247cc750ea74febbc15e01"
+    }
+  },
+  "simulacao_motor": [
+    {
+      "nome": "mata",
+      "teste_id": "exemplo-teste-1",
+      "teste_hash": "3e877dcf1a7ca1707783b6ecf71bbba85768ba61b96c2c3db52f2f6e7d7033db",
+      "decisao": "matar",
+      "motivo": "gasto minimo de corte atingido sem lead qualificado nem venda",
+      "numeros": {
+        "gasto_centavos": 10000,
+        "verba_total_centavos": 30000,
+        "cpa_centavos": null,
+        "cpl_centavos": null,
+        "roas": 0,
+        "leads_qualificados": 0,
+        "vendas": 0,
+        "limiar_matar_cpa_centavos": 15000,
+        "limiar_escalar_cpa_centavos": 10000
+      },
+      "exige_aprovacao": true,
+      "acao_automatica": false,
+      "percentual_aumento_sugerido": null
+    },
+    {
+      "nome": "mantem",
+      "teste_id": "exemplo-teste-1",
+      "teste_hash": "3e877dcf1a7ca1707783b6ecf71bbba85768ba61b96c2c3db52f2f6e7d7033db",
+      "decisao": "manter",
+      "motivo": "gasto abaixo do minimo de corte pre-registrado, dado insuficiente",
+      "numeros": {
+        "gasto_centavos": 5000,
+        "verba_total_centavos": 30000,
+        "cpa_centavos": null,
+        "cpl_centavos": 5000,
+        "roas": 0,
+        "leads_qualificados": 1,
+        "vendas": 0,
+        "limiar_matar_cpa_centavos": 15000,
+        "limiar_escalar_cpa_centavos": 10000
+      },
+      "exige_aprovacao": false,
+      "acao_automatica": false,
+      "percentual_aumento_sugerido": null
+    },
+    {
+      "nome": "escala",
+      "teste_id": "exemplo-teste-1",
+      "teste_hash": "3e877dcf1a7ca1707783b6ecf71bbba85768ba61b96c2c3db52f2f6e7d7033db",
+      "decisao": "escalar",
+      "motivo": "conversao provada com diferenca grossa a favor, dentro da regra pre-registrada",
+      "numeros": {
+        "gasto_centavos": 10000,
+        "verba_total_centavos": 30000,
+        "cpa_centavos": 10000,
+        "cpl_centavos": 5000,
+        "roas": 3.8,
+        "leads_qualificados": 2,
+        "vendas": 1,
+        "limiar_matar_cpa_centavos": 15000,
+        "limiar_escalar_cpa_centavos": 10000
+      },
+      "exige_aprovacao": true,
+      "acao_automatica": false,
+      "percentual_aumento_sugerido": 20
+    }
+  ],
+  "vigia_sem_fogo_silencio": true
+}

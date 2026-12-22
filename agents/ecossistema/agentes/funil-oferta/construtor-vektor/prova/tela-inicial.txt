@@ -1,0 +1,254 @@
+Geral
+Cérebro
+Empresas
+Funis
+Canvas
+Modelos
+API/MCP
+Controle
+Operação
+Entrar
+VektorFunnel
+/
+Nyroh · Aquisição Macro Prioridade
+Canvas Visual
+Dashboard Funil
+Fila Quente (0)
+Variações (0)
+Buscar
+Ctrl+K
+Capturar
+Pacote ZIP
+Criar com IA
+Importar JSON
+Todos os Funis
+Tráfego / Base
+0
+Conversões
+0
+Taxa Global
+0%
+Investimento
+R$ 0
+Receita
+R$ 0
+ROAS
+0x
+Dados Reais
+Simulador %
+Arquivos (0)
+Vazamento
+E se...?
+Ver Tudo (22)
+Auditar IA
+Mais
+Salvo
+Nós
+Filtros IA
+Portas (0) & Herança
+Agora, vender
+Depois, escalar
+Depois, expandir
+Agora, vender
++ Sub
+Depois, escalar
++ Sub
+Depois, expandir
++ Sub
+01 Disparo WhatsApp
+Sem dono
+·
+Janela 24h
+Defina a mensagem exata no inspetor...
+prazo 2h
+Definir próximo passo operacional
+Qtd
+0
+Resp.
+0%
+Saída
+0
+Entrar no subfunil (8)
+QA · 6 regras
+02 Ligação em lead quente
+10m
+Dono: Thomas · Próximo: ligar janela vencida
+Comparecimento
+0%
+Qtd
+0
+Conv.
+0%
+Saída
+0
+Entrar no subfunil (8)
+QA · 6 regras
+WIN-BACK
+03 Reativação de base antiga
+Dono: Kael · Próximo: separar quem já pediu proposta
+↺ 50% OFF 1º mês
+Inativo há 90d
+Qtd
+0
+Conv.
+0%
+Saída
+0
+Entrar no subfunil (8)
+QA · 6 regras
+Dono: Kael · Próximo: aprovar PDF
+04 Captura com PDF e WhatsApp
+Baixe o material gratuito
+Seu melhor e-mail e WhatsApp...
+Receber material
+0
+Qtd
+0
+Conv.
+0%
+Saída
+0
+Entrar no subfunil (7)
+QA · 6 regras
+05 Meta Ads para VSL
+Patrocinado · campanha_meta
+Feed & Reels
+4.9
+Dono: Kael · Próximo: aprovar verba e criativo
+1.4k
+98
+Saiba mais
+CTR 2.1%
+CPC R$ 0.58
+Qtd
+0
+Conv.
+0%
+Saída
+0
+Entrar no subfunil (8)
+QA · 6 regras
+06 YouTube VSL e cortes
+CPC R$ 0.55
+Anúncio
+Pular 5s →
+0 views
+CTR 1.8%
+R$ 0
+Entrar no subfunil (8)
+QA · 6 regras
+07 Instagram Thomas
+bio.link/oferta
+Qtd
+0
+Conv.
+0%
+Saída
+0
+Entrar no subfunil (8)
+QA · 6 regras
+FEED
+08 Instagram Nyroh
+Dono: Kael · Próximo: calendário e prova
+1/7
+Carrossel (7 slides)
+Comentários
+Qtd
+0
+Conv.
+0%
+Saída
+0
+Entrar no subfunil (8)
+QA · 6 regras
+SEARCH
+09 Google Ads busca quente
+Dono: Kael · Próximo: palavras por nicho e cidade
+palavra-chave principal
+Patrocinado · Frase
+Qtd
+0
+Conv.
+0%
+Saída
+0
+Entrar no subfunil (8)
+QA · 6 regras
+RETARGET
+10 Retargeting
+Dono: Kael · Próximo: públicos de quem viu e não fechou
+Loop Quente
+30d
+Origem: Visitou site
+Excluindo compradores
+Qtd
+0
+Conv.
+0%
+Saída
+0
+Entrar no subfunil (8)
+QA · 6 regras
+Google Orgânico
+SERP
+palavras-chave fundo de funil
+Orgânico
+·
+seusite.com.br/oferta
+11 Google orgânico e GEO
+Ver Oferta
+·
+Depoimentos
+·
+Garantia 7d
+0 cliques
+CTR 4.8%
+R$ 0
+Entrar no subfunil (8)
+QA · 6 regras
+COLLAB
+12 Parceria B2B
+Dono: Thomas · Próximo: quem atende o mesmo dono
+Sua Marca
+Parceiro
+Live conjunta
+Qtd
+0
+Conv.
+0%
+Saída
+0
+Entrar no subfunil (8)
+QA · 6 regras
+13 Ponto de venda com QR Code
+qr.evento/checkin
+Qtd
+0
+Conv.
+0%
+Saída
+0
+Entrar no subfunil (8)
+QA · 6 regras
+REFERRAL
+14 Indicação de cliente
+Dono: Raphael e Luiz · Próximo: pedir no resultado
+R$ 50 p/ ambos
+Cliente
+→
+Bônus duplo
+Qtd
+0
+Conv.
+0%
+Saída
+0
+Entrar no subfunil (8)
+QA · 6 regras
+15 Afiliado e revendedor
+ref=parceiro
+Qtd
+0
+Conv.
+0%
+Saíd

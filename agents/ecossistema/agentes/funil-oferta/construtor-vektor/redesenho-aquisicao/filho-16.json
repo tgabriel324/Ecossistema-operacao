@@ -1,0 +1,540 @@
+{
+  "name": "16 · Rede e franquia",
+  "description": "Canal 16 de 21, fase Depois, expandir. Caminho próprio com decisão Sim, Não e espera, downsell R$ 380 controlado e onboarding Raphael e Luiz. Nichos película e refrigeração primeiro. Métricas zeradas, zero honesto.",
+  "category": "trafego",
+  "mode": "live",
+  "status": "rascunho",
+  "currency": "BRL",
+  "companyId": "comp-1869e0fe",
+  "brandId": "brd-fbac3b18",
+  "isSubfunnel": true,
+  "zones": [
+    {
+      "id": "z-descoberta",
+      "label": "Descoberta",
+      "color": "blue",
+      "x": 20,
+      "y": 40,
+      "width": 760,
+      "height": 800
+    },
+    {
+      "id": "z-conversa",
+      "label": "Conversa e qualificação",
+      "color": "emerald",
+      "x": 800,
+      "y": 40,
+      "width": 800,
+      "height": 800
+    },
+    {
+      "id": "z-fechamento",
+      "label": "Fechamento",
+      "color": "amber",
+      "x": 1620,
+      "y": 40,
+      "width": 840,
+      "height": 800
+    },
+    {
+      "id": "z-entrega",
+      "label": "Entrega",
+      "color": "slate",
+      "x": 800,
+      "y": 500,
+      "width": 800,
+      "height": 340
+    }
+  ],
+  "nodes": [
+    {
+      "id": "acq-rede-franquia",
+      "type": "comarketing_partner",
+      "label": "Rede e franquia",
+      "subtitle": "Dono: Thomas · Película e refrigeração",
+      "x": 60,
+      "y": 160,
+      "metrics": {
+        "visitors": 0,
+        "conversions": 0,
+        "conversionRate": 0,
+        "cost": 0,
+        "revenue": 0
+      },
+      "opsRules": {
+        "phase": "Descoberta",
+        "criteria": "Uma decisão abre várias unidades.",
+        "qaGate": "Piloto em uma unidade antes de escalar.",
+        "thinker": "Zero honesto até medir.",
+        "checklist": [
+          "Mapear redes",
+          "Piloto",
+          "Expandir com prova"
+        ]
+      },
+      "nodeSpec": {
+        "nichoPrimario": "pelicula",
+        "nichoSecundario": "refrigeracao",
+        "cidade": "Brasil",
+        "fase": "Depois, expandir",
+        "prioridade": 16,
+        "canal": "rede-franquia",
+        "etapa": "entrada-canal",
+        "origem": "canal-marcado",
+        "metrica": "zero-honesto-ate-medir"
+      },
+      "trafficConfig": {
+        "utmSource": "rede-franquia",
+        "utmCampaign": "nyroh-rede-franquia",
+        "cpc": 0,
+        "ctr": 0
+      },
+      "whatsappConfig": {
+        "exactMessage": "Rascunho não aprovado do canal Rede e franquia: conversa curta, qualificar responsável e oferecer call de 10 min com Thomas. Nada enviar sem sim.",
+        "customerCondition": "Veio de Rede e franquia.",
+        "owner": "Thomas",
+        "window24hActive": true,
+        "followUpDeadlineHours": 24,
+        "nextStep": "Próximo passo de Rede e franquia com dono Thomas, sem envio sem aprovação."
+      }
+    },
+    {
+      "id": "rede-franquia-captura",
+      "type": "comarketing_partner",
+      "label": "Veio da rede local",
+      "subtitle": "Dono: Kael · Origem marcada",
+      "x": 460,
+      "y": 160,
+      "metrics": {
+        "visitors": 0,
+        "conversions": 0,
+        "conversionRate": 0,
+        "cost": 0,
+        "revenue": 0
+      },
+      "nodeSpec": {
+        "nichoPrimario": "pelicula",
+        "nichoSecundario": "refrigeracao",
+        "cidade": "Brasil",
+        "fase": "Depois, expandir",
+        "prioridade": 16,
+        "canal": "rede-franquia",
+        "etapa": "captura",
+        "origem": "canal-marcado",
+        "metrica": "zero-honesto-ate-medir"
+      },
+      "trafficConfig": {
+        "utmSource": "rede-franquia",
+        "utmCampaign": "nyroh-rede-franquia",
+        "cpc": 0,
+        "ctr": 0
+      },
+      "whatsappConfig": {
+        "exactMessage": "Rascunho não aprovado do canal Rede e franquia: conversa curta, qualificar responsável e oferecer call de 10 min com Thomas. Nada enviar sem sim.",
+        "customerCondition": "Veio de Rede e franquia.",
+        "owner": "Thomas",
+        "window24hActive": true,
+        "followUpDeadlineHours": 24,
+        "nextStep": "Próximo passo de Rede e franquia com dono Thomas, sem envio sem aprovação."
+      }
+    },
+    {
+      "id": "rede-franquia-conversa",
+      "type": "whatsapp_flow",
+      "label": "Conversa por unidade da rede",
+      "subtitle": "Respondeu, pediu preço ou mostrou objeção",
+      "x": 860,
+      "y": 160,
+      "metrics": {
+        "visitors": 0,
+        "conversions": 0,
+        "conversionRate": 0,
+        "cost": 0,
+        "revenue": 0
+      },
+      "whatsappConfig": {
+        "exactMessage": "Rascunho não aprovado do canal Rede e franquia: conversa curta, qualificar responsável e oferecer call de 10 min com Thomas. Nada enviar sem sim.",
+        "customerCondition": "Veio de Rede e franquia. Veio da rede local. Pediu preço, mostrou objeção ou confirmou ser responsável.",
+        "owner": "Kael e Thomas",
+        "window24hActive": true,
+        "followUpDeadlineHours": 24,
+        "nextStep": "Quente de Rede e franquia: call de 10 min com Thomas, dois horários. Não quente: prova da primeira unidade para as outras."
+      },
+      "nodeSpec": {
+        "nichoPrimario": "pelicula",
+        "nichoSecundario": "refrigeracao",
+        "cidade": "Brasil",
+        "fase": "Depois, expandir",
+        "prioridade": 16,
+        "canal": "rede-franquia",
+        "etapa": "conversa",
+        "origem": "canal-marcado",
+        "metrica": "zero-honesto-ate-medir"
+      },
+      "trafficConfig": {
+        "utmSource": "rede-franquia",
+        "utmCampaign": "nyroh-rede-franquia",
+        "cpc": 0,
+        "ctr": 0
+      }
+    },
+    {
+      "id": "rede-franquia-qualificado",
+      "type": "lead_sql",
+      "label": "Qualificado, dono da empresa",
+      "subtitle": "Dono: Kael e Thomas · Responsável confirmado",
+      "x": 1260,
+      "y": 160,
+      "metrics": {
+        "visitors": 0,
+        "conversions": 0,
+        "conversionRate": 0,
+        "cost": 0,
+        "revenue": 0
+      },
+      "nodeSpec": {
+        "nichoPrimario": "pelicula",
+        "nichoSecundario": "refrigeracao",
+        "cidade": "Brasil",
+        "fase": "Depois, expandir",
+        "prioridade": 16,
+        "canal": "rede-franquia",
+        "etapa": "qualificado",
+        "origem": "canal-marcado",
+        "metrica": "zero-honesto-ate-medir"
+      },
+      "trafficConfig": {
+        "utmSource": "rede-franquia",
+        "utmCampaign": "nyroh-rede-franquia",
+        "cpc": 0,
+        "ctr": 0
+      }
+    },
+    {
+      "id": "rede-franquia-call",
+      "type": "closer_meeting",
+      "label": "Call com Thomas, 10 min",
+      "subtitle": "Dono: Thomas · Dois horários",
+      "x": 1660,
+      "y": 160,
+      "metrics": {
+        "visitors": 0,
+        "conversions": 0,
+        "conversionRate": 0,
+        "cost": 0,
+        "revenue": 0
+      },
+      "themeConfig": {
+        "showRate": 0,
+        "callDurationMin": 10
+      },
+      "nodeSpec": {
+        "nichoPrimario": "pelicula",
+        "nichoSecundario": "refrigeracao",
+        "cidade": "Brasil",
+        "fase": "Depois, expandir",
+        "prioridade": 16,
+        "canal": "rede-franquia",
+        "etapa": "call",
+        "origem": "canal-marcado",
+        "metrica": "zero-honesto-ate-medir"
+      },
+      "trafficConfig": {
+        "utmSource": "rede-franquia",
+        "utmCampaign": "nyroh-rede-franquia",
+        "cpc": 0,
+        "ctr": 0
+      }
+    },
+    {
+      "id": "rede-franquia-decisao",
+      "type": "lead_opportunity",
+      "label": "Decisão na call",
+      "subtitle": "Dono: Thomas · Sim, não ou espera",
+      "x": 1660,
+      "y": 560,
+      "metrics": {
+        "visitors": 0,
+        "conversions": 0,
+        "conversionRate": 0,
+        "cost": 0,
+        "revenue": 0
+      },
+      "nodeSpec": {
+        "nichoPrimario": "pelicula",
+        "nichoSecundario": "refrigeracao",
+        "cidade": "Brasil",
+        "fase": "Depois, expandir",
+        "prioridade": 16,
+        "canal": "rede-franquia",
+        "etapa": "decisao",
+        "origem": "canal-marcado",
+        "metrica": "zero-honesto-ate-medir"
+      },
+      "trafficConfig": {
+        "utmSource": "rede-franquia",
+        "utmCampaign": "nyroh-rede-franquia",
+        "cpc": 0,
+        "ctr": 0
+      }
+    },
+    {
+      "id": "rede-franquia-cliente",
+      "type": "subscription_mrr",
+      "label": "Cliente R$ 1.000",
+      "subtitle": "Dono: Thomas · Sem fidelidade",
+      "x": 1260,
+      "y": 560,
+      "metrics": {
+        "visitors": 0,
+        "conversions": 0,
+        "conversionRate": 0,
+        "cost": 0,
+        "revenue": 0,
+        "avgTicket": 1000
+      },
+      "nodeSpec": {
+        "nichoPrimario": "pelicula",
+        "nichoSecundario": "refrigeracao",
+        "cidade": "Brasil",
+        "fase": "Depois, expandir",
+        "prioridade": 16,
+        "canal": "rede-franquia",
+        "etapa": "cliente",
+        "origem": "canal-marcado",
+        "metrica": "zero-honesto-ate-medir"
+      },
+      "trafficConfig": {
+        "utmSource": "rede-franquia",
+        "utmCampaign": "nyroh-rede-franquia",
+        "cpc": 0,
+        "ctr": 0
+      }
+    },
+    {
+      "id": "rede-franquia-onboarding",
+      "type": "lead_mql",
+      "label": "Onboarding Raphael e Luiz",
+      "subtitle": "Dono: Raphael e Luiz · Resultado",
+      "x": 860,
+      "y": 560,
+      "metrics": {
+        "visitors": 0,
+        "conversions": 0,
+        "conversionRate": 0,
+        "cost": 0,
+        "revenue": 0
+      },
+      "opsRules": {
+        "phase": "Entrega",
+        "criteria": "Cliente entrou, origem do canal registrada.",
+        "qaGate": "Checklist cliente entrou antes de prometer prazo.",
+        "thinker": "Resultado e retenção, sem promessa de resultado.",
+        "checklist": [
+          "Registrar origem",
+          "Abrir onboarding",
+          "Primeira entrega",
+          "Pedir indicação no resultado"
+        ]
+      },
+      "nodeSpec": {
+        "nichoPrimario": "pelicula",
+        "nichoSecundario": "refrigeracao",
+        "cidade": "Brasil",
+        "fase": "Depois, expandir",
+        "prioridade": 16,
+        "canal": "rede-franquia",
+        "etapa": "onboarding",
+        "origem": "canal-marcado",
+        "metrica": "zero-honesto-ate-medir"
+      },
+      "trafficConfig": {
+        "utmSource": "rede-franquia",
+        "utmCampaign": "nyroh-rede-franquia",
+        "cpc": 0,
+        "ctr": 0
+      }
+    },
+    {
+      "id": "rede-franquia-downsell",
+      "type": "lead_opportunity",
+      "label": "Downsell R$ 380",
+      "subtitle": "Dono: Thomas · Só objeção de preço",
+      "x": 2060,
+      "y": 560,
+      "metrics": {
+        "visitors": 0,
+        "conversions": 0,
+        "conversionRate": 0,
+        "cost": 0,
+        "revenue": 0,
+        "avgTicket": 380
+      },
+      "nodeSpec": {
+        "nichoPrimario": "pelicula",
+        "nichoSecundario": "refrigeracao",
+        "cidade": "Brasil",
+        "fase": "Depois, expandir",
+        "prioridade": 16,
+        "canal": "rede-franquia",
+        "etapa": "downsell",
+        "origem": "canal-marcado",
+        "metrica": "zero-honesto-ate-medir"
+      },
+      "trafficConfig": {
+        "utmSource": "rede-franquia",
+        "utmCampaign": "nyroh-rede-franquia",
+        "cpc": 0,
+        "ctr": 0
+      }
+    },
+    {
+      "id": "rede-franquia-nao",
+      "type": "lead_mql",
+      "label": "Prova da primeira unidade para as outras",
+      "subtitle": "Dono: Kael · Caminho do não",
+      "x": 2060,
+      "y": 160,
+      "metrics": {
+        "visitors": 0,
+        "conversions": 0,
+        "conversionRate": 0,
+        "cost": 0,
+        "revenue": 0
+      },
+      "nodeSpec": {
+        "nichoPrimario": "pelicula",
+        "nichoSecundario": "refrigeracao",
+        "cidade": "Brasil",
+        "fase": "Depois, expandir",
+        "prioridade": 16,
+        "canal": "rede-franquia",
+        "etapa": "nao",
+        "origem": "canal-marcado",
+        "metrica": "zero-honesto-ate-medir"
+      },
+      "trafficConfig": {
+        "utmSource": "rede-franquia",
+        "utmCampaign": "nyroh-rede-franquia",
+        "cpc": 0,
+        "ctr": 0
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "e-rede-franquia-cap",
+      "source": "acq-rede-franquia",
+      "target": "rede-franquia-captura",
+      "label": "entrou",
+      "conversionRate": 0,
+      "volume": 0
+    },
+    {
+      "id": "e-rede-franquia-conv",
+      "source": "rede-franquia-captura",
+      "target": "rede-franquia-conversa",
+      "label": "chamou",
+      "conversionRate": 0,
+      "volume": 0
+    },
+    {
+      "id": "e-rede-franquia-qual",
+      "source": "rede-franquia-conversa",
+      "target": "rede-franquia-qualificado",
+      "label": "qualificou",
+      "conversionRate": 0,
+      "volume": 0
+    },
+    {
+      "id": "e-rede-franquia-call",
+      "source": "rede-franquia-qualificado",
+      "target": "rede-franquia-call",
+      "label": "agendou",
+      "conversionRate": 0,
+      "volume": 0
+    },
+    {
+      "id": "e-rede-franquia-dec",
+      "source": "rede-franquia-call",
+      "target": "rede-franquia-decisao",
+      "label": "decidiu",
+      "conversionRate": 0,
+      "volume": 0
+    },
+    {
+      "id": "e-rede-franquia-sim",
+      "source": "rede-franquia-decisao",
+      "target": "rede-franquia-cliente",
+      "label": "sim, fechou",
+      "conversionRate": 0,
+      "volume": 0,
+      "edgeKind": "positive"
+    },
+    {
+      "id": "e-rede-franquia-onb",
+      "source": "rede-franquia-cliente",
+      "target": "rede-franquia-onboarding",
+      "label": "entrou",
+      "conversionRate": 0,
+      "volume": 0,
+      "edgeKind": "positive"
+    },
+    {
+      "id": "e-rede-franquia-preco",
+      "source": "rede-franquia-decisao",
+      "target": "rede-franquia-downsell",
+      "label": "não, preço",
+      "conversionRate": 0,
+      "volume": 0,
+      "edgeKind": "negative"
+    },
+    {
+      "id": "e-rede-franquia-down-onb",
+      "source": "rede-franquia-downsell",
+      "target": "rede-franquia-onboarding",
+      "label": "aceitou R$ 380",
+      "conversionRate": 0,
+      "volume": 0,
+      "edgeKind": "positive"
+    },
+    {
+      "id": "e-rede-franquia-espera",
+      "source": "rede-franquia-decisao",
+      "target": "rede-franquia-nao",
+      "label": "espera ou não",
+      "conversionRate": 0,
+      "volume": 0,
+      "edgeKind": "negative"
+    },
+    {
+      "id": "e-rede-franquia-volta",
+      "source": "rede-franquia-nao",
+      "target": "rede-franquia-call",
+      "label": "voltou quente",
+      "conversionRate": 0,
+      "volume": 0
+    }
+  ],
+  "documents": [
+    {
+      "id": "doc-rede-franquia",
+      "title": "Como construir Rede e franquia",
+      "kind": "doc",
+      "content": "Canal Rede e franquia, fase Depois, expandir. Entrada: Veio da rede local. Conversa: Conversa por unidade da rede. Caminho do não: Prova da primeira unidade para as outras. Peças reais na ordem: peça de entrada do canal, rascunho de mensagem do canal, aprovar texto exato antes de enviar, qualificação de responsável, call de 10 min com Thomas, proposta R$ 1.000, downsell R$ 380 só com objeção de preço real, onboarding Raphael e Luiz. Nichos película e refrigeração primeiro, cidade como etiqueta. Nada gastar, enviar ou fechar sem aprovação específica. Métrica só com dado real, zero honesto até medir.",
+      "summary": "Construção própria de Rede e franquia e trava de aprovação.",
+      "createdAt": "2026-12-21T13:30:00-03:00"
+    },
+    {
+      "id": "doc-rede-franquia-proposta",
+      "title": "Proposta assinatura Nyroh R$ 1.000",
+      "kind": "doc",
+      "content": "Peça de fechamento do canal Rede e franquia. Assinatura R$ 1.000 com social, site, SEO GEO, Meta Ads, Google Ads e CRM, sem fidelidade, sem promessa de resultado. Downsell R$ 380 só controlado com objeção de preço real. Thomas fecha, Raphael e Luiz assumem pós entrada. PDF final só com aprovação de Thomas antes de enviar.",
+      "summary": "Proposta e downsell controlados, sem envio sem aprovação.",
+      "createdAt": "2026-12-21T13:30:00-03:00"
+    }
+  ],
+  "_prioridade": 16,
+  "_fase": "Depois, expandir",
+  "_canalId": "acq-rede-franquia"
+}

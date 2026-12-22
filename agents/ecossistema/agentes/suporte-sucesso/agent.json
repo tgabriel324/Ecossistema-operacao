@@ -1,0 +1,37 @@
+{
+  "acao_front": "Salvar cliente em risco",
+  "consome": [
+    "pagamento.confirmado",
+    "cliente.insatisfeito"
+  ],
+  "emite": [
+    "renovacao.pronta",
+    "risco.cancelamento"
+  ],
+  "id": "suporte-sucesso",
+  "metrica": "retencao e indicacao",
+  "missao": "Cliente travado, entrega atrasada, satisfacao, renovacao, indicacao e risco de cancelamento antes de virar cancelamento.",
+  "nome": "Suporte e sucesso",
+  "pecas_existentes": [
+    "~/workspace/custom-skills/gestor-cliente-cerebro/"
+  ],
+  "pecas_proprias": [
+    "sinal de risco",
+    "check-in de resultado",
+    "plano de renovacao"
+  ],
+  "regras": {
+    "cliente.insatisfeito": {
+      "decisao": "abrir_recuperacao_com_dono_e_prazo",
+      "emite": [
+        "risco.cancelamento"
+      ],
+      "wake": true
+    },
+    "pagamento.confirmado": {
+      "decisao": "agendar_checkin_de_resultado",
+      "emite": [],
+      "wake": false
+    }
+  }
+}

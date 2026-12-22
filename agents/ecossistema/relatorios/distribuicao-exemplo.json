@@ -1,0 +1,113 @@
+{
+  "exemplo": true,
+  "trilha": [
+    {
+      "passo": "peca_boa",
+      "status": "promovida",
+      "peca": "vigia-gasto-trafego",
+      "versao": "1.0.0",
+      "resultados": [
+        {
+          "destino": "gestor-trafego",
+          "status": "promovida",
+          "versao_anterior": "",
+          "candidato": "/tmp/biblio-prova-dvmwhdmb/candidatos/gestor-trafego/vigia-gasto-trafego/1.0.0",
+          "wake": false
+        },
+        {
+          "destino": "operacao-fila",
+          "status": "promovida",
+          "versao_anterior": "",
+          "candidato": "/tmp/biblio-prova-dvmwhdmb/candidatos/operacao-fila/vigia-gasto-trafego/1.0.0",
+          "wake": false
+        }
+      ],
+      "wake": false
+    },
+    {
+      "passo": "duplicada",
+      "status": "duplicada",
+      "peca": "vigia-gasto-trafego",
+      "versao": "1.0.0",
+      "resultados": [
+        {
+          "destino": "gestor-trafego",
+          "status": "duplicada",
+          "wake": false,
+          "motivo": "idempotente, silencio"
+        },
+        {
+          "destino": "operacao-fila",
+          "status": "duplicada",
+          "wake": false,
+          "motivo": "idempotente, silencio"
+        }
+      ],
+      "wake": false
+    },
+    {
+      "passo": "peca_ruim",
+      "status": "barrada",
+      "peca": "peca-ruim-exemplo",
+      "versao": "1.0.0",
+      "faltas_graves": [
+        "base_exemplo_para_peca_real_barrada",
+        "auditor_igual_ao_construtor",
+        "auditor_fora_do_registro_de_agentes",
+        "auditor_fora_do_registro_de_agentes",
+        "sem_teste_aprovado_com_prova_vinculada",
+        "sem_auditoria_aprovada_com_prova_vinculada",
+        "sem_print_imagem_vinculado_a_peca",
+        "base_sem_manifesto_da_peca",
+        "sem_registro_do_auditor_vinculado"
+      ],
+      "wake": true,
+      "motivo": "Guardiao barrou, nada instalado"
+    },
+    {
+      "passo": "versao_2",
+      "status": "promovida",
+      "peca": "vigia-gasto-trafego",
+      "versao": "2.0.0",
+      "resultados": [
+        {
+          "destino": "gestor-trafego",
+          "status": "promovida",
+          "versao_anterior": "1.0.0",
+          "candidato": "/tmp/biblio-prova-dvmwhdmb/candidatos/gestor-trafego/vigia-gasto-trafego/2.0.0",
+          "wake": false
+        },
+        {
+          "destino": "operacao-fila",
+          "status": "promovida",
+          "versao_anterior": "1.0.0",
+          "candidato": "/tmp/biblio-prova-dvmwhdmb/candidatos/operacao-fila/vigia-gasto-trafego/2.0.0",
+          "wake": false
+        }
+      ],
+      "wake": false
+    },
+    {
+      "passo": "rollback",
+      "rollback": true,
+      "agente": "gestor-trafego",
+      "peca": "vigia-gasto-trafego",
+      "versao_atual": "1.0.0",
+      "versao_guardada": "2.0.0",
+      "wake": false
+    }
+  ],
+  "banco": {
+    "promovidas": 4,
+    "barradas": 1,
+    "instalacoes": 2,
+    "compensados": 0,
+    "rollbacks": 1
+  },
+  "vigia_boilerplate": {
+    "primeira_novidades": 0,
+    "primeira_wake": false,
+    "segunda_silencio": true,
+    "total_secoes": 91
+  }
+}

@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lara Maquiadora (EXEMPLO), consulte sua data</title>
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<main class="pagina">
+  <p class="selo-exemplo">Pagina de exemplo, dados editaveis em app.js</p>
+
+  <header>
+    <h1>Maquiagem para a sua data,<br>sem medo de nao durar.</h1>
+    <p class="sub">Atendimento em <strong id="regiao">Savassi e regiao, Belo Horizonte</strong>.
+    Conta a ocasiao, a data e o bairro. A resposta vem no WhatsApp.</p>
+  </header>
+
+  <section class="numeros" aria-label="Resumo">
+    <div class="numero">
+      <span class="valor" id="faixa-preco">R$ 000 a 000</span>
+      <span class="rotulo">faixa de investimento (exemplo editavel, confirmar no WhatsApp)</span>
+    </div>
+    <div class="numero">
+      <span class="valor">5 min</span>
+      <span class="rotulo">meta de primeira resposta no horario de atendimento</span>
+    </div>
+  </section>
+
+  <section class="prova">
+    <h2>Prova real entra aqui</h2>
+    <p>Foto ou video real autorizado do resultado, com fonte. Sem foto de banco,
+    sem numero inventado. No exemplo, este bloco fica marcado ate o material real entrar.</p>
+  </section>
+
+  <section class="acao">
+    <h2>Consulte sua data</h2>
+    <form id="form-triagem" novalidate>
+      <label>Ocasiao
+        <select id="campo-ocasiao" required>
+          <option value="">Escolha</option>
+          <option>Formatura</option>
+          <option>Casamento, convidada</option>
+          <option>Casamento, madrinha</option>
+          <option>Ensaio de fotos</option>
+          <option>Evento ou festa</option>
+          <option>Outra</option>
+        </select>
+      </label>
+      <label>Data
+        <input id="campo-data" type="date" required>
+      </label>
+      <label>Bairro
+        <input id="campo-bairro" type="text" placeholder="Ex: Savassi" required>
+      </label>
+      <label>Horario que prefere (opcional)
+        <select id="campo-horario">
+          <option value="">Consultar no WhatsApp</option>
+        </select>
+      </label>
+      <p class="agenda-nota" id="agenda-nota"></p>
+      <p class="erro" id="form-erro" role="alert"></p>
+      <button type="submit" class="botao-whats">Consultar no WhatsApp</button>
+      <p class="nota">Abre o WhatsApp com a mensagem pronta. Nada e enviado sem voce apertar enviar la.</p>
+    </form>
+  </section>
+
+  <section class="origem">
+    <h2>Origem desta visita</h2>
+    <p>Codigo: <strong id="codigo-origem">-</strong></p>
+    <p id="utm-resumo" class="nota"></p>
+  </section>
+
+  <section class="eventos">
+    <h2>Eventos gravados neste aparelho</h2>
+    <p class="nota">Gravados no navegador (localStorage) e relidos aqui. Nenhum envio externo.</p>
+    <ul id="lista-eventos"></ul>
+    <button type="button" id="exportar" class="botao-secundario">Exportar eventos em JSON</button>
+  </section>
+</main>
+<script src="src/triagem.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

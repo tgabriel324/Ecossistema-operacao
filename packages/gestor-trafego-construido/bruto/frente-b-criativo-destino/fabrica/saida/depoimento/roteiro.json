@@ -1,0 +1,54 @@
+{
+  "conceitoId": "depoimento",
+  "cliente": "Lara maquiadora (EXEMPLO)",
+  "ocasiao": "maquiagem para formatura",
+  "dor": "medo de a maquiagem nao durar a noite toda",
+  "prova": {
+    "descricao": "foto real do resultado final autorizado pela cliente (no exemplo, asset marcado EXEMPLO)",
+    "fonte": "asset autorizado registrado neste JSON",
+    "tipo": "visual"
+  },
+  "filtro": {
+    "bairro": "Savassi e regiao, Belo Horizonte",
+    "janela": "datas de formatura de janeiro e fevereiro"
+  },
+  "ctaUnico": "Chama no WhatsApp com a data da sua formatura",
+  "preco": null,
+  "blocos": [
+    {
+      "bloco": "hook-depoimento",
+      "inicioSeg": 0,
+      "fimSeg": 3,
+      "textoNaTela": "Quem fez maquiagem para formatura comigo contou como foi, com autorizacao dela",
+      "visual": "print ou video autorizado da cliente, nome so com autorizacao"
+    },
+    {
+      "bloco": "contexto-ocasiao",
+      "inicioSeg": 3,
+      "fimSeg": 7,
+      "textoNaTela": "Para maquiagem para formatura, atendimento em Savassi e regiao, Belo Horizonte.",
+      "visual": "foto real do contexto da ocasiao"
+    },
+    {
+      "bloco": "prova",
+      "inicioSeg": 10,
+      "fimSeg": 16,
+      "textoNaTela": "Prova real: foto real do resultado final autorizado pela cliente (no exemplo, asset marcado EXEMPLO) (fonte: asset autorizado registrado neste JSON).",
+      "visual": "prova real em tela, fonte visivel quando for numero"
+    },
+    {
+      "bloco": "filtro-data-bairro",
+      "inicioSeg": 16,
+      "fimSeg": 20,
+      "textoNaTela": "Filtro: Savassi e regiao, Belo Horizonte, datas de formatura de janeiro e fevereiro. Fora disso, nao chama.",
+      "visual": "texto grande com bairro e janela de data"
+    },
+    {
+      "bloco": "cta",
+      "inicioSeg": 20,
+      "fimSeg": 25,
+      "textoNaTela": "Chama no WhatsApp com a data da sua formatura",
+      "visual": "botao ou texto unico de acao, nada competindo"
+    }
+  ]
+}

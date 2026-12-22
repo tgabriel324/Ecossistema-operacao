@@ -1,0 +1,70 @@
+{
+  "conceitoId": "antes-depois",
+  "duracaoAlvoSeg": 25,
+  "cortes": [
+    {
+      "bloco": "hook-prova",
+      "de": 0,
+      "ate": 3,
+      "visual": "foto ou video real do resultado, tela cheia, sem filtro pesado",
+      "textoNaTela": "Olha esse resultado para maquiagem para formatura aqui em Savassi e regiao"
+    },
+    {
+      "bloco": "contexto-ocasiao",
+      "de": 3,
+      "ate": 7,
+      "visual": "foto real do contexto da ocasiao",
+      "textoNaTela": "Para maquiagem para formatura, atendimento em Savassi e regiao, Belo Horizonte."
+    },
+    {
+      "bloco": "processo-curto",
+      "de": 7,
+      "ate": 12,
+      "visual": "corte rapido do processo real",
+      "textoNaTela": "Corte rapido do processo real, maos e material de verdade."
+    },
+    {
+      "bloco": "filtro-data-bairro",
+      "de": 16,
+      "ate": 20,
+      "visual": "texto grande com bairro e janela de data",
+      "textoNaTela": "Filtro: Savassi e regiao, Belo Horizonte, datas de formatura de janeiro e fevereiro. Fora disso, nao chama."
+    },
+    {
+      "bloco": "cta",
+      "de": 20,
+      "ate": 25,
+      "visual": "botao ou texto unico de acao, nada competindo",
+      "textoNaTela": "Chama no WhatsApp com a data da sua formatura"
+    }
+  ],
+  "legendaQueimada": "sim, fonte grande, area segura longe das bordas e da interface do app",
+  "audio": "audio real do bastidor ou silencio com legenda, nunca voz inventada como se fosse cliente",
+  "formatos": [
+    {
+      "formato": "9x16",
+      "largura": 1080,
+      "altura": 1920,
+      "regra": "scale para cobrir e crop central, nunca esticar, rosto e prova fora da area de corte"
+    },
+    {
+      "formato": "4x5",
+      "largura": 1080,
+      "altura": 1350,
+      "regra": "scale para cobrir e crop central, nunca esticar, rosto e prova fora da area de corte"
+    },
+    {
+      "formato": "1x1",
+      "largura": 1080,
+      "altura": 1080,
+      "regra": "scale para cobrir e crop central, nunca esticar, rosto e prova fora da area de corte"
+    }
+  ],
+  "proibido": [
+    "foto de banco como se fosse trabalho real",
+    "numero sem fonte e data na tela",
+    "preco sem fonte",
+    "segundo CTA competindo",
+    "travessao gigante em qualquer texto"
+  ]
+}

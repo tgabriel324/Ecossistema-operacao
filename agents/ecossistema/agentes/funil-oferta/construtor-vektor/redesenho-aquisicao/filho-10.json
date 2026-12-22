@@ -1,0 +1,540 @@
+{
+  "name": "10 · Retargeting",
+  "description": "Canal 10 de 21, fase Depois, escalar. Caminho próprio com decisão Sim, Não e espera, downsell R$ 380 controlado e onboarding Raphael e Luiz. Nichos película e refrigeração primeiro. Métricas zeradas, zero honesto.",
+  "category": "trafego",
+  "mode": "live",
+  "status": "rascunho",
+  "currency": "BRL",
+  "companyId": "comp-1869e0fe",
+  "brandId": "brd-fbac3b18",
+  "isSubfunnel": true,
+  "zones": [
+    {
+      "id": "z-descoberta",
+      "label": "Descoberta",
+      "color": "blue",
+      "x": 20,
+      "y": 40,
+      "width": 760,
+      "height": 800
+    },
+    {
+      "id": "z-conversa",
+      "label": "Conversa e qualificação",
+      "color": "emerald",
+      "x": 800,
+      "y": 40,
+      "width": 800,
+      "height": 800
+    },
+    {
+      "id": "z-fechamento",
+      "label": "Fechamento",
+      "color": "amber",
+      "x": 1620,
+      "y": 40,
+      "width": 840,
+      "height": 800
+    },
+    {
+      "id": "z-entrega",
+      "label": "Entrega",
+      "color": "slate",
+      "x": 800,
+      "y": 500,
+      "width": 800,
+      "height": 340
+    }
+  ],
+  "nodes": [
+    {
+      "id": "acq-retargeting",
+      "type": "meta_retargeting",
+      "label": "Retargeting",
+      "subtitle": "Dono: Kael · Película e refrigeração",
+      "x": 60,
+      "y": 160,
+      "metrics": {
+        "visitors": 0,
+        "conversions": 0,
+        "conversionRate": 0,
+        "cost": 0,
+        "revenue": 0
+      },
+      "opsRules": {
+        "phase": "Interesse",
+        "criteria": "Viu VSL, leu PDF, chamou ou abandonou.",
+        "qaGate": "Frequência controlada, sem perseguir.",
+        "thinker": "Zero honesto até medir.",
+        "checklist": [
+          "Criar públicos",
+          "Separar quente",
+          "Medir retorno"
+        ]
+      },
+      "nodeSpec": {
+        "nichoPrimario": "pelicula",
+        "nichoSecundario": "refrigeracao",
+        "cidade": "Belo Horizonte",
+        "fase": "Depois, escalar",
+        "prioridade": 10,
+        "canal": "retargeting",
+        "etapa": "entrada-canal",
+        "origem": "canal-marcado",
+        "metrica": "zero-honesto-ate-medir"
+      },
+      "trafficConfig": {
+        "utmSource": "retargeting",
+        "utmCampaign": "nyroh-retargeting",
+        "cpc": 0,
+        "ctr": 0
+      },
+      "whatsappConfig": {
+        "exactMessage": "Rascunho não aprovado do canal Retargeting: conversa curta, qualificar responsável e oferecer call de 10 min com Thomas. Nada enviar sem sim.",
+        "customerCondition": "Veio de Retargeting.",
+        "owner": "Kael",
+        "window24hActive": true,
+        "followUpDeadlineHours": 24,
+        "nextStep": "Próximo passo de Retargeting com dono Kael, sem envio sem aprovação."
+      }
+    },
+    {
+      "id": "retargeting-captura",
+      "type": "meta_retargeting",
+      "label": "Voltou pelo retargeting",
+      "subtitle": "Dono: Kael · Origem marcada",
+      "x": 460,
+      "y": 160,
+      "metrics": {
+        "visitors": 0,
+        "conversions": 0,
+        "conversionRate": 0,
+        "cost": 0,
+        "revenue": 0
+      },
+      "nodeSpec": {
+        "nichoPrimario": "pelicula",
+        "nichoSecundario": "refrigeracao",
+        "cidade": "Belo Horizonte",
+        "fase": "Depois, escalar",
+        "prioridade": 10,
+        "canal": "retargeting",
+        "etapa": "captura",
+        "origem": "canal-marcado",
+        "metrica": "zero-honesto-ate-medir"
+      },
+      "trafficConfig": {
+        "utmSource": "retargeting",
+        "utmCampaign": "nyroh-retargeting",
+        "cpc": 0,
+        "ctr": 0
+      },
+      "whatsappConfig": {
+        "exactMessage": "Rascunho não aprovado do canal Retargeting: conversa curta, qualificar responsável e oferecer call de 10 min com Thomas. Nada enviar sem sim.",
+        "customerCondition": "Veio de Retargeting.",
+        "owner": "Kael",
+        "window24hActive": true,
+        "followUpDeadlineHours": 24,
+        "nextStep": "Próximo passo de Retargeting com dono Kael, sem envio sem aprovação."
+      }
+    },
+    {
+      "id": "retargeting-conversa",
+      "type": "whatsapp_flow",
+      "label": "Conversa de quem já viu a oferta",
+      "subtitle": "Respondeu, pediu preço ou mostrou objeção",
+      "x": 860,
+      "y": 160,
+      "metrics": {
+        "visitors": 0,
+        "conversions": 0,
+        "conversionRate": 0,
+        "cost": 0,
+        "revenue": 0
+      },
+      "whatsappConfig": {
+        "exactMessage": "Rascunho não aprovado do canal Retargeting: conversa curta, qualificar responsável e oferecer call de 10 min com Thomas. Nada enviar sem sim.",
+        "customerCondition": "Veio de Retargeting. Voltou pelo retargeting. Pediu preço, mostrou objeção ou confirmou ser responsável.",
+        "owner": "Kael e Thomas",
+        "window24hActive": true,
+        "followUpDeadlineHours": 24,
+        "nextStep": "Quente de Retargeting: call de 10 min com Thomas, dois horários. Não quente: pausar público frio, trocar peça."
+      },
+      "nodeSpec": {
+        "nichoPrimario": "pelicula",
+        "nichoSecundario": "refrigeracao",
+        "cidade": "Belo Horizonte",
+        "fase": "Depois, escalar",
+        "prioridade": 10,
+        "canal": "retargeting",
+        "etapa": "conversa",
+        "origem": "canal-marcado",
+        "metrica": "zero-honesto-ate-medir"
+      },
+      "trafficConfig": {
+        "utmSource": "retargeting",
+        "utmCampaign": "nyroh-retargeting",
+        "cpc": 0,
+        "ctr": 0
+      }
+    },
+    {
+      "id": "retargeting-qualificado",
+      "type": "lead_sql",
+      "label": "Qualificado, dono da empresa",
+      "subtitle": "Dono: Kael e Thomas · Responsável confirmado",
+      "x": 1260,
+      "y": 160,
+      "metrics": {
+        "visitors": 0,
+        "conversions": 0,
+        "conversionRate": 0,
+        "cost": 0,
+        "revenue": 0
+      },
+      "nodeSpec": {
+        "nichoPrimario": "pelicula",
+        "nichoSecundario": "refrigeracao",
+        "cidade": "Belo Horizonte",
+        "fase": "Depois, escalar",
+        "prioridade": 10,
+        "canal": "retargeting",
+        "etapa": "qualificado",
+        "origem": "canal-marcado",
+        "metrica": "zero-honesto-ate-medir"
+      },
+      "trafficConfig": {
+        "utmSource": "retargeting",
+        "utmCampaign": "nyroh-retargeting",
+        "cpc": 0,
+        "ctr": 0
+      }
+    },
+    {
+      "id": "retargeting-call",
+      "type": "closer_meeting",
+      "label": "Call com Thomas, 10 min",
+      "subtitle": "Dono: Thomas · Dois horários",
+      "x": 1660,
+      "y": 160,
+      "metrics": {
+        "visitors": 0,
+        "conversions": 0,
+        "conversionRate": 0,
+        "cost": 0,
+        "revenue": 0
+      },
+      "themeConfig": {
+        "showRate": 0,
+        "callDurationMin": 10
+      },
+      "nodeSpec": {
+        "nichoPrimario": "pelicula",
+        "nichoSecundario": "refrigeracao",
+        "cidade": "Belo Horizonte",
+        "fase": "Depois, escalar",
+        "prioridade": 10,
+        "canal": "retargeting",
+        "etapa": "call",
+        "origem": "canal-marcado",
+        "metrica": "zero-honesto-ate-medir"
+      },
+      "trafficConfig": {
+        "utmSource": "retargeting",
+        "utmCampaign": "nyroh-retargeting",
+        "cpc": 0,
+        "ctr": 0
+      }
+    },
+    {
+      "id": "retargeting-decisao",
+      "type": "lead_opportunity",
+      "label": "Decisão na call",
+      "subtitle": "Dono: Thomas · Sim, não ou espera",
+      "x": 1660,
+      "y": 560,
+      "metrics": {
+        "visitors": 0,
+        "conversions": 0,
+        "conversionRate": 0,
+        "cost": 0,
+        "revenue": 0
+      },
+      "nodeSpec": {
+        "nichoPrimario": "pelicula",
+        "nichoSecundario": "refrigeracao",
+        "cidade": "Belo Horizonte",
+        "fase": "Depois, escalar",
+        "prioridade": 10,
+        "canal": "retargeting",
+        "etapa": "decisao",
+        "origem": "canal-marcado",
+        "metrica": "zero-honesto-ate-medir"
+      },
+      "trafficConfig": {
+        "utmSource": "retargeting",
+        "utmCampaign": "nyroh-retargeting",
+        "cpc": 0,
+        "ctr": 0
+      }
+    },
+    {
+      "id": "retargeting-cliente",
+      "type": "subscription_mrr",
+      "label": "Cliente R$ 1.000",
+      "subtitle": "Dono: Thomas · Sem fidelidade",
+      "x": 1260,
+      "y": 560,
+      "metrics": {
+        "visitors": 0,
+        "conversions": 0,
+        "conversionRate": 0,
+        "cost": 0,
+        "revenue": 0,
+        "avgTicket": 1000
+      },
+      "nodeSpec": {
+        "nichoPrimario": "pelicula",
+        "nichoSecundario": "refrigeracao",
+        "cidade": "Belo Horizonte",
+        "fase": "Depois, escalar",
+        "prioridade": 10,
+        "canal": "retargeting",
+        "etapa": "cliente",
+        "origem": "canal-marcado",
+        "metrica": "zero-honesto-ate-medir"
+      },
+      "trafficConfig": {
+        "utmSource": "retargeting",
+        "utmCampaign": "nyroh-retargeting",
+        "cpc": 0,
+        "ctr": 0
+      }
+    },
+    {
+      "id": "retargeting-onboarding",
+      "type": "lead_mql",
+      "label": "Onboarding Raphael e Luiz",
+      "subtitle": "Dono: Raphael e Luiz · Resultado",
+      "x": 860,
+      "y": 560,
+      "metrics": {
+        "visitors": 0,
+        "conversions": 0,
+        "conversionRate": 0,
+        "cost": 0,
+        "revenue": 0
+      },
+      "opsRules": {
+        "phase": "Entrega",
+        "criteria": "Cliente entrou, origem do canal registrada.",
+        "qaGate": "Checklist cliente entrou antes de prometer prazo.",
+        "thinker": "Resultado e retenção, sem promessa de resultado.",
+        "checklist": [
+          "Registrar origem",
+          "Abrir onboarding",
+          "Primeira entrega",
+          "Pedir indicação no resultado"
+        ]
+      },
+      "nodeSpec": {
+        "nichoPrimario": "pelicula",
+        "nichoSecundario": "refrigeracao",
+        "cidade": "Belo Horizonte",
+        "fase": "Depois, escalar",
+        "prioridade": 10,
+        "canal": "retargeting",
+        "etapa": "onboarding",
+        "origem": "canal-marcado",
+        "metrica": "zero-honesto-ate-medir"
+      },
+      "trafficConfig": {
+        "utmSource": "retargeting",
+        "utmCampaign": "nyroh-retargeting",
+        "cpc": 0,
+        "ctr": 0
+      }
+    },
+    {
+      "id": "retargeting-downsell",
+      "type": "lead_opportunity",
+      "label": "Downsell R$ 380",
+      "subtitle": "Dono: Thomas · Só objeção de preço",
+      "x": 2060,
+      "y": 560,
+      "metrics": {
+        "visitors": 0,
+        "conversions": 0,
+        "conversionRate": 0,
+        "cost": 0,
+        "revenue": 0,
+        "avgTicket": 380
+      },
+      "nodeSpec": {
+        "nichoPrimario": "pelicula",
+        "nichoSecundario": "refrigeracao",
+        "cidade": "Belo Horizonte",
+        "fase": "Depois, escalar",
+        "prioridade": 10,
+        "canal": "retargeting",
+        "etapa": "downsell",
+        "origem": "canal-marcado",
+        "metrica": "zero-honesto-ate-medir"
+      },
+      "trafficConfig": {
+        "utmSource": "retargeting",
+        "utmCampaign": "nyroh-retargeting",
+        "cpc": 0,
+        "ctr": 0
+      }
+    },
+    {
+      "id": "retargeting-nao",
+      "type": "lead_mql",
+      "label": "Pausar público frio, trocar peça",
+      "subtitle": "Dono: Kael · Caminho do não",
+      "x": 2060,
+      "y": 160,
+      "metrics": {
+        "visitors": 0,
+        "conversions": 0,
+        "conversionRate": 0,
+        "cost": 0,
+        "revenue": 0
+      },
+      "nodeSpec": {
+        "nichoPrimario": "pelicula",
+        "nichoSecundario": "refrigeracao",
+        "cidade": "Belo Horizonte",
+        "fase": "Depois, escalar",
+        "prioridade": 10,
+        "canal": "retargeting",
+        "etapa": "nao",
+        "origem": "canal-marcado",
+        "metrica": "zero-honesto-ate-medir"
+      },
+      "trafficConfig": {
+        "utmSource": "retargeting",
+        "utmCampaign": "nyroh-retargeting",
+        "cpc": 0,
+        "ctr": 0
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "e-retargeting-cap",
+      "source": "acq-retargeting",
+      "target": "retargeting-captura",
+      "label": "entrou",
+      "conversionRate": 0,
+      "volume": 0
+    },
+    {
+      "id": "e-retargeting-conv",
+      "source": "retargeting-captura",
+      "target": "retargeting-conversa",
+      "label": "chamou",
+      "conversionRate": 0,
+      "volume": 0
+    },
+    {
+      "id": "e-retargeting-qual",
+      "source": "retargeting-conversa",
+      "target": "retargeting-qualificado",
+      "label": "qualificou",
+      "conversionRate": 0,
+      "volume": 0
+    },
+    {
+      "id": "e-retargeting-call",
+      "source": "retargeting-qualificado",
+      "target": "retargeting-call",
+      "label": "agendou",
+      "conversionRate": 0,
+      "volume": 0
+    },
+    {
+      "id": "e-retargeting-dec",
+      "source": "retargeting-call",
+      "target": "retargeting-decisao",
+      "label": "decidiu",
+      "conversionRate": 0,
+      "volume": 0
+    },
+    {
+      "id": "e-retargeting-sim",
+      "source": "retargeting-decisao",
+      "target": "retargeting-cliente",
+      "label": "sim, fechou",
+      "conversionRate": 0,
+      "volume": 0,
+      "edgeKind": "positive"
+    },
+    {
+      "id": "e-retargeting-onb",
+      "source": "retargeting-cliente",
+      "target": "retargeting-onboarding",
+      "label": "entrou",
+      "conversionRate": 0,
+      "volume": 0,
+      "edgeKind": "positive"
+    },
+    {
+      "id": "e-retargeting-preco",
+      "source": "retargeting-decisao",
+      "target": "retargeting-downsell",
+      "label": "não, preço",
+      "conversionRate": 0,
+      "volume": 0,
+      "edgeKind": "negative"
+    },
+    {
+      "id": "e-retargeting-down-onb",
+      "source": "retargeting-downsell",
+      "target": "retargeting-onboarding",
+      "label": "aceitou R$ 380",
+      "conversionRate": 0,
+      "volume": 0,
+      "edgeKind": "positive"
+    },
+    {
+      "id": "e-retargeting-espera",
+      "source": "retargeting-decisao",
+      "target": "retargeting-nao",
+      "label": "espera ou não",
+      "conversionRate": 0,
+      "volume": 0,
+      "edgeKind": "negative"
+    },
+    {
+      "id": "e-retargeting-volta",
+      "source": "retargeting-nao",
+      "target": "retargeting-call",
+      "label": "voltou quente",
+      "conversionRate": 0,
+      "volume": 0
+    }
+  ],
+  "documents": [
+    {
+      "id": "doc-retargeting",
+      "title": "Como construir Retargeting",
+      "kind": "doc",
+      "content": "Canal Retargeting, fase Depois, escalar. Entrada: Voltou pelo retargeting. Conversa: Conversa de quem já viu a oferta. Caminho do não: Pausar público frio, trocar peça. Peças reais na ordem: peça de entrada do canal, rascunho de mensagem do canal, aprovar texto exato antes de enviar, qualificação de responsável, call de 10 min com Thomas, proposta R$ 1.000, downsell R$ 380 só com objeção de preço real, onboarding Raphael e Luiz. Nichos película e refrigeração primeiro, cidade como etiqueta. Nada gastar, enviar ou fechar sem aprovação específica. Métrica só com dado real, zero honesto até medir.",
+      "summary": "Construção própria de Retargeting e trava de aprovação.",
+      "createdAt": "2026-12-21T13:30:00-03:00"
+    },
+    {
+      "id": "doc-retargeting-proposta",
+      "title": "Proposta assinatura Nyroh R$ 1.000",
+      "kind": "doc",
+      "content": "Peça de fechamento do canal Retargeting. Assinatura R$ 1.000 com social, site, SEO GEO, Meta Ads, Google Ads e CRM, sem fidelidade, sem promessa de resultado. Downsell R$ 380 só controlado com objeção de preço real. Thomas fecha, Raphael e Luiz assumem pós entrada. PDF final só com aprovação de Thomas antes de enviar.",
+      "summary": "Proposta e downsell controlados, sem envio sem aprovação.",
+      "createdAt": "2026-12-21T13:30:00-03:00"
+    }
+  ],
+  "_prioridade": 10,
+  "_fase": "Depois, escalar",
+  "_canalId": "acq-retargeting"
+}

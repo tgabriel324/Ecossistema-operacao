@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gestor de Tráfego, front do dono</title>
+<style>
+  :root{
+    --papel:#FAF7F2; --tinta:#211D18; --tinta-suave:#6B6357;
+    --linha:#E3DCCF; --areia:#F3E9D8; --ambar:#B85C14; --ambar-forte:#9A4A0E;
+    --cartao:#FFFDF9; --fogo-fundo:#F9E3D3; --fogo:#A63D0A;
+  }
+  *{box-sizing:border-box; margin:0; padding:0}
+  body{background:var(--papel); color:var(--tinta);
+    font-family:-apple-system,"Segoe UI","Noto Sans","Helvetica Neue",Arial,sans-serif;
+    -webkit-font-smoothing:antialiased;}
+  .pagina{max-width:1160px; margin:0 auto; padding:24px 40px 20px}
+  .topo{display:flex; justify-content:space-between; align-items:center}
+  .marca{font-size:13px; letter-spacing:.22em; font-weight:600}
+  .selo-exemplo{font-size:12px; letter-spacing:.18em; border:1px solid var(--linha);
+    border-radius:8px; padding:5px 12px; color:var(--tinta-suave); background:var(--cartao)}
+  h1{font-size:54px; font-weight:500; letter-spacing:-.02em; margin-top:26px; line-height:1.05}
+  .linha-dia{font-size:18px; color:var(--tinta-suave); margin-top:10px}
+  .abas{display:flex; gap:12px; margin-top:22px; flex-wrap:wrap}
+  .aba{font:inherit; font-size:16px; padding:8px 20px; border-radius:10px; cursor:pointer;
+    border:1px solid var(--linha); background:transparent; color:var(--tinta)}
+  .aba:hover{border-color:#CBBfa8}
+  .aba[aria-selected="true"]{background:var(--tinta); color:#FFFDF9; border-color:var(--tinta)}
+  .aba .pausada{color:var(--ambar); font-weight:600}
+  .aba[aria-selected="true"] .pausada{color:#F0B27A}
+
+  .hero{display:grid; grid-template-columns:1fr 1fr 1.25fr; margin-top:24px}
+  .hero .bloco{padding-right:28px}
+  .hero .bloco + .bloco{border-left:1px solid var(--linha); padding-left:34px}
+  .rotulo{font-size:13px; letter-spacing:.2em; font-weight:600; color:var(--tinta-suave)}
+  .rotulo.ambar{color:var(--ambar)}
+  .numero{font-size:62px; font-weight:500; letter-spacing:-.03em; line-height:1.08; margin-top:6px;
+    font-variant-numeric:tabular-nums; white-space:nowrap}
+  .numero.negativo{color:var(--fogo)}
+  .barra-ambar{width:112px; height:5px; border-radius:3px; background:var(--ambar); margin-top:10px}
+
+  .decisao{background:var(--areia); border-radius:18px; padding:21px 36px 24px; margin-top:27px}
+  .decisao .rotulo{color:var(--ambar-forte)}
+  .decisao h2{font-size:32px; font-weight:500; letter-spacing:-.015em; margin-top:10px}
+  .decisao p{font-size:17px; color:#4A4237; margin-top:10px; max-width:760px; line-height:1.45}
+  .botoes{display:flex; gap:14px; margin-top:18px; flex-wrap:wrap; align-items:center}
+  button.acao{font:inherit; font-size:17px; font-weight:600; padding:13px 34px; border-radius:11px; cursor:pointer}
+  .aprovar{background:var(--tinta); color:#FFFDF9; border:1px solid var(--tinta)}
+  .aprovar:hover{background:#000}
+  .recusar{background:transparent; color:var(--tinta); border:1px solid #B9AC95}
+  .recusar:hover{border-color:var(--tinta)}
+  button.acao:disabled{opacity:.45; cursor:default}
+  .decisao-gravada{font-size:16px; font-weight:600; margin-top:22px; display:none}
+  .decisao-gravada .reler{color:var(--tinta-suave); font-weight:400}
+  .mudar{font:inherit; font-size:15px; background:none; border:none; color:var(--ambar-forte);
+    text-decoration:underline; cursor:pointer; padding:0}
+  .sem-decisao{font-size:17px; color:#4A4237; margin-top:12px; line-height:1.45}
+
+  .metricas{display:grid; grid-template-columns:1fr 1fr 1.25fr; margin-top:20px}
+  .metricas .bloco{padding-right:28px}
+  .metricas .bloco + .bloco{border-left:1px solid var(--linha); padding-left:34px}
+  .metrica-numero{font-size:31px; font-weight:500; letter-spacing:-.02em; margin-top:5px;
+    font-variant-numeric:tabular-nums}
+  .nota{font-size:15px; color:var(--tinta-suave); margin-top:4px}
+
+  .cartoes{display:grid; grid-template-columns:1fr 1fr; gap:26px; margin-top:18px}
+  .cartao{border:1px solid var(--linha); border-radius:16px; padding:19px 26px 20px; background:var(--cartao)}
+  .cartao h3{font-size:22px; font-weight:600; margin-top:12px; letter-spacing:-.01em}
+  .cartao p{font-size:16px; color:#4A4237; margin-top:7px; line-height:1.5}
+  .foto-exemplo{margin-top:14px; height:66px; border-radius:12px; display:flex;
+    align-items:center; justify-content:center; text-align:center; padding:0 24px;
+    background:linear-gradient(100deg,#EAD9C2 0%,#F4E8D4 55%,#E7CFB2 100%);
+    color:#7A5A33; font-size:14px; letter-spacing:.06em; font-weight:600}
+  .foto-real{margin-top:14px; width:100%; height:66px; object-fit:cover; border-radius:12px; display:block}
+
+  .vigia{display:flex; align-items:center; gap:12px; margin-top:18px; padding-top:14px;
+    border-top:1px solid var(--linha); font-size:16px; color:#4A4237}
+  .ponto{width:11px; height:11px; border-radius:50%; background:var(--ambar); flex:none}
+  .vigia.fogo{background:var(--fogo-fundo); border:1px solid #EBC3A6; border-radius:14px;
+    padding:18px 24px; color:var(--fogo); font-weight:600}
+  .vigia.fogo .ponto{background:var(--fogo)}
+  .rodape{margin-top:18px; font-size:13px; color:var(--tinta-suave)}
+
+  @media (max-width:820px){
+    .pagina{padding:22px 20px}
+    h1{font-size:40px}
+    .hero,.metricas{grid-template-columns:1fr; gap:26px}
+    .hero .bloco + .bloco,.metricas .bloco + .bloco{border-left:none; padding-left:0;
+      border-top:1px solid var(--linha); padding-top:20px}
+    .numero{font-size:56px}
+    .decisao{padding:24px 22px 28px}
+    .decisao h2{font-size:28px}
+    .cartoes{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+<main class="pagina">
+  <div class="topo">
+    <div class="marca">GESTOR DE TRÁFEGO</div>
+    <div class="selo-exemplo" id="selo-exemplo">EXEMPLO</div>
+  </div>
+
+  <h1 id="saudacao">Boa noite, Thomas.</h1>
+  <p class="linha-dia" id="linha-dia">Hoje, 18 de dezembro. Só o que importa.</p>
+
+  <nav class="abas" id="abas" role="tablist" aria-label="Cliente"></nav>
+
+  <section class="hero" aria-label="Dinheiro de hoje">
+    <div class="bloco">
+      <div class="rotulo">GASTOU</div>
+      <div class="numero" id="gastou">R$ 380</div>
+    </div>
+    <div class="bloco">
+      <div class="rotulo">VOLTOU</div>
+      <div class="numero" id="voltou">R$ 1.620</div>
+    </div>
+    <div class="bloco">
+      <div class="rotulo ambar">LUCRO</div>
+      <div class="numero" id="lucro">R$ 1.240</div>
+      <div class="barra-ambar"></div>
+    </div>
+  </section>
+
+  <section class="decisao" id="decisao" aria-label="Decisão esperando seu sim">
+    <div class="rotulo" id="decisao-rotulo">1 DECISÃO ESPERANDO SEU SIM</div>
+    <div id="decisao-corpo">
+      <h2 id="decisao-pergunta">Escalar o criativo que está vendendo?</h2>
+      <p id="decisao-detalhe">Lara, maquiadora. Mais R$ 50 por dia, teto de 3 dias. Se cair, o vigia pausa sozinho.</p>
+      <div class="botoes" id="decisao-botoes">
+        <button class="acao aprovar" id="btn-aprovar" type="button">Aprovar</button>
+        <button class="acao recusar" id="btn-recusar" type="button">Recusar</button>
+      </div>
+      <p class="decisao-gravada" id="decisao-gravada" role="status"></p>
+    </div>
+  </section>
+
+  <section class="metricas" aria-label="Qualidade do dinheiro">
+    <div class="bloco">
+      <div class="rotulo">CAC</div>
+      <div class="metrica-numero" id="cac">R$ 42</div>
+      <p class="nota" id="cac-nota">por cliente novo</p>
+    </div>
+    <div class="bloco">
+      <div class="rotulo">CONVERSAS QUALIFICADAS</div>
+      <div class="metrica-numero" id="conversas">18</div>
+      <p class="nota" id="conversas-nota">9 viraram reserva</p>
+    </div>
+    <div class="bloco">
+      <div class="rotulo">RESERVAS E VENDAS</div>
+      <div class="metrica-numero" id="reservas">9</div>
+      <p class="nota" id="reservas-nota">R$ 1.620 no caixa</p>
+    </div>
+  </section>
+
+  <section class="cartoes">
+    <article class="cartao">
+      <div class="rotulo">CRIATIVO QUE VENDE</div>
+      <div id="criativo-foto"></div>
+      <h3 id="criativo-titulo">Antes e depois, luz natural</h3>
+      <p id="criativo-nota">7 reservas vindas dele</p>
+    </article>
+    <article class="cartao">
+      <div class="rotulo">CAMPANHA MORTA</div>
+      <h3 id="morta-titulo">Alpha, película residencial</h3>
+      <p id="morta-nota">Pausada. Gastou R$ 260 e voltou 1 conversa. Não religar sem corrigir página e medição.</p>
+    </article>
+  </section>
+
+  <section class="vigia" id="vigia" role="status">
+    <span class="ponto" aria-hidden="true"></span>
+    <span id="vigia-texto">Vigia ligado. Sem fogo agora. Ele só chama se algo pegar fogo.</span>
+  </section>
+
+  <p class="rodape" id="rodape">Dado de exemplo, marcado EXEMPLO. Nada aqui gastou, publicou ou enviou.</p>
+</main>
+
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const brl = v => (v < 0 ? "-R$ " : "R$ ") + Math.abs(v).toLocaleString("pt-BR");
+let dados = null;
+let clienteAtual = "todos";
+let decisaoGravada = null;
+
+async function carregarDados(){
+  try{
+    const r = await fetch("/api/dados", {cache:"no-store"});
+    if(!r.ok) throw new Error("api");
+    return await r.json();
+  }catch(e){
+    const r = await fetch("dados-exemplo.json", {cache:"no-store"});
+    return await r.json();
+  }
+}
+
+function montarAbas(){
+  const nav = $("abas");
+  nav.innerHTML = "";
+  for(const c of dados.clientes){
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "aba"; b.setAttribute("role","tab");
+    b.dataset.cliente = c.id;
+    b.setAttribute("aria-selected", c.id === clienteAtual ? "true" : "false");
+    if(c.pausada){
+      b.innerHTML = "";
+      b.append(document.createTextNode(c.rotulo.replace(", pausada","") + ", "));
+      const s = document.createElement("span"); s.className = "pausada"; s.textContent = "pausada";
+      b.append(s);
+    } else {
+      b.textContent = c.rotulo;
+    }
+    b.addEventListener("click", () => { clienteAtual = c.id; render(); });
+    nav.append(b);
+  }
+}
+
+function render(){
+  $("saudacao").textContent = dados.saudacao;
+  $("linha-dia").textContent = dados.linhaDoDia;
+  $("selo-exemplo").style.display = dados.exemplo ? "" : "none";
+  $("rodape").textContent = dados.exemplo
+    ? "Dado de exemplo, marcado EXEMPLO. Nada aqui gastou, publicou ou enviou."
+    : "Dado real do banco do agente, relido agora. Aprovar aqui só grava a decisão, não gasta sozinho.";
+  montarAbas();
+
+  const r = dados.resumo[clienteAtual];
+  $("gastou").textContent = brl(r.gastou);
+  $("voltou").textContent = brl(r.voltou);
+  const lucro = $("lucro");
+  lucro.textContent = brl(r.lucro);
+  lucro.classList.toggle("negativo", r.lucro < 0);
+  $("cac").textContent = r.cac === null ? "sem venda" : brl(r.cac);
+  $("cac-nota").textContent = r.cacNota;
+  $("conversas").textContent = r.conversasQualificadas;
+  $("conversas-nota").textContent = r.conversasNota;
+  $("reservas").textContent = r.reservasVendas;
+  $("reservas-nota").textContent = r.reservasNota;
+
+  const foto = $("criativo-foto");
+  foto.innerHTML = "";
+  if(dados.criativoQueVende.fotoRealUrl){
+    const img = document.createElement("img");
+    img.className = "foto-real"; img.src = dados.criativoQueVende.fotoRealUrl;
+    img.alt = dados.criativoQueVende.titulo;
+    foto.append(img);
+  } else {
+    const d = document.createElement("div");
+    d.className = "foto-exemplo";
+    d.textContent = dados.criativoQueVende.fotoNota || "EXEMPLO";
+    foto.append(d);
+  }
+  $("criativo-titulo").textContent = dados.criativoQueVende.titulo;
+  $("criativo-nota").textContent = dados.criativoQueVende.nota;
+  $("morta-titulo").textContent = dados.campanhaMorta.titulo;
+  $("morta-nota").textContent = dados.campanhaMorta.nota;
+
+  const fogo = new URLSearchParams(location.search).get("exemplo") === "fogo" ? true : dados.vigia.fogo;
+  $("vigia").classList.toggle("fogo", !!fogo);
+  $("vigia-texto").textContent = fogo ? dados.vigia.textoComFogo : dados.vigia.textoSemFogo;
+
+  renderDecisao();
+}
+
+function renderDecisao(){
+  const d = dados.decisao;
+  if(!d){ $("decisao-rotulo").textContent = "NENHUMA DECISÃO HOJE"; $("decisao-corpo").innerHTML = '<p class="sem-decisao">Nada esperando seu sim agora. O vigia avisa se acender fogo.</p>'; return; }
+  const valeParaAba = clienteAtual === "todos" || clienteAtual === d.clienteId;
+  if(!valeParaAba){
+    $("decisao-rotulo").textContent = "NENHUMA DECISÃO AQUI";
+    $("decisao-corpo").innerHTML =
+      '<p class="sem-decisao">Alpha está pausada e não pede sim nenhum. ' +
+      'A única decisão de hoje é da Lara, na aba Todos ou Lara.</p>';
+    return;
+  }
+  $("decisao-rotulo").textContent = decisaoGravada
+    ? "DECISÃO GRAVADA" : "1 DECISÃO ESPERANDO SEU SIM";
+  $("decisao-corpo").innerHTML =
+    '<h2 id="decisao-pergunta"></h2><p id="decisao-detalhe"></p>' +
+    '<div class="botoes" id="decisao-botoes">' +
+    '<button class="acao aprovar" id="btn-aprovar" type="button">Aprovar</button>' +
+    '<button class="acao recusar" id="btn-recusar" type="button">Recusar</button></div>' +
+    '<p class="decisao-gravada" id="decisao-gravada" role="status"></p>';
+  $("decisao-pergunta").textContent = d.pergunta;
+  $("decisao-detalhe").textContent = d.detalhe;
+  $("btn-aprovar").addEventListener("click", () => decidir("aprovado"));
+  $("btn-recusar").addEventListener("click", () => decidir("recusado"));
+  if(decisaoGravada) mostrarGravada(decisaoGravada);
+}
+
+function mostrarGravada(reg){
+  const hora = new Date(reg.gravadoEm).toLocaleTimeString("pt-BR", {hour:"2-digit", minute:"2-digit"});
+  const el = $("decisao-gravada");
+  el.style.display = "block";
+  el.innerHTML = "";
+  el.append(document.createTextNode(
+    (reg.decisao === "aprovado" ? "Aprovado" : "Recusado") + " às " + hora + ". "));
+  const span = document.createElement("span");
+  span.className = "reler";
+  span.textContent = "Gravado e relido do registro local, nº " + reg.numero +
+    ". Nada foi gasto nem publicado por este clique. ";
+  el.append(span);
+  const mudar = document.createElement("button");
+  mudar.type = "button"; mudar.className = "mudar"; mudar.id = "btn-mudar";
+  mudar.textContent = "Mudar decisão";
+  mudar.addEventListener("click", () => {
+    decisaoGravada = null;
+    $("decisao-rotulo").textContent = "1 DECISÃO ESPERANDO SEU SIM";
+    el.style.display = "none";
+    $("btn-aprovar").disabled = false;
+    $("btn-recusar").disabled = false;
+  });
+  el.append(mudar);
+  $("btn-aprovar").disabled = true;
+  $("btn-recusar").disabled = true;
+}
+
+async function decidir(decisao){
+  $("btn-aprovar").disabled = true;
+  $("btn-recusar").disabled = true;
+  try{
+    const r = await fetch("/api/decisao", {
+      method:"POST", headers:{"Content-Type":"application/json"},
+      body: JSON.stringify({decisaoId: dados.decisao.id, decisao})
+    });
+    if(!r.ok) throw new Error("gravar");
+    const gravado = await r.json();
+    const relido = await (await fetch("/api/decisoes", {cache:"no-store"})).json();
+    const confirmado = relido.decisoes.find(x => x.numero === gravado.numero);
+    if(!confirmado) throw new Error("reler");
+    decisaoGravada = confirmado;
+    $("decisao-rotulo").textContent = "DECISÃO GRAVADA";
+    mostrarGravada(confirmado);
+  }catch(e){
+    $("btn-aprovar").disabled = false;
+    $("btn-recusar").disabled = false;
+    const el = $("decisao-gravada");
+    el.style.display = "block";
+    el.textContent = "Não gravou. Abra pelo servidor local (node server.js), arquivo solto não grava decisão.";
+  }
+}
+
+async function relerDecisaoAnterior(){
+  try{
+    const relido = await (await fetch("/api/decisoes", {cache:"no-store"})).json();
+    const daDecisao = relido.decisoes.filter(x => x.decisaoId === dados.decisao.id);
+    if(daDecisao.length) decisaoGravada = daDecisao[daDecisao.length - 1];
+  }catch(e){ /* arquivo solto, sem registro */ }
+}
+
+(async () => {
+  dados = await carregarDados();
+  await relerDecisaoAnterior();
+  render();
+})();
+</script>
+</body>
+</html>

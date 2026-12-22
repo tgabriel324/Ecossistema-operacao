@@ -1,0 +1,79 @@
+{
+  "onboarding": "onb-2fdae04a9c82",
+  "link": "gerado e nao gravado na prova, token so em hash no banco",
+  "pedidos": [
+    [
+      "dominio",
+      "pendente"
+    ],
+    [
+      "google_business",
+      "pendente"
+    ],
+    [
+      "google_ads",
+      "pendente"
+    ],
+    [
+      "bm",
+      "recebido"
+    ],
+    [
+      "pagina",
+      "pendente"
+    ],
+    [
+      "instagram",
+      "pendente"
+    ],
+    [
+      "whatsapp",
+      "pendente"
+    ],
+    [
+      "conta_anuncio",
+      "pendente"
+    ],
+    [
+      "pixel",
+      "pendente"
+    ]
+  ],
+  "conferencia": {
+    "url": "https://exemplo.com.br",
+    "host": "exemplo.com.br",
+    "dns_ok": true,
+    "site_ok": true,
+    "status": 200,
+    "titulo": "Exemplo",
+    "pixel_meta": "111222333444",
+    "gtm": null,
+    "ga4": null,
+    "instagram": null,
+    "facebook": null,
+    "whatsapp": null,
+    "google_verificacao": false,
+    "schema": false,
+    "fonte": "fixture",
+    "url_final": "https://exemplo.com.br"
+  },
+  "trilha_valida": true,
+  "publico_real_example_com": {
+    "url": "https://example.com",
+    "host": "example.com",
+    "dns_ok": true,
+    "site_ok": false,
+    "status": null,
+    "titulo": "",
+    "pixel_meta": null,
+    "gtm": null,
+    "ga4": null,
+    "instagram": null,
+    "facebook": null,
+    "whatsapp": null,
+    "google_verificacao": false,
+    "schema": false,
+    "fonte": "publico",
+    "erro_site": "Remote end closed connection without response"
+  }
+}

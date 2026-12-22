@@ -1,0 +1,37 @@
+{
+  "acao_front": "Ver reputacao do cliente",
+  "consome": [
+    "site.publicado",
+    "avaliacao.nova"
+  ],
+  "emite": [
+    "reputacao.alerta",
+    "prova.nova"
+  ],
+  "id": "reputacao",
+  "metrica": "nota, volume de avaliacao real e posicao local",
+  "missao": "Google Meu Negocio arrumado, avaliacao real pedida do jeito certo, resposta a negativa, prova e IA indicando a empresa. Sem review gating, sem avaliacao falsa.",
+  "nome": "Reputacao",
+  "pecas_existentes": [
+    "~/workspace/geo-metodo-nyroh/METODO-GEO-NYROH.md"
+  ],
+  "pecas_proprias": [
+    "plano de nota",
+    "pedido de avaliacao real",
+    "resposta a avaliacao"
+  ],
+  "regras": {
+    "avaliacao.nova": {
+      "decisao": "responder_avaliacao_com_cuidado",
+      "emite": [],
+      "wake": true
+    },
+    "site.publicado": {
+      "decisao": "arrumar_google_e_pedir_avaliacao_real",
+      "emite": [
+        "prova.nova"
+      ],
+      "wake": false
+    }
+  }
+}

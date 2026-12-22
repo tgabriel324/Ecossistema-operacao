@@ -1,0 +1,92 @@
+{
+  "quando": "2026-12-18T21:29:37.394Z",
+  "total": 17,
+  "passaram": 17,
+  "resultados": [
+    {
+      "nome": "hero gastou/voltou/lucro",
+      "ok": true,
+      "detalhe": "{\"gastou\":\"R$ 380\",\"voltou\":\"R$ 1.620\",\"lucro\":\"R$ 1.240\",\"cac\":\"R$ 42\",\"conversas\":\"18\",\"reservas\":\"9\",\"selo\":\"EXEMPLO\",\"decisao\":\"Escalar o criativo que está vendendo?\",\"criativo\":\"Antes e depois, luz natural\",\"morta\":\"Alpha, película residencial\",\"vigia\":\"Vigia ligado. Sem fogo agora. Ele só chama se algo pegar fogo.\",\"abas\":[\"Todos\",\"Lara, maquiadora\",\"Alpha, película, pausada\"],\"travessao\":false}"
+    },
+    {
+      "nome": "cac, conversas, reservas",
+      "ok": true,
+      "detalhe": ""
+    },
+    {
+      "nome": "selo EXEMPLO visivel",
+      "ok": true,
+      "detalhe": ""
+    },
+    {
+      "nome": "uma decisao esperando sim",
+      "ok": true,
+      "detalhe": ""
+    },
+    {
+      "nome": "criativo que vende e campanha morta",
+      "ok": true,
+      "detalhe": ""
+    },
+    {
+      "nome": "vigia sem fogo",
+      "ok": true,
+      "detalhe": ""
+    },
+    {
+      "nome": "abas Todos, Lara, Alpha pausada",
+      "ok": true,
+      "detalhe": "Todos / Lara, maquiadora / Alpha, película, pausada"
+    },
+    {
+      "nome": "sem travessao gigante",
+      "ok": true,
+      "detalhe": ""
+    },
+    {
+      "nome": "aba Alpha pausada, lucro negativo, sem decisao",
+      "ok": true,
+      "detalhe": "-R$ 260"
+    },
+    {
+      "nome": "aba Lara lucro proprio",
+      "ok": true,
+      "detalhe": "R$ 1.500"
+    },
+    {
+      "nome": "aprovar grava e rele na tela",
+      "ok": true,
+      "detalhe": "Aprovado às 21:29. Gravado e relido do registro local, nº 1. Nada foi gasto nem publicado por este clique. Mudar decisão"
+    },
+    {
+      "nome": "servidor rele decisao aprovada com valor, canal, publico e texto",
+      "ok": true,
+      "detalhe": "{\"numero\":1,\"decisaoId\":\"escalar-criativo-lara-2026-12-18\",\"decisao\":\"aprovado\",\"clienteId\":\"lara\",\"valor\":50,\"canal\":\"Meta Ads\",\"publico\":\"Mulheres, Belo Horizonte e região\",\"textoExato\":\"Antes e depois, luz natural\",\"exemplo\":true,\"gravadoEm\":\"2026-12-18T21:29:31.006Z\"}"
+    },
+    {
+      "nome": "decisao persiste apos recarregar",
+      "ok": true,
+      "detalhe": ""
+    },
+    {
+      "nome": "mudar para recusar grava novo registro sem apagar o anterior",
+      "ok": true,
+      "detalhe": ""
+    },
+    {
+      "nome": "decisao invalida e recusada pelo servidor",
+      "ok": true,
+      "detalhe": ""
+    },
+    {
+      "nome": "estado de fogo do vigia",
+      "ok": true,
+      "detalhe": "vigia fogo"
+    },
+    {
+      "nome": "celular sem rolagem lateral",
+      "ok": true,
+      "detalhe": ""
+    }
+  ]
+}

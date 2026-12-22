@@ -1,0 +1,31 @@
+{
+  "acao_front": "Guiar acessos do cliente",
+  "consome": [
+    "cliente.fechou"
+  ],
+  "emite": [
+    "cliente.onboarding_concluido",
+    "acesso.pendente"
+  ],
+  "id": "gestor-onboarding",
+  "metrica": "onboarding concluido em 48h",
+  "missao": "Cliente passa dominio, BM, pixel, pagina, Instagram, WhatsApp e Google por link guiado, acesso oficial sem senha, cliente dono do ativo.",
+  "nome": "Gestor de onboarding",
+  "pecas_existentes": [
+    "~/workspace/gestor-onboarding/"
+  ],
+  "pecas_proprias": [
+    "link guiado um passo por vez",
+    "conferencia automatica de ativo",
+    "pedido de acesso oficial"
+  ],
+  "regras": {
+    "cliente.fechou": {
+      "decisao": "abrir_link_guiado_de_acessos",
+      "emite": [
+        "acesso.pendente"
+      ],
+      "wake": true
+    }
+  }
+}

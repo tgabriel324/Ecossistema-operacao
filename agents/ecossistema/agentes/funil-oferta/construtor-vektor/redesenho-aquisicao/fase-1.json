@@ -1,0 +1,199 @@
+{
+  "name": "Nyroh · Aquisição · Agora, vender",
+  "description": "Canais 01 a 04. Vender agora com o que já existe. Cada canal é portal para funil filho próprio, em linha de prioridade com x crescente para o dashboard ler na ordem certa, sem aresta entre canais. Métricas zeradas, zero honesto.",
+  "category": "trafego",
+  "mode": "live",
+  "status": "rascunho",
+  "currency": "BRL",
+  "companyId": "comp-1869e0fe",
+  "brandId": "brd-fbac3b18",
+  "isSubfunnel": true,
+  "zones": [
+    {
+      "id": "z-fase",
+      "label": "Agora, vender",
+      "color": "emerald",
+      "x": 20,
+      "y": 40,
+      "width": 2360,
+      "height": 560
+    }
+  ],
+  "nodes": [
+    {
+      "id": "portal-disparo-whatsapp",
+      "type": "lead_mql",
+      "label": "01 Disparo WhatsApp",
+      "subtitle": "Dono: Vitor · Próximo: validar canal e lista",
+      "x": 60,
+      "y": 200,
+      "metrics": {
+        "visitors": 0,
+        "conversions": 0,
+        "conversionRate": 0,
+        "cost": 0,
+        "revenue": 0
+      },
+      "childFunnelRelation": "owned",
+      "childFunnelSyncMode": "rollup",
+      "nodeSpec": {
+        "nichoPrimario": "pelicula",
+        "nichoSecundario": "refrigeracao",
+        "cidade": "Belo Horizonte",
+        "fase": "Agora, vender",
+        "prioridade": 1,
+        "canal": "disparo-whatsapp",
+        "etapa": "portal-canal",
+        "origem": "canal-marcado",
+        "metrica": "zero-honesto-ate-medir"
+      },
+      "trafficConfig": {
+        "utmSource": "disparo-whatsapp",
+        "utmCampaign": "nyroh-disparo-whatsapp",
+        "cpc": 0,
+        "ctr": 0
+      },
+      "whatsappConfig": {
+        "exactMessage": "",
+        "customerCondition": "Portal do canal.",
+        "owner": "Vitor",
+        "window24hActive": true,
+        "followUpDeadlineHours": 24,
+        "nextStep": "Abrir funil filho do canal."
+      },
+      "_prioridade": 1
+    },
+    {
+      "id": "portal-ligacao-quente",
+      "type": "lead_mql",
+      "label": "02 Ligação em lead quente",
+      "subtitle": "Dono: Thomas · Próximo: ligar janela vencida",
+      "x": 620,
+      "y": 200,
+      "metrics": {
+        "visitors": 0,
+        "conversions": 0,
+        "conversionRate": 0,
+        "cost": 0,
+        "revenue": 0
+      },
+      "childFunnelRelation": "owned",
+      "childFunnelSyncMode": "rollup",
+      "nodeSpec": {
+        "nichoPrimario": "pelicula",
+        "nichoSecundario": "refrigeracao",
+        "cidade": "Belo Horizonte",
+        "fase": "Agora, vender",
+        "prioridade": 2,
+        "canal": "ligacao-quente",
+        "etapa": "portal-canal",
+        "origem": "canal-marcado",
+        "metrica": "zero-honesto-ate-medir"
+      },
+      "trafficConfig": {
+        "utmSource": "ligacao-quente",
+        "utmCampaign": "nyroh-ligacao-quente",
+        "cpc": 0,
+        "ctr": 0
+      },
+      "whatsappConfig": {
+        "exactMessage": "",
+        "customerCondition": "Portal do canal.",
+        "owner": "Thomas",
+        "window24hActive": true,
+        "followUpDeadlineHours": 24,
+        "nextStep": "Abrir funil filho do canal."
+      },
+      "_prioridade": 2
+    },
+    {
+      "id": "portal-reativacao",
+      "type": "lead_mql",
+      "label": "03 Reativação de base antiga",
+      "subtitle": "Dono: Kael · Próximo: separar quem já pediu proposta",
+      "x": 1180,
+      "y": 200,
+      "metrics": {
+        "visitors": 0,
+        "conversions": 0,
+        "conversionRate": 0,
+        "cost": 0,
+        "revenue": 0
+      },
+      "childFunnelRelation": "owned",
+      "childFunnelSyncMode": "rollup",
+      "nodeSpec": {
+        "nichoPrimario": "pelicula",
+        "nichoSecundario": "refrigeracao",
+        "cidade": "Belo Horizonte",
+        "fase": "Agora, vender",
+        "prioridade": 3,
+        "canal": "reativacao",
+        "etapa": "portal-canal",
+        "origem": "canal-marcado",
+        "metrica": "zero-honesto-ate-medir"
+      },
+      "trafficConfig": {
+        "utmSource": "reativacao",
+        "utmCampaign": "nyroh-reativacao",
+        "cpc": 0,
+        "ctr": 0
+      },
+      "whatsappConfig": {
+        "exactMessage": "",
+        "customerCondition": "Portal do canal.",
+        "owner": "Kael",
+        "window24hActive": true,
+        "followUpDeadlineHours": 24,
+        "nextStep": "Abrir funil filho do canal."
+      },
+      "_prioridade": 3
+    },
+    {
+      "id": "portal-captura-pdf",
+      "type": "lead_mql",
+      "label": "04 Captura com PDF e WhatsApp",
+      "subtitle": "Dono: Kael · Próximo: aprovar PDF final",
+      "x": 1740,
+      "y": 200,
+      "metrics": {
+        "visitors": 0,
+        "conversions": 0,
+        "conversionRate": 0,
+        "cost": 0,
+        "revenue": 0
+      },
+      "childFunnelRelation": "owned",
+      "childFunnelSyncMode": "rollup",
+      "nodeSpec": {
+        "nichoPrimario": "pelicula",
+        "nichoSecundario": "refrigeracao",
+        "cidade": "Belo Horizonte",
+        "fase": "Agora, vender",
+        "prioridade": 4,
+        "canal": "captura-pdf",
+        "etapa": "portal-canal",
+        "origem": "canal-marcado",
+        "metrica": "zero-honesto-ate-medir"
+      },
+      "trafficConfig": {
+        "utmSource": "captura-pdf",
+        "utmCampaign": "nyroh-captura-pdf",
+        "cpc": 0,
+        "ctr": 0
+      },
+      "whatsappConfig": {
+        "exactMessage": "",
+        "customerCondition": "Portal do canal.",
+        "owner": "Kael",
+        "window24hActive": true,
+        "followUpDeadlineHours": 24,
+        "nextStep": "Abrir funil filho do canal."
+      },
+      "_prioridade": 4
+    }
+  ],
+  "edges": [],
+  "_fase": "Agora, vender",
+  "_subtitulo": "Dono: Thomas e Vitor · Próximo: canal de disparo funcionando"
+}

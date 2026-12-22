@@ -1,0 +1,130 @@
+{
+  "name": "Nyroh · Aquisição Macro Prioridade",
+  "description": "Macro de aquisição Nyroh. Três fases em ordem de prioridade: Agora vender, Depois escalar, Depois expandir. Cada fase abre os canais numerados, cada canal abre o próprio funil. Dashboard lê 3 fases, nunca canal como etapa. Métricas zeradas, zero honesto.",
+  "category": "trafego",
+  "mode": "live",
+  "status": "rascunho",
+  "currency": "BRL",
+  "companyId": "comp-1869e0fe",
+  "brandId": "brd-fbac3b18",
+  "zones": [
+    {
+      "id": "z-agora",
+      "label": "Agora, vender",
+      "color": "emerald",
+      "x": 20,
+      "y": 60,
+      "width": 540,
+      "height": 560
+    },
+    {
+      "id": "z-escalar",
+      "label": "Depois, escalar",
+      "color": "blue",
+      "x": 580,
+      "y": 60,
+      "width": 540,
+      "height": 560
+    },
+    {
+      "id": "z-expandir",
+      "label": "Depois, expandir",
+      "color": "amber",
+      "x": 1140,
+      "y": 60,
+      "width": 540,
+      "height": 560
+    }
+  ],
+  "nodes": [
+    {
+      "id": "portal-fase-1",
+      "type": "audience_segment",
+      "label": "1 · Agora, vender",
+      "subtitle": "Dono: Thomas e Vitor · Próximo: canal de disparo funcionando",
+      "x": 60,
+      "y": 200,
+      "metrics": {
+        "visitors": 0,
+        "conversions": 0,
+        "conversionRate": 0,
+        "cost": 0,
+        "revenue": 0
+      },
+      "childFunnelRelation": "owned",
+      "childFunnelSyncMode": "rollup",
+      "nodeSpec": {
+        "nichoPrimario": "pelicula",
+        "nichoSecundario": "refrigeracao",
+        "cidade": "Belo Horizonte",
+        "fase": "Agora, vender",
+        "prioridade": 1,
+        "etapa": "portal-fase",
+        "metrica": "zero-honesto-ate-medir"
+      }
+    },
+    {
+      "id": "portal-fase-2",
+      "type": "audience_segment",
+      "label": "2 · Depois, escalar",
+      "subtitle": "Dono: Thomas e Kael · Próximo: VSL e verba aprovadas",
+      "x": 620,
+      "y": 200,
+      "metrics": {
+        "visitors": 0,
+        "conversions": 0,
+        "conversionRate": 0,
+        "cost": 0,
+        "revenue": 0
+      },
+      "childFunnelRelation": "owned",
+      "childFunnelSyncMode": "rollup",
+      "nodeSpec": {
+        "nichoPrimario": "pelicula",
+        "nichoSecundario": "refrigeracao",
+        "cidade": "Belo Horizonte",
+        "fase": "Depois, escalar",
+        "prioridade": 2,
+        "etapa": "portal-fase",
+        "metrica": "zero-honesto-ate-medir"
+      }
+    },
+    {
+      "id": "portal-fase-3",
+      "type": "audience_segment",
+      "label": "3 · Depois, expandir",
+      "subtitle": "Dono: Kael · Próximo: só depois de vender e escalar",
+      "x": 1180,
+      "y": 200,
+      "metrics": {
+        "visitors": 0,
+        "conversions": 0,
+        "conversionRate": 0,
+        "cost": 0,
+        "revenue": 0
+      },
+      "childFunnelRelation": "owned",
+      "childFunnelSyncMode": "rollup",
+      "nodeSpec": {
+        "nichoPrimario": "pelicula",
+        "nichoSecundario": "refrigeracao",
+        "cidade": "Belo Horizonte",
+        "fase": "Depois, expandir",
+        "prioridade": 3,
+        "etapa": "portal-fase",
+        "metrica": "zero-honesto-ate-medir"
+      }
+    }
+  ],
+  "edges": [],
+  "documents": [
+    {
+      "id": "doc-macro-aquisicao",
+      "title": "Regra do macro de aquisição",
+      "kind": "doc",
+      "content": "Macro responde onde atacar primeiro, em 3 fases. Fase responde quais canais, numerados. Filho responde como o canal funciona, com decisão Sim, Não e espera. Nunca colocar linhas paralelas de canais no mesmo funil, porque o dashboard ordena por x e lê como sequência. Portal de fase e canal sempre card neutro lead_mql. Dentro do filho, entrada e captura usam type próprio do canal com trafficConfig zerado e utm do canal, para não desenhar CTR, link genérico ou oferta inventada. Nicho estruturado em nodeSpec de todo nó: pelicula, refrigeracao, cidade etiqueta, fase, prioridade e canal. Risco dashboard nomeado: buildWaterfallSteps ordena por x, por isso macro e fase têm x crescente na ordem de prioridade. No filho, ramo do não e downsell aparecem na lista zerada entre etapas, com volume real o dashboard filtra só nós com visitors maior que zero. Origem marcada até onboarding. Thomas fecha, Vitor no disparo, Raphael e Luiz pós entrada.",
+      "summary": "Prioridade, camadas e anti emaranhado.",
+      "createdAt": "2026-12-21T13:30:00-03:00"
+    }
+  ]
+}

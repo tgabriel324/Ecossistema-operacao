@@ -1,0 +1,124 @@
+{
+  "exemplo": true,
+  "trilha": [
+    {
+      "agente": "financeiro-cobranca",
+      "evento": "cliente.fechou",
+      "decisao": "bloqueado_aguardando_aprovacao_thomas",
+      "emite": []
+    },
+    {
+      "agente": "financeiro-cobranca",
+      "evento": "cliente.fechou",
+      "decisao": "gerar_contrato_e_cobranca_para_aprovacao",
+      "emite": []
+    },
+    {
+      "agente": "gestor-onboarding",
+      "evento": "cliente.fechou",
+      "decisao": "abrir_link_guiado_de_acessos",
+      "emite": [
+        "acesso.pendente"
+      ]
+    },
+    {
+      "agente": "producao-premium",
+      "evento": "cliente.onboarding_concluido",
+      "decisao": "produzir_site_seo_social_com_identidade_real",
+      "emite": [
+        "entrega.para_auditar"
+      ]
+    },
+    {
+      "agente": "auditor-guardiao",
+      "evento": "entrega.para_auditar",
+      "decisao": "aprovar_entrega_com_prova",
+      "emite": [
+        "entrega.aprovada"
+      ]
+    },
+    {
+      "agente": "gestor-trafego",
+      "evento": "criativo.aprovado",
+      "decisao": "bloqueado_aguardando_aprovacao_thomas",
+      "emite": []
+    },
+    {
+      "agente": "gestor-cliente",
+      "evento": "lead.qualificado",
+      "decisao": "preparar_primeira_resposta_rascunho",
+      "emite": [
+        "lead.quente"
+      ]
+    },
+    {
+      "agente": "dados-aprendizado",
+      "evento": "lead.quente",
+      "decisao": "registrar_origem_e_qualidade_do_lead",
+      "emite": []
+    },
+    {
+      "agente": "financeiro-cobranca",
+      "evento": "pagamento.venceu",
+      "decisao": "preparar_lembrete_leve_do_vencimento",
+      "emite": []
+    },
+    {
+      "agente": "suporte-sucesso",
+      "evento": "cliente.insatisfeito",
+      "decisao": "abrir_recuperacao_com_dono_e_prazo",
+      "emite": [
+        "risco.cancelamento"
+      ]
+    },
+    {
+      "agente": "reputacao",
+      "evento": "site.publicado",
+      "decisao": "arrumar_google_e_pedir_avaliacao_real",
+      "emite": [
+        "prova.nova"
+      ]
+    },
+    {
+      "agente": "funil-oferta",
+      "evento": "objecao.repetida",
+      "decisao": "atualizar_copy_e_script_da_objecao",
+      "emite": [
+        "oferta.atualizada"
+      ]
+    },
+    {
+      "agente": "operacao-fila",
+      "evento": "entrega.reprovada",
+      "decisao": "devolver_para_correcao_com_dono_e_prazo",
+      "emite": [
+        "tarefa.atribuida"
+      ]
+    },
+    {
+      "agente": "bibliotecario-distribuidor",
+      "evento": "peca.nova",
+      "decisao": "peca_exemplo_distribuida_com_guardiao",
+      "emite": [
+        "peca.exemplo_distribuida"
+      ]
+    },
+    {
+      "agente": "arquiteto",
+      "evento": "erro.repetido",
+      "decisao": "transformar_erro_em_script_barato",
+      "emite": [
+        "script.promovido"
+      ]
+    }
+  ],
+  "nucleo": {
+    "clientes": 1,
+    "contratos": 1,
+    "eventos": 10,
+    "eventos_pendentes": 10,
+    "aprovacoes_pendentes": 1,
+    "decisoes": 15,
+    "dead_letter": 0
+  }
+}

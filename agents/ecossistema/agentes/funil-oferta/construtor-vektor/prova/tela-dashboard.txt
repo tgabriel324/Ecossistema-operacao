@@ -1,0 +1,299 @@
+Geral
+Cérebro
+Empresas
+Funis
+Canvas
+Modelos
+API/MCP
+Controle
+Operação
+Entrar
+VektorFunnel
+/
+Nyroh · Aquisição Macro Prioridade
+Canvas Visual
+Dashboard Funil
+Fila Quente (0)
+Variações (0)
+Buscar
+Ctrl+K
+Capturar
+Pacote ZIP
+Criar com IA
+Importar JSON
+Todos os Funis
+Análise & Gargalos
+Simulador "E se?"
+Unit Economics (LTV/CAC)
+Dashboard Analítico do Funil
+
+Cascata de retenção, gargalos e eventos ingeridos filtrados por janela temporal.
+
+Hoje
+7 dias
+30 dias
+Todo período
+Recalcular (Censo Real)
+Tráfego / Base
+0
+Leads Captados
+0
+Vendas Totais
+0
+Conv. Global
+0%
+Investimento
+R$ 0
+Receita Bruta
+R$ 0
+Lucro Líquido
+R$ 0
+Margem Líquida
+0%
+ACV / CPA Equilíbrio
+—
+ROAS / CPL
+0x · —
+Visualização em Funil & Retenção
+
+Fluxo progressivo por etapa mostrando volume, taxa de passagem e perda entre etapas.
+
+21 etapas mapeadas
+01
+01 Disparo WhatsApp
+· Fontes de Tráfego
+0
+0%
+Topo
+02
+02 Ligação em lead quente
+· Comercial
+0
+0%
+-0%
+03
+03 Reativação de base antiga
+· Comercial
+0
+0%
+-0%
+04
+04 Captura com PDF e WhatsApp
+· Páginas
+0
+0%
+-0%
+05
+05 Meta Ads para VSL
+· Fontes de Tráfego
+0
+0%
+-0%
+06
+06 YouTube VSL e cortes
+· Fontes de Tráfego
+0
+0%
+-0%
+07
+07 Instagram Thomas
+· Fontes de Tráfego
+0
+0%
+-0%
+08
+08 Instagram Nyroh
+· Fontes de Tráfego
+0
+0%
+-0%
+09
+09 Google Ads busca quente
+· Fontes de Tráfego
+0
+0%
+-0%
+10
+10 Retargeting
+· Fontes de Tráfego
+0
+0%
+-0%
+11
+11 Google orgânico e GEO
+· Fontes de Tráfego
+0
+0%
+-0%
+12
+12 Parceria B2B
+· Fontes de Tráfego
+0
+0%
+-0%
+13
+13 Ponto de venda com QR Code
+· Fontes de Tráfego
+0
+0%
+-0%
+14
+14 Indicação de cliente
+· Fontes de Tráfego
+0
+0%
+-0%
+15
+15 Afiliado e revendedor
+· Fontes de Tráfego
+0
+0%
+-0%
+16
+16 Rede e franquia
+· Fontes de Tráfego
+0
+0%
+-0%
+17
+17 Evento, live e comunidade
+· Fontes de Tráfego
+0
+0%
+-0%
+18
+18 Prospecção Brasil
+· Fontes de Tráfego
+0
+0%
+-0%
+19
+19 Marketplace e diretório local
+· Fontes de Tráfego
+0
+0%
+-0%
+20
+20 E-mail e SMS com permissão
+· Fontes de Tráfego
+0
+0%
+-0%
+21
+21 Prospecção fora do Brasil
+· Fontes de Tráfego
+0
+0%
+-0%
+Gargalo Principal Detectado
+
+Conecte nós com volume para identificar automaticamente gargalos de conversão.
+
+Eventos Recentes (API / MCP)
+0 únicos · 0 brutos
+
+Nenhum evento recebido via API/MCP ainda. Envie eventos pelo endpoint /events ou teste direto no Canvas.
+
+Detalhamento por Etapa do Funil
+Métricas consolidadas e origem de dados
+Etapa	Categoria	Volume / Visitas	Conversões	Taxa Etapa	Acumulado	Custo	Receita
+01 Disparo WhatsApp	Fontes de Tráfego	0	0	100%	
+0%	—	—
+02 Ligação em lead quente	Comercial	0	0	100%	
+0%	—	—
+03 Reativação de base antiga	Comercial	0	0	100%	
+0%	—	—
+04 Captura com PDF e WhatsApp	Páginas	0	0	100%	
+0%	—	—
+05 Meta Ads para VSL	Fontes de Tráfego	0	0	100%	
+0%	—	—
+06 YouTube VSL e cortes	Fontes de Tráfego	0	0	100%	
+0%	—	—
+07 Instagram Thomas	Fontes de Tráfego	0	0	100%	
+0%	—	—
+08 Instagram Nyroh	Fontes de Tráfego	0	0	100%	
+0%	—	—
+09 Google Ads busca quente	Fontes de Tráfego	0	0	100%	
+0%	—	—
+10 Retargeting	Fontes de Tráfego	0	0	100%	
+0%	—	—
+11 Google orgânico e GEO	Fontes de Tráfego	0	0	100%	
+0%	—	—
+12 Parceria B2B	Fontes de Tráfego	0	0	100%	
+0%	—	—
+13 Ponto de venda com QR Code	Fontes de Tráfego	0	0	100%	
+0%	—	—
+14 Indicação de cliente	Fontes de Tráfego	0	0	100%	
+0%	—	—
+15 Afiliado e revendedor	Fontes de Tráfego	0	0	100%	
+0%	—	—
+16 Rede e franquia	Fontes de Tráfego	0	0	100%	
+0%	—	—
+17 Evento, live e comunidade	Fontes de Tráfego	0	0	100%	
+0%	—	—
+18 Prospecção Brasil	Fontes de Tráfego	0	0	100%	
+0%	—	—
+19 Marketplace e diretório local	Fontes de Tráfego	0	0	100%	
+0%	—	—
+20 E-mail e SMS com permissão	Fontes de Tráfego	0	0	100%	
+0%	—	—
+21 Prospecção fora do Brasil	Fontes de Tráfego	0	0	100%	
+0%	—	—
+ROI & Atribuição por Canal de Entrada
+
+Participação de cada fonte de tráfego ou disparo nas compras e receita final do funil.
+
+Proporcional
+First-Touch
+Last-Touch
+Canal / Origem	Volume Entrada	Share	Compras Atribuídas	Investimento	CPA	Receita Atribuída	ROAS
+01 Disparo WhatsApp	0	0%	0	—	—	R$ 0	—
+02 Ligação em lead quente	0	0%	0	—	—	R$ 0	—
+03 Reativação de base antiga	0	0%	0	—	—	R$ 0	—
+04 Captura com PDF e WhatsApp	0	0%	0	—	—	R$ 0	—
+05 Meta Ads para VSL	0	0%	0	—	—	R$ 0	—
+06 YouTube VSL e cortes	0	0%	0	—	—	R$ 0	—
+07 Instagram Thomas	0	0%	0	—	—	R$ 0	—
+08 Instagram Nyroh	0	0%	0	—	—	R$ 0	—
+09 Google Ads busca quente	0	0%	0	—	—	R$ 0	—
+10 Retargeting	0	0%	0	—	—	R$ 0	—
+11 Google orgânico e GEO	0	0%	0	—	—	R$ 0	—
+12 Parceria B2B	0	0%	0	—	—	R$ 0	—
+13 Ponto de venda com QR Code	0	0%	0	—	—	R$ 0	—
+14 Indicação de cliente	0	0%	0	—	—	R$ 0	—
+15 Afiliado e revendedor	0	0%	0	—	—	R$ 0	—
+16 Rede e franquia	0	0%	0	—	—	R$ 0	—
+17 Evento, live e comunidade	0	0%	0	—	—	R$ 0	—
+18 Prospecção Brasil	0	0%	0	—	—	R$ 0	—
+19 Marketplace e diretório local	0	0%	0	—	—	R$ 0	—
+20 E-mail e SMS com permissão	0	0%	0	—	—	R$ 0	—
+21 Prospecção fora do Brasil	0	0%	0	—	—	R$ 0	—
+Pedidos, Clientes (LTV), Lucro Real & Criativos deste Funil
+
+Dados financeiros e de atribuição vinculados diretamente a “Nyroh · Aquisição Macro Prioridade”.
+
+Lucro Líquido
+Pedidos
+Clientes (LTV)
+Criativos & Ads
+Escopo: Nyroh · Aquisição Macro Prioridade
+Receita Bruta
+R$ 1.251.524,00
+Reportado nos funis
+Anúncios + Custos
+R$ 54.260,00
+Ads R$ 54.260,00 · Fixos R$ 0,00
+Lucro Líquido Real
+R$ 1.197.264,00
+Margem Real
+95.66%
+Mês 2026-12
+Custo Fixo
+Imposto
+Comissão
+Taxa Gateway
+Software/Ferramenta
+Equipe/Salário
+Outro
+Adicionar Custo
+Nenhum custo operacional lançado neste escopo no mês 2026-12.

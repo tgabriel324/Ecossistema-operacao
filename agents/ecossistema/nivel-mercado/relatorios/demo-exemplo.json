@@ -1,0 +1,114 @@
+{
+  "rotulo": "EXEMPLO LOCAL, sem cliente real, sem producao",
+  "duplicidade_caos": {
+    "attempts": 20,
+    "new": 1,
+    "same_id": true
+  },
+  "crash_recuperado": true,
+  "gasto_sem_aprovacao": {
+    "allowed": false,
+    "reason": "sensivel sem aprovacao Thomas amarrada a ator, cliente, detalhe e prazo"
+  },
+  "aprovacao_pendente_exemplo": "bb525ffad3e14a2aa504467a5932231f",
+  "avaliacao": {
+    "score": 1.0,
+    "passed": 2,
+    "total": 2,
+    "regression": false,
+    "approved": true
+  },
+  "integracoes": [
+    {
+      "adapter": "meta_ads_oficial",
+      "dry_run": true,
+      "network_called": false
+    },
+    {
+      "adapter": "google_ads_oficial",
+      "dry_run": true,
+      "network_called": false
+    },
+    {
+      "adapter": "whatsapp_cloud_oficial",
+      "dry_run": true,
+      "network_called": false
+    },
+    {
+      "adapter": "gateway_pagamento",
+      "dry_run": true,
+      "network_called": false
+    },
+    {
+      "adapter": "crm_oficial",
+      "dry_run": true,
+      "network_called": false
+    }
+  ],
+  "autocriacao": {
+    "sandbox_passed": true,
+    "status": "promoted"
+  },
+  "backup_sha256": "b3195a1bc8adf993ea98f8df6d226d55e2752edc0cbee755998d3fc142501e1c",
+  "estado": {
+    "rotulo": "EXEMPLO LOCAL, sem cliente real, sem producao",
+    "fila": {
+      "pending": 1,
+      "leased": 0,
+      "done": 1,
+      "dead": 0
+    },
+    "observabilidade": {
+      "tenant": "",
+      "spans": 1,
+      "span_errors": 0,
+      "metrics": 1,
+      "logs": 0
+    },
+    "custo": {
+      "total_brl": 0.041,
+      "by_kind": {
+        "llm": {
+          "tasks": 1,
+          "cost_brl": 0.04,
+          "tokens": 320
+        },
+        "script": {
+          "tasks": 1,
+          "cost_brl": 0.001,
+          "tokens": 0
+        }
+      },
+      "tasks": 2
+    },
+    "auditoria_integra": true,
+    "aprovacoes_pendentes": 1,
+    "integracoes": [
+      {
+        "nome": "meta_ads_oficial",
+        "dry_run": true,
+        "rede": false
+      },
+      {
+        "nome": "google_ads_oficial",
+        "dry_run": true,
+        "rede": false
+      },
+      {
+        "nome": "whatsapp_cloud_oficial",
+        "dry_run": true,
+        "rede": false
+      },
+      {
+        "nome": "gateway_pagamento",
+        "dry_run": true,
+        "rede": false
+      },
+      {
+        "nome": "crm_oficial",
+        "dry_run": true,
+        "rede": false
+      }
+    ]
+  }
+}

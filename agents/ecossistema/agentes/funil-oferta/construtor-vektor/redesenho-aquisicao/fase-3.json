@@ -1,0 +1,500 @@
+{
+  "name": "Nyroh · Aquisição · Depois, expandir",
+  "description": "Canais 11 a 21. Expandir sem perder o foco. Cada canal é portal para funil filho próprio, em linha de prioridade com x crescente para o dashboard ler na ordem certa, sem aresta entre canais. Métricas zeradas, zero honesto.",
+  "category": "trafego",
+  "mode": "live",
+  "status": "rascunho",
+  "currency": "BRL",
+  "companyId": "comp-1869e0fe",
+  "brandId": "brd-fbac3b18",
+  "isSubfunnel": true,
+  "zones": [
+    {
+      "id": "z-fase",
+      "label": "Depois, expandir",
+      "color": "amber",
+      "x": 20,
+      "y": 40,
+      "width": 6280,
+      "height": 560
+    }
+  ],
+  "nodes": [
+    {
+      "id": "portal-google-geo",
+      "type": "lead_mql",
+      "label": "11 Google orgânico e GEO",
+      "subtitle": "Dono: Kael · Próximo: páginas por nicho e cidade",
+      "x": 60,
+      "y": 200,
+      "metrics": {
+        "visitors": 0,
+        "conversions": 0,
+        "conversionRate": 0,
+        "cost": 0,
+        "revenue": 0
+      },
+      "childFunnelRelation": "owned",
+      "childFunnelSyncMode": "rollup",
+      "nodeSpec": {
+        "nichoPrimario": "pelicula",
+        "nichoSecundario": "refrigeracao",
+        "cidade": "Belo Horizonte",
+        "fase": "Depois, expandir",
+        "prioridade": 11,
+        "canal": "google-geo",
+        "etapa": "portal-canal",
+        "origem": "canal-marcado",
+        "metrica": "zero-honesto-ate-medir"
+      },
+      "trafficConfig": {
+        "utmSource": "google-geo",
+        "utmCampaign": "nyroh-google-geo",
+        "cpc": 0,
+        "ctr": 0
+      },
+      "whatsappConfig": {
+        "exactMessage": "",
+        "customerCondition": "Portal do canal.",
+        "owner": "Kael",
+        "window24hActive": true,
+        "followUpDeadlineHours": 24,
+        "nextStep": "Abrir funil filho do canal."
+      },
+      "_prioridade": 11
+    },
+    {
+      "id": "portal-parceria-b2b",
+      "type": "lead_mql",
+      "label": "12 Parceria B2B",
+      "subtitle": "Dono: Thomas · Próximo: quem atende o mesmo dono",
+      "x": 620,
+      "y": 200,
+      "metrics": {
+        "visitors": 0,
+        "conversions": 0,
+        "conversionRate": 0,
+        "cost": 0,
+        "revenue": 0
+      },
+      "childFunnelRelation": "owned",
+      "childFunnelSyncMode": "rollup",
+      "nodeSpec": {
+        "nichoPrimario": "pelicula",
+        "nichoSecundario": "refrigeracao",
+        "cidade": "Belo Horizonte",
+        "fase": "Depois, expandir",
+        "prioridade": 12,
+        "canal": "parceria-b2b",
+        "etapa": "portal-canal",
+        "origem": "canal-marcado",
+        "metrica": "zero-honesto-ate-medir"
+      },
+      "trafficConfig": {
+        "utmSource": "parceria-b2b",
+        "utmCampaign": "nyroh-parceria-b2b",
+        "cpc": 0,
+        "ctr": 0
+      },
+      "whatsappConfig": {
+        "exactMessage": "",
+        "customerCondition": "Portal do canal.",
+        "owner": "Thomas",
+        "window24hActive": true,
+        "followUpDeadlineHours": 24,
+        "nextStep": "Abrir funil filho do canal."
+      },
+      "_prioridade": 12
+    },
+    {
+      "id": "portal-ponto-qr",
+      "type": "lead_mql",
+      "label": "13 Ponto de venda com QR Code",
+      "subtitle": "Dono: Kael · Próximo: parceiros locais",
+      "x": 1180,
+      "y": 200,
+      "metrics": {
+        "visitors": 0,
+        "conversions": 0,
+        "conversionRate": 0,
+        "cost": 0,
+        "revenue": 0
+      },
+      "childFunnelRelation": "owned",
+      "childFunnelSyncMode": "rollup",
+      "nodeSpec": {
+        "nichoPrimario": "pelicula",
+        "nichoSecundario": "refrigeracao",
+        "cidade": "Belo Horizonte",
+        "fase": "Depois, expandir",
+        "prioridade": 13,
+        "canal": "ponto-qr",
+        "etapa": "portal-canal",
+        "origem": "canal-marcado",
+        "metrica": "zero-honesto-ate-medir"
+      },
+      "trafficConfig": {
+        "utmSource": "ponto-qr",
+        "utmCampaign": "nyroh-ponto-qr",
+        "cpc": 0,
+        "ctr": 0
+      },
+      "whatsappConfig": {
+        "exactMessage": "",
+        "customerCondition": "Portal do canal.",
+        "owner": "Kael",
+        "window24hActive": true,
+        "followUpDeadlineHours": 24,
+        "nextStep": "Abrir funil filho do canal."
+      },
+      "_prioridade": 13
+    },
+    {
+      "id": "portal-indicacao",
+      "type": "lead_mql",
+      "label": "14 Indicação de cliente",
+      "subtitle": "Dono: Raphael e Luiz · Próximo: pedir no resultado",
+      "x": 1740,
+      "y": 200,
+      "metrics": {
+        "visitors": 0,
+        "conversions": 0,
+        "conversionRate": 0,
+        "cost": 0,
+        "revenue": 0
+      },
+      "childFunnelRelation": "owned",
+      "childFunnelSyncMode": "rollup",
+      "nodeSpec": {
+        "nichoPrimario": "pelicula",
+        "nichoSecundario": "refrigeracao",
+        "cidade": "Belo Horizonte",
+        "fase": "Depois, expandir",
+        "prioridade": 14,
+        "canal": "indicacao",
+        "etapa": "portal-canal",
+        "origem": "canal-marcado",
+        "metrica": "zero-honesto-ate-medir"
+      },
+      "trafficConfig": {
+        "utmSource": "indicacao",
+        "utmCampaign": "nyroh-indicacao",
+        "cpc": 0,
+        "ctr": 0
+      },
+      "whatsappConfig": {
+        "exactMessage": "",
+        "customerCondition": "Portal do canal.",
+        "owner": "Raphael e Luiz",
+        "window24hActive": true,
+        "followUpDeadlineHours": 24,
+        "nextStep": "Abrir funil filho do canal."
+      },
+      "_prioridade": 14
+    },
+    {
+      "id": "portal-afiliado",
+      "type": "lead_mql",
+      "label": "15 Afiliado e revendedor",
+      "subtitle": "Dono: Thomas · Próximo: fechar modelo",
+      "x": 2300,
+      "y": 200,
+      "metrics": {
+        "visitors": 0,
+        "conversions": 0,
+        "conversionRate": 0,
+        "cost": 0,
+        "revenue": 0
+      },
+      "childFunnelRelation": "owned",
+      "childFunnelSyncMode": "rollup",
+      "nodeSpec": {
+        "nichoPrimario": "pelicula",
+        "nichoSecundario": "refrigeracao",
+        "cidade": "Brasil",
+        "fase": "Depois, expandir",
+        "prioridade": 15,
+        "canal": "afiliado",
+        "etapa": "portal-canal",
+        "origem": "canal-marcado",
+        "metrica": "zero-honesto-ate-medir"
+      },
+      "trafficConfig": {
+        "utmSource": "afiliado",
+        "utmCampaign": "nyroh-afiliado",
+        "cpc": 0,
+        "ctr": 0
+      },
+      "whatsappConfig": {
+        "exactMessage": "",
+        "customerCondition": "Portal do canal.",
+        "owner": "Thomas",
+        "window24hActive": true,
+        "followUpDeadlineHours": 24,
+        "nextStep": "Abrir funil filho do canal."
+      },
+      "_prioridade": 15
+    },
+    {
+      "id": "portal-rede-franquia",
+      "type": "lead_mql",
+      "label": "16 Rede e franquia",
+      "subtitle": "Dono: Thomas · Próximo: mapear redes locais",
+      "x": 2860,
+      "y": 200,
+      "metrics": {
+        "visitors": 0,
+        "conversions": 0,
+        "conversionRate": 0,
+        "cost": 0,
+        "revenue": 0
+      },
+      "childFunnelRelation": "owned",
+      "childFunnelSyncMode": "rollup",
+      "nodeSpec": {
+        "nichoPrimario": "pelicula",
+        "nichoSecundario": "refrigeracao",
+        "cidade": "Brasil",
+        "fase": "Depois, expandir",
+        "prioridade": 16,
+        "canal": "rede-franquia",
+        "etapa": "portal-canal",
+        "origem": "canal-marcado",
+        "metrica": "zero-honesto-ate-medir"
+      },
+      "trafficConfig": {
+        "utmSource": "rede-franquia",
+        "utmCampaign": "nyroh-rede-franquia",
+        "cpc": 0,
+        "ctr": 0
+      },
+      "whatsappConfig": {
+        "exactMessage": "",
+        "customerCondition": "Portal do canal.",
+        "owner": "Thomas",
+        "window24hActive": true,
+        "followUpDeadlineHours": 24,
+        "nextStep": "Abrir funil filho do canal."
+      },
+      "_prioridade": 16
+    },
+    {
+      "id": "portal-evento-live",
+      "type": "lead_mql",
+      "label": "17 Evento, live e comunidade",
+      "subtitle": "Dono: Thomas, Raphael e Luiz · Próximo: pauta da live",
+      "x": 3420,
+      "y": 200,
+      "metrics": {
+        "visitors": 0,
+        "conversions": 0,
+        "conversionRate": 0,
+        "cost": 0,
+        "revenue": 0
+      },
+      "childFunnelRelation": "owned",
+      "childFunnelSyncMode": "rollup",
+      "nodeSpec": {
+        "nichoPrimario": "pelicula",
+        "nichoSecundario": "refrigeracao",
+        "cidade": "Belo Horizonte",
+        "fase": "Depois, expandir",
+        "prioridade": 17,
+        "canal": "evento-live",
+        "etapa": "portal-canal",
+        "origem": "canal-marcado",
+        "metrica": "zero-honesto-ate-medir"
+      },
+      "trafficConfig": {
+        "utmSource": "evento-live",
+        "utmCampaign": "nyroh-evento-live",
+        "cpc": 0,
+        "ctr": 0
+      },
+      "whatsappConfig": {
+        "exactMessage": "",
+        "customerCondition": "Portal do canal.",
+        "owner": "Thomas, Raphael e Luiz",
+        "window24hActive": true,
+        "followUpDeadlineHours": 24,
+        "nextStep": "Abrir funil filho do canal."
+      },
+      "_prioridade": 17
+    },
+    {
+      "id": "portal-prospeccao-brasil",
+      "type": "lead_mql",
+      "label": "18 Prospecção Brasil",
+      "subtitle": "Dono: Kael · Próximo: definir nicho e cidade",
+      "x": 3980,
+      "y": 200,
+      "metrics": {
+        "visitors": 0,
+        "conversions": 0,
+        "conversionRate": 0,
+        "cost": 0,
+        "revenue": 0
+      },
+      "childFunnelRelation": "owned",
+      "childFunnelSyncMode": "rollup",
+      "nodeSpec": {
+        "nichoPrimario": "pelicula",
+        "nichoSecundario": "refrigeracao",
+        "cidade": "Brasil",
+        "fase": "Depois, expandir",
+        "prioridade": 18,
+        "canal": "prospeccao-brasil",
+        "etapa": "portal-canal",
+        "origem": "canal-marcado",
+        "metrica": "zero-honesto-ate-medir"
+      },
+      "trafficConfig": {
+        "utmSource": "prospeccao-brasil",
+        "utmCampaign": "nyroh-prospeccao-brasil",
+        "cpc": 0,
+        "ctr": 0
+      },
+      "whatsappConfig": {
+        "exactMessage": "",
+        "customerCondition": "Portal do canal.",
+        "owner": "Kael",
+        "window24hActive": true,
+        "followUpDeadlineHours": 24,
+        "nextStep": "Abrir funil filho do canal."
+      },
+      "_prioridade": 18
+    },
+    {
+      "id": "portal-marketplace",
+      "type": "lead_mql",
+      "label": "19 Marketplace e diretório local",
+      "subtitle": "Dono: Kael · Próximo: diretórios do nicho",
+      "x": 4540,
+      "y": 200,
+      "metrics": {
+        "visitors": 0,
+        "conversions": 0,
+        "conversionRate": 0,
+        "cost": 0,
+        "revenue": 0
+      },
+      "childFunnelRelation": "owned",
+      "childFunnelSyncMode": "rollup",
+      "nodeSpec": {
+        "nichoPrimario": "pelicula",
+        "nichoSecundario": "refrigeracao",
+        "cidade": "Brasil",
+        "fase": "Depois, expandir",
+        "prioridade": 19,
+        "canal": "marketplace",
+        "etapa": "portal-canal",
+        "origem": "canal-marcado",
+        "metrica": "zero-honesto-ate-medir"
+      },
+      "trafficConfig": {
+        "utmSource": "marketplace",
+        "utmCampaign": "nyroh-marketplace",
+        "cpc": 0,
+        "ctr": 0
+      },
+      "whatsappConfig": {
+        "exactMessage": "",
+        "customerCondition": "Portal do canal.",
+        "owner": "Kael",
+        "window24hActive": true,
+        "followUpDeadlineHours": 24,
+        "nextStep": "Abrir funil filho do canal."
+      },
+      "_prioridade": 19
+    },
+    {
+      "id": "portal-email-sms",
+      "type": "lead_mql",
+      "label": "20 E-mail e SMS com permissão",
+      "subtitle": "Dono: Kael · Próximo: base própria opt-in",
+      "x": 5100,
+      "y": 200,
+      "metrics": {
+        "visitors": 0,
+        "conversions": 0,
+        "conversionRate": 0,
+        "cost": 0,
+        "revenue": 0
+      },
+      "childFunnelRelation": "owned",
+      "childFunnelSyncMode": "rollup",
+      "nodeSpec": {
+        "nichoPrimario": "pelicula",
+        "nichoSecundario": "refrigeracao",
+        "cidade": "Brasil",
+        "fase": "Depois, expandir",
+        "prioridade": 20,
+        "canal": "email-sms",
+        "etapa": "portal-canal",
+        "origem": "canal-marcado",
+        "metrica": "zero-honesto-ate-medir"
+      },
+      "trafficConfig": {
+        "utmSource": "email-sms",
+        "utmCampaign": "nyroh-email-sms",
+        "cpc": 0,
+        "ctr": 0
+      },
+      "whatsappConfig": {
+        "exactMessage": "",
+        "customerCondition": "Portal do canal.",
+        "owner": "Kael",
+        "window24hActive": true,
+        "followUpDeadlineHours": 24,
+        "nextStep": "Abrir funil filho do canal."
+      },
+      "_prioridade": 20
+    },
+    {
+      "id": "portal-prospeccao-fora",
+      "type": "lead_mql",
+      "label": "21 Prospecção fora do Brasil",
+      "subtitle": "Dono: Kael · Próximo: escolher país e nicho",
+      "x": 5660,
+      "y": 200,
+      "metrics": {
+        "visitors": 0,
+        "conversions": 0,
+        "conversionRate": 0,
+        "cost": 0,
+        "revenue": 0
+      },
+      "childFunnelRelation": "owned",
+      "childFunnelSyncMode": "rollup",
+      "nodeSpec": {
+        "nichoPrimario": "pelicula",
+        "nichoSecundario": "refrigeracao",
+        "cidade": "Fora do Brasil",
+        "fase": "Depois, expandir",
+        "prioridade": 21,
+        "canal": "prospeccao-fora",
+        "etapa": "portal-canal",
+        "origem": "canal-marcado",
+        "metrica": "zero-honesto-ate-medir"
+      },
+      "trafficConfig": {
+        "utmSource": "prospeccao-fora",
+        "utmCampaign": "nyroh-prospeccao-fora",
+        "cpc": 0,
+        "ctr": 0
+      },
+      "whatsappConfig": {
+        "exactMessage": "",
+        "customerCondition": "Portal do canal.",
+        "owner": "Kael",
+        "window24hActive": true,
+        "followUpDeadlineHours": 24,
+        "nextStep": "Abrir funil filho do canal."
+      },
+      "_prioridade": 21
+    }
+  ],
+  "edges": [],
+  "_fase": "Depois, expandir",
+  "_subtitulo": "Dono: Kael · Próximo: só depois de vender e escalar"
+}

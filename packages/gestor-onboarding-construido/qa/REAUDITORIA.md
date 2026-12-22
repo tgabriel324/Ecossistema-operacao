@@ -1,0 +1,82 @@
+# Reauditoria independente, Gestor de Onboarding, 18/12/2026
+
+Auditor diferente do construtor e do auditor anterior, olho de dono, Guardião de Qualidade Máxima.
+Método: leitura de LISTA-MESTRA.md, qa/AUDITORIA.md, README.md, CEREBRO.md, app/onboarding.py, testes, scripts, fixture, qa/prova.json e qa/gerar_print.py. Referência e qa/print-front-onboarding.png abertos e comparados com o HTML servido. Testes do construtor rodados pelo reauditor: 13 de 13 passando. Ataques próprios em banco temporário e servidor HTTP local em porta livre, via urllib, sem envio externo, sem gasto, sem apagar fora de temporário. Nenhum arquivo do projeto foi editado, só este relatório.
+
+## Veredito
+
+Parcial interno NÃO zerou. Matriz: 0 sim, 6 parcial, 2 não.
+Houve correção real e grande: operador com autenticação, ordem imposta, cliente avança os 8 passos, campo extra recusado, SSRF direto bloqueado, transições com máquina de estados, admin total fora do formulário do cliente, token fora da prova, identificador com formato, código de pixel gerado, revogar clicável na revisão e trilha recalculando hash do conteúdo. Tudo isso foi provado de novo nesta reauditoria.
+Mas os furos vizinhos continuam graves: senha e código disfarçados em campo de texto livre ainda gravam, SSRF por redirect ainda busca endereço interno, evidência estruturada falsa ainda fecha recebido, re-registrar passo recebido, recusado ou revogado ainda bagunça o estado, vigia e autocriação ainda são declaração, e o print continua desenho, não a tela servida. Não está pronto para cliente real nem para publicar link.
+
+Decisão externa de Thomas, nomeada e fora da conta de parcial interno: piloto com cliente real, publicação do link, conexão de conta real e ID oficial Nyroh real. Nada disso foi feito nem cobrado nesta reauditoria. Aceitar ID 00000 como se fosse oficial é furo interno, não decisão externa.
+
+## Conferência furo a furo da primeira auditoria, com prova própria
+
+1. Operador sem autenticação. CORRIGIDO. POST /criar sem token e com token errado retornou 401. GET /api/estado sem token e com token do cliente retornou 401. POST /operador/verificar e POST /operador/admin-total sem token retornaram 401, e token do cliente usado como operador retornou 401. Vizinho aberto: sem limite de tentativas, 20 tokens de operador errados seguidos retornaram 401 e o token certo entrou em seguida, sem bloqueio nem espera. Token do operador nasce em arquivo estado/operador-token.txt na primeira subida sem variável de ambiente, leitura de código, arquivo não existia e não foi criado nesta reauditoria. Resposta HTTP sem cabeçalhos de segurança, sem CSP, sem X-Frame-Options, sem nosniff, sem Referrer-Policy e sem Cache-Control, e o token do cliente viaja na URL.
+2. Senha disfarçada. PARCIAL, grave. Campo extra codigo_verificacao e pwd agora são recusados pela lista branca, e senha com dois pontos, password e otp no valor são recusados. Mas em campo de texto livre o disfarce vizinho entra e grava: ident_google_business e ident_pagina aceitaram e gravaram pin com código, pass com senha, codigo com número, 2fa com número, s e n h a espaçado e token de acesso. Campo empresa aceitou e gravou as mesmas variações. A regra nunca senha e nunca código de verificação continua dependendo de lista de palavras.
+3. SSRF. PARCIAL, grave. Direto corrigido: 127.0.0.1, ::1, 2130706433, 0x7f000001, 017700000001, 169.254.169.254, 10.0.0.1, 192.168.1.1, 0.0.0.0, localhost, host .local, file e gopher foram bloqueados. Redirect não corrigido: buscar_publico confere o host inicial e depois o urlopen segue redirect sem conferir o destino. Prova com servidor local de redirect e host inicial simulado como público: a busca seguiu para endereço interno, retornou 200 e leu o corpo interno, e a conferência de host público foi chamada só para o host inicial. Também há janela entre resolver o DNS na conferência e resolver de novo na busca, sem amarrar o IP conferido. Vizinho: neste ambiente o DNS resolve example.com para faixa que o código julga não global, então conferir_publico bloqueia site público real, e a própria qa/prova.json registra publico_real_example_com com site_ok falso e erro de endereço interno. Conferência pública real não está provada no lugar real.
+4. Transições livres e evidência qualquer. PARCIAL. Máquina de estados existe: revogado para pendente, recusado e recebido foi proibido. Mas recebido ainda fecha com evidência falsa bem formatada, painel_oficial com xxxxxxxx foi aceito, e fixture com qualquer texto foi aceito como recebido de verdade. Verificador continua texto fixo operador na rota HTTP, sem identidade de quem conferiu. Recusado volta para pendente só pela mão do operador, correção do cliente não move o pedido, ver furo 14.
+5. Admin total autodeclarado. PARCIAL. Cliente não escolhe mais admin total, o select só tem parceiro e admin operacional, e tentar pelo formulário é recusado. Mas a aprovação do operador continua declaração: contrato 12345, autorização 12345 e plano de devolução com 20 letras x aprovaram admin_total_excecao até para WhatsApp, sem conferir contrato, sem conferir autorização e com aprovador fixo operador. A exceção mais perigosa saiu do formulário do cliente e virou três campos do operador.
+6. Token em prova. CORRIGIDO. qa/prova.json não guarda token nem link, só o texto dizendo que não foi gravado, e qa/prova.sqlite3 guarda só token_hash. Conferido por leitura dos dois arquivos.
+7. Print desenho escondendo controles. NÃO corrigido. qa/gerar_print.py continua desenhando a tela com PIL, retângulo por retângulo, não é captura do HTML servido. Título agora bate com o HTML, Conecte sua BM da Meta, e nível e checkbox agora aparecem no desenho. Mas o desenho mente o estado: print mostra 2 de 8 prontos, Etapa 3 de 8, Faltam 6 e progresso pronto, pronto, agora. HTML real servido na Etapa 3, depois de registrar os passos 1 e 2, mostra número grande 0, Faltam 8 e progresso aguardando, aguardando, pendente. O desenho também esconde o texto de admin total só exceção, o texto você poderá revogar a qualquer momento, as opções do select e o rótulo e placeholder reais do campo. Comparado com a referência, o desenho imita a grade, número grande à esquerda, card central e progresso à direita, mas a referência tem 3 de 8, Etapa 4 de 8, ícones da Meta, Precisa de ajuda, tempo da etapa e rodapé de conexão, nada disso existe no desenho nem no HTML. Desenho bonito não prova front, reprova no Guardião.
+8. Prova defasada. PARCIAL. Pedidos da prova agora batem com o código atual para 3 passos, dominio, google_business, google_ads e bm recebido. Mas a prova cobre só 4 pedidos, não o fluxo completo de 9, a conferência gravada tem dns_ok falso com site_ok verdadeiro porque veio de fetcher simulado, a conferência pública real de example.com falhou dentro da própria prova, e não há script no projeto que regenere a prova para conferir reprodução.
+9. Fluxo travando no aguardando. CORRIGIDO no caminho feliz. Por HTTP real, só seguindo a tela: Etapa 1 empresa, 2 Google, 3 BM, 4 página e Instagram, 5 WhatsApp, 6 conta de anúncio, 7 pixel e 8 revisão, todos com 200, sem esperar recebido. Vizinhos que travam estão nos furos 11 e 14.
+10. Ordem não imposta. CORRIGIDO no básico, com vizinho. Revisão como primeiro passo foi recusada e identificador fora de ordem não anda. Mas passo anterior recusado não bloqueia o seguinte: com Google recusado, registrar BM foi aceito. E a revisão fecha como pronta com todos os pedidos pendentes, o número grande passa a contar 1 de 8 pronto sem nenhum acesso recebido. Pronto na tela não quer dizer acesso pronto.
+11. Revisão sem revogar. PARCIAL. Revisão agora lista os 9 pedidos com botão Revogar clicável, e revogar BM pelo link do cliente retornou 200 e gravou revogado. Mas a revisão não mostra identificador, não mostra nível, não mostra instrução nem ID oficial Nyroh, só ativo, status, botão e código de instalação. Cliente revisa sem ver o que autorizou. Não há revogar o link inteiro para o cliente, e revogar_link não tem rota HTTP nem para o operador. Depois de revogar um pedido, refazer é impossível e silencioso, ver furo 14.
+12. Identificador lixo. PARCIAL. Vazio, abc e 1 agora são recusados pelo formato ligado ao fluxo. Vizinho lixo continua entrando: domínio -..com foi aceito, Google xxx foi aceito, BM 12345 foi aceito, página xxx foi aceita, WhatsApp 1234567890 foi aceito, conta 12345 foi aceita e pixel 99999 foi aceito divergindo do pixel 111222333 achado no site, sem alerta. Domínio divergindo do site também foi aceito, sem cruzamento. Conferência automática confere formato, não confere verdade nem cruzamento.
+13. Código não gerado. PARCIAL. Código agora é gerado e aparece na revisão: fbq init com o pixel e fbq track PageView. Mas é código incompleto de instalação, sem o script base do pixel, é gerado mesmo com pixel divergindo do site, e não há código de GTM nem de GA4 quando faltam.
+14. Re-registrar passo bagunça estado. NÃO corrigido. Pedido de domínio recebido, cliente re-registra com outro domínio: pedido continua recebido com identificador antigo, dados do passo são sobrescritos com o domínio novo, passo volta para aguardando e prontos cai de 1 para 0. Cliente corrige BM recusada com identificador novo: identificador do pedido atualiza, status continua recusado, passo vira aguardando e a tela avança como se tivesse corrigido. Cliente refaz BM revogada: nada muda no pedido, passo vira aguardando, nenhum caminho de volta e nenhum aviso. Cliente, operador e tela veem estados diferentes do mesmo ativo.
+15. Trilha adulterável. PARCIAL. Alterar detalhe de evento agora é detectado, trilha_valida retorna falso, porque o hash do conteúdo é recalculado. Mas apagar o último evento mantém trilha_valida verdadeiro, e apagar a trilha inteira também retorna verdadeiro. Sem âncora fora da tabela, apagar prova não é detectado.
+16. Vigia repetindo. PARCIAL. Dedup idêntico funciona, segunda chamada retorna vazio. Mas re-marcar o mesmo pedido recusado com evidência diferente gera wake novo pelo mesmo fato, porque a chave usa hash da evidência. Revogado, que é grave, nunca acorda. Pendente criado antigo e atualizado agora acorda como parado, porque a conta usa data de criação e não de atualização.
+17. Autocriação booleanos. PARCIAL. Mesmo auditor disfarçado com espaço e caixa agora é bloqueado, e evidência curta é recusada. Mas continua declaração: script inexistente foi promovido com dois booleanos verdadeiros e evidência em texto livre, construtor vazio foi aceito, auditor vazio foi aceito, nenhum teste roda, nenhum arquivo é lido, não há hash, sandbox nem revogação.
+18. Revogar link incompleto. PARCIAL. Token do cliente morre, GET no link revogado retorna 400. Mas operador continua marcando pedido como recebido depois do link revogado, pedidos continuam vivos e não há rota HTTP para revogar o link. Revogação registrada existe, revogação completa e operável não.
+19. Placeholder ID. PARCIAL. ID vazio e texto placeholder agora são recusados na criação. Mas ID 12345 e ID 00000 foram aceitos como ID oficial Nyroh e iriam na instrução ao cliente. Formato numérico não prova que o ID é da Nyroh. O ID real é decisão externa de Thomas, aceitar 00000 sem bloqueio é furo interno.
+
+## Ataques novos vizinhos, resumo
+
+- XSS no nome da empresa: escapado na página do cliente, script cru não apareceu. Passou.
+- Token do cliente como token de operador: 401. Passou.
+- Senha e código em campo livre com pin, pass, codigo, 2fa e espaçamento: aceito e gravado. Furou.
+- SSRF direto com IP codificado e metadados: bloqueado. SSRF por redirect para interno: buscou e leu. Furou.
+- Evidência estruturada falsa e fixture como recebido: aceito. Furou.
+- Admin total com referências lixo e para WhatsApp: aceito. Furou.
+- Correção de recusado e refazer revogado pelo cliente: silencioso, estado divergente. Furou.
+- Apagar último evento e apagar trilha inteira: trilha continua válida. Furou.
+- Autocriação de script inexistente e identidade vazia: promovido. Furou.
+- ID oficial 00000: aceito. Furou.
+- Força bruta de token de operador e de cliente: sem limite, sem espera, sem bloqueio. Aberto.
+
+## O que passou de verdade
+
+- Testes do construtor: 13 de 13, rodados pelo reauditor.
+- Operador autenticado em criar, estado, verificar e admin total, com 401 sem token.
+- Cliente faz os 8 passos por HTTP real numa sentada, um por vez, ordem imposta no servidor.
+- Campo extra fora da lista branca recusado, token só em hash no banco e fora da prova, link revogado para de abrir.
+- SSRF direto bloqueado em todas as formas testadas, XSS escapado.
+- Fluxo completo gera 9 pedidos pendentes, recebido em todos fecha 8 de 8, gravado e relido em SQLite.
+- Revogar pedido clicável na revisão, código de pixel gerado, trilha detecta alteração de conteúdo.
+
+## Matriz item a item da lista mestra
+
+| Item | Veredito | Prova resumida |
+|---|---|---|
+| 1. Segurança, sem senha, cliente dono, oficial, admin total exceção, token hash, revogação | parcial | Operador autenticado, token hash e SSRF direto passam. Fura em senha e código disfarçados gravados, SSRF por redirect, admin total com referências lixo e ID 00000 aceito. |
+| 2. Fluxo cliente, link guiado, 8 passos um por vez | parcial | 8 passos por HTTP numa sentada e ordem imposta. Revisão não mostra identificador nem nível, revisão conta pronta sem acesso recebido, recusado e revogado travam sem caminho. |
+| 3. Conferência automática por fixture e entrada pública real | parcial | Fixture ligada ao fluxo e formato recusando lixo óbvio. Lixo vizinho passa, sem cruzamento pixel, site e domínio, e conferência pública real falhou na prova e neste ambiente. |
+| 4. Pedido oficial pendente, recebido, recusado, revogado, prova em SQLite | parcial | Status, máquina de estados e persistência relida existem. Recebido aceita evidência falsa e fixture, prova cobre 4 de 9 pedidos e não tem regeneração. |
+| 5. Permissão, dono e trilha com hash encadeado | parcial | Níveis validados e dono por checkbox. Dono continua autodeclarado e apagar evento ou trilha inteira não é detectado. |
+| 6. Scripts baratos, vigia, wake só grave, autocriação governada | parcial | Vigia silencioso com dedup idêntico. Re-marcado acorda de novo, revogado não acorda, autocriação promove script inexistente com booleanos. |
+| 7. Experiência, print comparado com referência, QA clicável, auditor diferente | não | QA clicável por HTTP provado nesta reauditoria. O print entregue continua desenho PIL, com estado que a tela real não tem, escondendo textos e opções, e longe da referência em ícones, ajuda e tempo. |
+| 8. Matriz zerando parcial interno | não | 0 sim, 6 parcial, 2 não. Decisão externa de Thomas nomeada à parte: piloto real, publicar link, conta real, ID oficial real. |
+
+## Contorno pronto, ordem grave primeiro
+
+1. Barrar senha e código em qualquer campo, com normalização de espaçamento e variações pin, pass, codigo, 2fa e token de acesso, sem gravar valor recusado. Campo livre de identificador precisa de formato próprio ou revisão humana antes de gravar.
+2. Fechar SSRF por redirect e DNS: conferir cada destino de redirect, amarrar IP conferido na conexão e provar conferência pública real em site público de verdade, com prova regenerável.
+3. Recebido só com evidência verificável e verificador identificado. Fixture nunca fecha recebido real. Admin total só com contrato e autorização conferidos fora do formulário, aprovador nomeado e ativo que faça sentido.
+4. Re-registrar com regra clara: recebido não reabre sem revogar, recusado corrigido volta para pendente com aviso, revogado gera pedido novo ou caminho nomeado, nunca divergência silenciosa entre passo, pedido e tela.
+5. Print de verdade do HTML servido, comparado com a referência, mostrando estado real. Desenho PIL sai do QA ou vira só referência visual marcada como desenho.
+6. Revisão mostrando identificador, nível, instrução e ID oficial, revogar link operável, revisão pronta só quando acesso estiver pronto ou com nome honesto de revisão concluída.
+7. Cruzamento de conferência: pixel declarado contra pixel do site, domínio contra site, identificador com formato forte. Código de instalação completo ou promessa menor na tela.
+8. Trilha com âncora de cabeça fora da tabela, vigia com chave por fato e revogado acordando, autocriação rodando teste bom e ruim de verdade com arquivo, hash e identidade não vazia. Limite de tentativas e cabeçalhos de segurança antes de publicar.

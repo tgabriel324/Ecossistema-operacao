@@ -1,0 +1,22 @@
+{
+  "exemplo": true,
+  "total_eventos": 200000,
+  "novos": 200000,
+  "duplicados_na_repeticao": 200000,
+  "consumidos": 200000,
+  "tempo_publicar_segundos": 5.77,
+  "tempo_dedup_segundos": 5.31,
+  "tempo_consumir_lote_segundos": 11.91,
+  "eventos_por_segundo_publicar": 34664,
+  "dead_letter": 1,
+  "backup_sha256": "764c3159161da301",
+  "rollback_status": {
+    "clientes": 0,
+    "contratos": 0,
+    "eventos": 200001,
+    "eventos_pendentes": 0,
+    "aprovacoes_pendentes": 0,
+    "decisoes": 0,
+    "dead_letter": 1
+  }
+}

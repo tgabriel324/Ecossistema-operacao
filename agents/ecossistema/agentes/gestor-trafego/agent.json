@@ -1,0 +1,41 @@
+{
+  "acao_front": "Ver gasto e decisoes",
+  "consome": [
+    "cliente.onboarding_concluido",
+    "criativo.aprovado"
+  ],
+  "emite": [
+    "lead.qualificado",
+    "gasto.sem_conversao"
+  ],
+  "id": "gestor-trafego",
+  "metrica": "custo por contato qualificado",
+  "missao": "Google local Search primeiro, Meta com diversidade real de conceito, tracking provado, vigia de gasto, matar manter escalar so com sinal qualificado e aprovacao para gastar.",
+  "nome": "Gestor de trafego",
+  "pecas_existentes": [
+    "~/workspace/gestor-trafego-agente/",
+    "~/workspace/custom-skills/gestor-trafego-cerebro/"
+  ],
+  "pecas_proprias": [
+    "coletor Google Meta",
+    "vigia de gasto e tracking",
+    "detector de fadiga",
+    "calculadora de economia"
+  ],
+  "regras": {
+    "cliente.onboarding_concluido": {
+      "acao": "gastar",
+      "decisao": "preparar_campanha_pausada_para_aprovacao",
+      "emite": [],
+      "wake": true
+    },
+    "criativo.aprovado": {
+      "acao": "gastar",
+      "decisao": "testar_criativo_com_teto",
+      "emite": [
+        "lead.qualificado"
+      ],
+      "wake": false
+    }
+  }
+}

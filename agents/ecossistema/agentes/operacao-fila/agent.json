@@ -1,0 +1,65 @@
+{
+  "acao_front": "Ver fila e fogo",
+  "consome": [
+    "agente.criado",
+    "entrega.reprovada",
+    "gasto.sem_conversao",
+    "peca.distribuida",
+    "peca.exemplo_distribuida",
+    "tarefa.atribuida"
+  ],
+  "emite": [
+    "tarefa.atribuida",
+    "fogo.alerta"
+  ],
+  "id": "operacao-fila",
+  "metrica": "fila sem item vencido sem dono",
+  "missao": "Quem faz o que, prazo, dono unico de escrita, gargalo, substituto, plantao e wake so no fogo. Um item travado nao trava a operacao.",
+  "nome": "Operacao e fila",
+  "pecas_existentes": [
+    "~/workspace/agente-molde-perfeito/maos-p0/"
+  ],
+  "pecas_proprias": [
+    "fila com dono e prazo",
+    "detector de gargalo",
+    "plantao e substituto"
+  ],
+  "regras": {
+    "agente.criado": {
+      "decisao": "registrar_agente_na_fila_e_plantao",
+      "emite": [
+        "tarefa.atribuida"
+      ],
+      "wake": false
+    },
+    "entrega.reprovada": {
+      "decisao": "devolver_para_correcao_com_dono_e_prazo",
+      "emite": [
+        "tarefa.atribuida"
+      ],
+      "wake": true
+    },
+    "gasto.sem_conversao": {
+      "decisao": "acordar_gestor_e_pausar_por_aprovacao",
+      "emite": [
+        "fogo.alerta"
+      ],
+      "wake": true
+    },
+    "peca.exemplo_distribuida": {
+      "decisao": "registrar_exemplo_ou_tarefa_na_fila",
+      "emite": [],
+      "wake": false
+    },
+    "tarefa.atribuida": {
+      "decisao": "registrar_exemplo_ou_tarefa_na_fila",
+      "emite": [],
+      "wake": false
+    },
+    "peca.distribuida": {
+      "decisao": "registrar_peca_distribuida_e_acompanhar",
+      "emite": [],
+      "wake": false
+    }
+  }
+}
