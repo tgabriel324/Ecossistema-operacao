@@ -1,0 +1,38 @@
+{
+  "name": "nyroh-ecossistema",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Ecossistema operacional Nyroh — servidor web unificado para o painel Gestor de Trafego e frentes estaticas existentes.",
+  "engines": {
+    "node": ">=20"
+  },
+  "type": "module",
+  "workspaces": [
+    "packages/gestor-trafego-construido"
+  ],
+  "scripts": {
+    "dev": "tsx server.ts",
+    "start": "tsx server.ts",
+    "build": "vite build",
+    "lint": "tsc --noEmit",
+    "test": "tsx tests/qa.ts"
+  },
+  "dependencies": {
+    "@google/genai": "^3.12.0",
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/express": "^5.0.6",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "express": "^5.3.0",
+    "lucide-react": "^1.95.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "tailwindcss": "^4.3.5",
+    "tsx": "^4.23.16",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.5",
+    "zod": "^4.6.7"
+  }
+}

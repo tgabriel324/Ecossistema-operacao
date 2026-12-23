@@ -10,7 +10,8 @@ const fs = require("fs");
 const path = require("path");
 
 const DIR = __dirname;
-const PORTA = Number(process.env.PORTA || 4178);
+const PORTA = Number(process.env.PORT || process.env.PORTA || 3000);
+const HOST = process.env.HOST || "0.0.0.0";
 const ARQ_DECISOES = path.join(DIR, "decisoes.jsonl");
 
 function lerDados() {
@@ -82,8 +83,8 @@ const servidor = http.createServer((req, res) => {
 });
 
 if (require.main === module) {
-  servidor.listen(PORTA, "127.0.0.1", () => {
-    console.log("Front do dono em http://127.0.0.1:" + PORTA + " (so local, nada publicado)");
+  servidor.listen(PORTA, HOST, () => {
+    console.log("Front do dono em http://" + HOST + ":" + PORTA + " (nada publicado)");
   });
 }
 module.exports = { servidor, lerDados, lerDecisoes };

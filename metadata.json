@@ -1,0 +1,6 @@
+{
+  "name": "Nyroh Ecossistema",
+  "description": "Sistema operacional Nyroh multi-tenant: 2 cerebros, scripts de custo zero, autocriacao em sandbox, 6 frentes com IA real e painel do dono com falha fechada.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
