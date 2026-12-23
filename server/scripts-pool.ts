@@ -154,6 +154,7 @@ export function runCalculadoraMargem(
   return {
     tenantId: tenant.id,
     nome: tenant.nome,
+    plano: tenant.plano,
     mensalidadeBrl: tenant.mensalidadeBrl,
     custoLlmBrl: llm,
     custoScriptBrl: script,

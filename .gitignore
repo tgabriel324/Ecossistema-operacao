@@ -26,4 +26,7 @@ packages/gestor-onboarding-construido/estado/trilhas/
 **/state/trilhas/
 **/fila/*.jsonl
 *.lock
+*.db-wal
+*.db-shm
 data/
+data/backups/

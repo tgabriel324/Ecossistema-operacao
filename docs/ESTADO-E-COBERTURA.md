@@ -1,28 +1,27 @@
-# Estado e cobertura
+# Estado e cobertura — Nyroh OS v2
 
-Gerado em 21/12/2026 a partir das fontes locais. Contagem antes dos arquivos de governança: 872 arquivos copiados e versionaveis, 250 scripts no smoke, 127 arquivos de teste ou prova, 51 itens ou grupos em quarentena. Outros 485 arquivos de estado de execucao do onboarding ficaram fora do Git.
+Atualizado com foco exclusivo na **Nyroh** (sem Vektor na aplicação). Parcial nunca é tratado como pronto.
 
-## Cobertura
+## Matriz honesta
 
-| Fonte | Destino | Estado |
-|---|---|---|
-| Ecossistema 13 agentes e nível mercado | `agents/ecossistema` | sim no código e testes locais, parcial em produção |
-| Cérebros cliente, tráfego e guardião | `agents/cerebros` | sim |
-| Molde perfeito e arquiteto | `skeleton` | sim local, parcial por auditorias históricas |
-| Gestor tráfego construído | `packages/gestor-trafego-construido` | parcial, conta real não ligada |
-| Gestor onboarding construído | `packages/gestor-onboarding-construido` | parcial |
-| Guardião executável | `packages/guardiao-qualidade-maxima` | sim local |
-| Boilerplates empresa, vencedor e GEO | `boilerplates` | sim |
-| Documentação sistema | `docs/sistema` | sim |
-| Entrada Raphael sem duplicar fontes | `docs/entrada-raphael` | sim |
-| Vektor hierarquia e canais | `vektor` | sim como mapa, código produção em repo próprio |
-| DataStorm regras, vigia e QA | `ops/datastorm` | parcial sanitizado |
-| Plano, VSL, carrossel e operação | `assets` | sim |
+| Área | Item | Status | Evidência / Bloqueio | Dono |
+|---|---|---|---|---|
+| Segurança & Auth | Login seguro, 9 papéis, RBAC, bootstrap protegido (`401`) | sim | `server/auth.ts`, `server/security.ts`, `tests/qa.ts` | — |
+| Segurança & Auth | Isolamento real por tenant e bloqueio de custo interno para cliente | sim | Testado na API + `ClientPortal` separado | — |
+| Segurança & Auth | Rate limit, SSRF guard, recuperação de senha e log de auditoria | sim | `server/security.ts`, `server/scripts-pool.ts`, `audit_logs` | — |
+| Banco | SQL real (`node:sqlite`), migrations, transações, 30+ tabelas e backup/restore | sim | `server/db.ts` + teste automatizado de backup/restore | — |
+| Banco | Postgres/Firestore gerenciado em nuvem | nao | Firebase recusado pelo usuário; SQLite local ativo | Thomas |
+| Experiência | Área do Cliente (8 telas mobile-first) e Cockpit Interno (7 telas) | sim | `src/components/ClientPortal.tsx` e `InternalCockpit.tsx` | — |
+| Agentes & Fila | 17 agentes, 6 scripts reais, webhooks idempotentes offline-safe | sim | `server/db.ts`, `server.ts` `/api/webhooks/:provider` | — |
+| IA & Sandbox | 7 fluxos Gemini estruturados server-side com custo registrado | parcial | Fluxos prontos; falta `GEMINI_API_KEY` nos Secrets | Thomas |
+| IA & Sandbox | Fronteira forte para execução de código não confiável em produção | parcial | `node:vm` + segregação de auditor; prod exige container isolado | Engenharia |
+| Integrações | WhatsApp Cloud, Meta, Google Ads, GBP, DNS, E-mail, Gateway, Storage | nao | 10 adaptadores honestos aguardando credenciais oficiais | Thomas / Cliente |
+| Repositório | README, `archive/`, `verify_manifest.py`, `smoke.py`, `scan_secrets.py` | sim | Links e hashes validados | — |
+| Repositório | Tornar repositório GitHub privado | nao | Configuração externa no GitHub | Thomas |
+| Auditoria | Auditor humano independente + prints reais com cliente piloto | nao | Aguarda teste com Thomas, Raphael, Luiz e cliente real | Thomas / Raphael |
 
-## Fora por segurança ou desenho
+## Regras
 
-Segredos, bancos, filas e estado de execução, sessões, registro e listas de leads, fotos de cliente, backups, caches, dependências, ZIP de entrega duplicado, registro gigante gerado do gestor de tráfego, Admin Nyroh e Money Machine pausados, MOVAI pausada. Detalhe nomeado em `manifest.json`, sem valores sensíveis.
-
-## Verdade operacional
-
-Este repositório organiza a inteligência e o código local. Ele não prova cliente pagando, conta oficial ligada, front em produção, retenção ou dinheiro real. Esses itens seguem decisão e prova externa com dono Thomas.
+- `EXEMPLO` nunca é exibido como dado real.
+- `NYROH_ENV=production` não carrega dados de exemplo nem troca rápida de papel.
+- Nenhum segredo, banco vivo ou dado real de cliente deve entrar no Git.

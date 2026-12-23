@@ -55,6 +55,26 @@ export async function generateStructuredJson<T>(params: {
   return { data, estimatedTokens: approxTokens, estimatedCostBrl: approxCostBrl };
 }
 
+export function validateStructuredAiOutput<T extends Record<string, unknown>>(
+  rawJson: string,
+  requiredFields: string[]
+): { ok: true; data: T } | { ok: false; error: string } {
+  try {
+    const parsed = JSON.parse(rawJson) as unknown;
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+      return { ok: false, error: "Saída da IA não é um objeto JSON." };
+    }
+    const obj = parsed as Record<string, unknown>;
+    const missing = requiredFields.filter((f) => obj[f] === undefined || obj[f] === null);
+    if (missing.length > 0) {
+      return { ok: false, error: `Campos obrigatórios ausentes: ${missing.join(", ")}` };
+    }
+    return { ok: true, data: obj as T };
+  } catch {
+    return { ok: false, error: "JSON estruturado inválido." };
+  }
+}
+
 export async function aiDiagnoseClient(
   tenant: Tenant,
   brain: ClientBrain,
