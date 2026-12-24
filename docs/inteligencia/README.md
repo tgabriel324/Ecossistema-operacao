@@ -33,6 +33,7 @@ Objetivo: Raphael e Luiz conseguirem entregar com a maior qualidade possível, s
 - Hipótese fica marcada como hipótese. Exploração fica marcada como exploração. Reprovado fica marcado como reprovado.
 - Se uma regra desta pasta conflitar com decisão mais nova de Thomas, vale a decisão mais nova e esta pasta deve ser atualizada com data e fonte interna.
 - Parcial nunca é pronto. Entrega só fecha com prova no lugar real e auditor diferente de quem executou.
+- Agentes seguem supervisor único, passagem só com confirmação, auditor devolve ao supervisor e vigia de silêncio de 5 minutos. Detalhe no item 18, `17-arquitetura-agentes-supervisor.md`.
 
 ## O que Raphael e Luiz assumem
 
