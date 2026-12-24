@@ -23,6 +23,7 @@ Objetivo: Raphael e Luiz conseguirem entregar com a maior qualidade possível, s
 15. `14-p1-valor-alto-sanitizado.md`
 16. `15-p2-resumo-e-historico.md`
 17. `16-backlog-estrutural-do-git.md`
+18. `17-arquitetura-agentes-supervisor.md`
 
 ## Regra de uso
 
