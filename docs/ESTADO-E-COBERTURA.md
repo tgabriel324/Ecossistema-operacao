@@ -19,9 +19,17 @@ Atualizado com foco exclusivo na **Nyroh** (sem Vektor na aplicação). Parcial 
 | Repositório | README, `archive/`, `verify_manifest.py`, `smoke.py`, `scan_secrets.py` | sim | Links e hashes validados | — |
 | Repositório | Tornar repositório GitHub privado | nao | Configuração externa no GitHub | Thomas |
 | Auditoria | Auditor humano independente + prints reais com cliente piloto | nao | Aguarda teste com Thomas, Raphael, Luiz e cliente real | Thomas / Raphael |
+| Inteligência | Pacote `docs/inteligencia/` (P0/P1/P2, foco Raphael e Luiz) | sim | 18 arquivos, sanitizado sem lead, segredo ou cliente identificável; decisão de Thomas em 24/12/2026 de manter público por enquanto e privatizar depois | Thomas |
 
 ## Regras
 
 - `EXEMPLO` nunca é exibido como dado real.
 - `NYROH_ENV=production` não carrega dados de exemplo nem troca rápida de papel.
 - Nenhum segredo, banco vivo ou dado real de cliente deve entrar no Git.
+
+## Inteligência vigente (24/12/2026)
+
+- [Inteligência Nyroh](inteligencia/README.md) concentra a inteligência P0 consolidada e os registros P1/P2 com critério de entrada.
+- Foco: Raphael e Luiz entregarem pós-entrada com qualidade máxima, sem dado fingido e com prova.
+- Sanitização: sem leads, telefones, e-mails, conversas, contas, chaves, sessões ou cliente identificável.
+- Repositório segue público por decisão de Thomas em 24/12/2026; privatizar depois continua pendente com dono Thomas.

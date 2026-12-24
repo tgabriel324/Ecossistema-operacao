@@ -13,7 +13,8 @@ Sistema operacional da **Nyroh** para empresas locais (entrada R$ 1.000/mês sem
 5. [Arquivo histórico](archive/README.md) — `skeleton`, `ops`, `nivel-mercado` e voltas antigas preservados com hash verificado.
 6. [Boilerplates](boilerplates/empresa/BOILERPLATE.md) — empresa, oferta vencedora e GEO.
 7. [Estado e cobertura](docs/ESTADO-E-COBERTURA.md) — matriz honesta (`sim` / `parcial` / `nao`).
-8. [Manifest](manifest.json) — proveniência arquivo por arquivo e SHA-256.
+8. [Inteligência Nyroh](docs/inteligencia/README.md): regras, oferta vigente, site/SEO/GEO, diagnóstico, social/vídeo, tráfego, CRM/pós-venda, atendimento, exemplos e QA para Raphael e Luiz entregarem com qualidade máxima.
+9. [Manifest](manifest.json) — proveniência arquivo por arquivo e SHA-256.
 
 ## Arquitetura do app (`server.ts` + `src/`)
 
