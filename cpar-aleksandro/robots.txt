@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://cpar-aleksandro.vercel.app/sitemap.xml
