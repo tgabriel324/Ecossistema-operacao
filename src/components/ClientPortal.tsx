@@ -692,7 +692,7 @@ export function ClientPortal({ data, onBootstrapUpdate, onLogout, onNotify }: Cl
           <div className="space-y-4">
             {data.approvals.length === 0 ? (
               <p className="rounded-2xl border border-[#E2E5E9] bg-white p-6 text-sm text-[#64707D]">
-                Nenhuma aprovação registrada.
+                Nada para aprovar. Quando a Nyroh precisar do seu sim para gastar, publicar ou enviar algo, o pedido aparece aqui.
               </p>
             ) : (
               data.approvals.map((item) => (

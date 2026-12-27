@@ -283,7 +283,8 @@
     "acao_front": "Ver reputacao do cliente",
     "consome": [
       "site.publicado",
-      "avaliacao.nova"
+      "avaliacao.nova",
+      "venda.registrada"
     ],
     "emite": [
       "reputacao.alerta",
@@ -309,6 +310,11 @@
       },
       "site.publicado": {
         "decisao": "arrumar_google_e_pedir_avaliacao_real",
+        "emite": [],
+        "wake": false
+      },
+      "venda.registrada": {
+        "decisao": "preparar_pedido_de_avaliacao_apos_entrega",
         "emite": [],
         "wake": false
       }
@@ -394,7 +400,9 @@
     "consome": [
       "lead.quente",
       "risco.cancelamento",
-      "prova.nova"
+      "prova.nova",
+      "venda.registrada",
+      "perda.registrada"
     ],
     "emite": [
       "mercado.sinal",
@@ -431,6 +439,16 @@
         "emite": [
           "mercado.sinal"
         ],
+        "wake": false
+      },
+      "venda.registrada": {
+        "decisao": "registrar_motivo_da_venda",
+        "emite": [],
+        "wake": false
+      },
+      "perda.registrada": {
+        "decisao": "registrar_motivo_da_perda",
+        "emite": [],
         "wake": false
       }
     }

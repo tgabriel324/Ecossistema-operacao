@@ -330,6 +330,10 @@ await teste("Crise e acesso conectado chegam aos agentes; nenhum evento fica par
   for (let i = 0; i < 3; i++) await despacharEventos();
   const parados = getDb().prepare("SELECT tipo, erro FROM eventos_saida WHERE status = 'parado'").all();
   assert.deepEqual(parados, []);
+  // A venda registrada lá em cima acorda Reputação e Dados, sem nome nem telefone no evento.
+  const venda = linha("SELECT payload_json p, resultado_json r FROM eventos_saida WHERE tipo = 'venda.registrada'");
+  assert.deepEqual(JSON.parse(String(venda.r)).decisoes.map((d: Json) => d.agente).sort(), ["dados-aprendizado", "reputacao"]);
+  assert.ok(!String(venda.p).includes("5531998887777"));
   const { j } = await chama("GET", "/api/bootstrap", undefined, thomas);
   assert.ok(j.nucleo.ligado && j.nucleo.decisoes.length > 3);
   assert.ok(j.agents.find((a: Json) => a.id === "suporte-sucesso").execucoes >= 1);

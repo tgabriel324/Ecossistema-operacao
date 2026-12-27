@@ -1479,7 +1479,7 @@ function seedIfNeeded(db: DatabaseSync): void {
 
   // Campaigns
   const campsSeed: CampaignItem[] = [
-    { id: "camp-alpha-meta", tenantId: "alpha-peliculas", canal: "Meta Ads", nome: "Varanda Sem Calor — BH", status: "ativa", orcamentoDiarioBrl: 35, gastoTotalBrl: 420, receitaBrl: 0, conversasQualificadas: 1, vendas: 0, cpcBrl: 3.1, frequencia: 3.6, pixelOk: false, criativoPrincipal: "Antes/depois com termômetro", diagnostico: "Pixel fora do ar + fadiga 3.6. Pausar e corrigir rastreamento.", origem: "EXEMPLO" },
+    { id: "camp-alpha-meta", tenantId: "alpha-peliculas", canal: "Meta Ads", nome: "Varanda Sem Calor: BH", status: "ativa", orcamentoDiarioBrl: 35, gastoTotalBrl: 420, receitaBrl: 0, conversasQualificadas: 1, vendas: 0, cpcBrl: 3.1, frequencia: 3.6, pixelOk: false, criativoPrincipal: "Antes/depois com termômetro", diagnostico: "Pixel fora do ar + fadiga 3.6. Pausar e corrigir rastreamento.", origem: "EXEMPLO" },
     { id: "camp-alpha-draft", tenantId: "alpha-peliculas", canal: "Google Search", nome: "Película Residencial Belvedere (Rascunho)", status: "rascunho_pausado", orcamentoDiarioBrl: 40, gastoTotalBrl: 0, receitaBrl: 0, conversasQualificadas: 0, vendas: 0, cpcBrl: 0, frequencia: 0, pixelOk: false, criativoPrincipal: "Pesquisa intenção alta", diagnostico: "Pausada por segurança até aprovação do cliente e correção do Pixel.", origem: "EXEMPLO" },
     { id: "camp-clima-search", tenantId: "climafrio-bh", canal: "Google Search", nome: "PMOC Clínicas & Split BH", status: "ativa", orcamentoDiarioBrl: 50, gastoTotalBrl: 640, receitaBrl: 4850, conversasQualificadas: 14, vendas: 3, cpcBrl: 4.2, frequencia: 1.8, pixelOk: true, criativoPrincipal: "Laudo PMOC 24h", diagnostico: "Saudável e lucrativa.", origem: "EXEMPLO" },
     { id: "camp-lara-meta", tenantId: "lara-estudio", canal: "Meta Ads", nome: "Formaturas & Noivas Savassi", status: "ativa", orcamentoDiarioBrl: 35, gastoTotalBrl: 510, receitaBrl: 3920, conversasQualificadas: 19, vendas: 6, cpcBrl: 1.7, frequencia: 2.1, pixelOk: true, criativoPrincipal: "Luz natural sem filtro", diagnostico: "Excelente desempenho. Candidata a upgrade de verba.", origem: "EXEMPLO" },
@@ -1521,7 +1521,7 @@ function seedIfNeeded(db: DatabaseSync): void {
       tipo: "gastar",
       titulo: "Pausar campanha Meta Ads com Pixel quebrado?",
       detalhe: "Alpha Películas gastou R$ 420 com apenas 1 conversa qualificada e Pixel offline.",
-      previewExato: "Ação: pausar conjunto \"Varanda Sem Calor — BH\" (R$ 35/dia) até corrigir Pixel e instalar Schema GEO.",
+      previewExato: "Ação: pausar conjunto \"Varanda Sem Calor: BH\" (R$ 35/dia) até corrigir Pixel e instalar Schema GEO.",
       canal: "Meta Ads",
       valorBrl: 35,
       recomendacao: "Pausar imediatamente para estancar desperdício.",
@@ -1591,8 +1591,8 @@ function seedIfNeeded(db: DatabaseSync): void {
   }
 
   const insPage = db.prepare("INSERT INTO site_pages (id, tenant_id, slug, titulo, url, ssl_ok, seo_ok, geo_schema_ok, ultima_checagem_em, status, origem) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)");
-  insPage.run("pg-alpha-1", "alpha-peliculas", "/", "Alpha Películas BH — Controle Solar", "https://example.com", 1, 1, 0, hoursAgoIso(4), "pronta_publicar", "EXEMPLO");
-  insPage.run("pg-clima-1", "climafrio-bh", "/", "ClimaFrio BH — Split e PMOC", "https://example.com", 1, 1, 1, hoursAgoIso(8), "no_ar", "EXEMPLO");
+  insPage.run("pg-alpha-1", "alpha-peliculas", "/", "Alpha Películas BH: Controle Solar", "https://example.com", 1, 1, 0, hoursAgoIso(4), "pronta_publicar", "EXEMPLO");
+  insPage.run("pg-clima-1", "climafrio-bh", "/", "ClimaFrio BH: Split e PMOC", "https://example.com", 1, 1, 1, hoursAgoIso(8), "no_ar", "EXEMPLO");
   insPage.run("pg-lara-1", "lara-estudio", "/", "Estúdio Lara Maquiagem Savassi", "https://example.com", 1, 1, 1, hoursAgoIso(6), "no_ar", "EXEMPLO");
 
   const insRev = db.prepare("INSERT INTO reviews (id, tenant_id, cliente_nome, nota, comentario, status, criado_em, origem) VALUES (?, ?, ?, ?, ?, ?, ?, ?)");
@@ -1602,7 +1602,7 @@ function seedIfNeeded(db: DatabaseSync): void {
 
   const insFile = db.prepare("INSERT INTO files (id, tenant_id, categoria, titulo, resumo, tamanho_label, criado_em, origem) VALUES (?, ?, ?, ?, ?, ?, ?, ?)");
   insFile.run("fil-alpha-1", "alpha-peliculas", "contrato", "Contrato Operação Nyroh (Sem Fidelidade)", "Plano R$ 1.000/mês com verba paga direto nas contas do cliente.", "EXEMPLO · resumo", hoursAgoIso(720), "EXEMPLO");
-  insFile.run("fil-alpha-2", "alpha-peliculas", "diagnostico", "Diagnóstico Inicial — Vazamento de Pixel e GEO", "Lista priorizada de correções técnicas.", "EXEMPLO · relatório", hoursAgoIso(200), "EXEMPLO");
+  insFile.run("fil-alpha-2", "alpha-peliculas", "diagnostico", "Diagnóstico Inicial: Vazamento de Pixel e GEO", "Lista priorizada de correções técnicas.", "EXEMPLO · relatório", hoursAgoIso(200), "EXEMPLO");
   insFile.run("fil-clima-1", "climafrio-bh", "relatorio", "Relatório Mensal de Resultado", "Leads, orçamentos e receita atribuída.", "EXEMPLO · relatório", hoursAgoIso(48), "EXEMPLO");
 
   const supportSeed: SupportTicket[] = [

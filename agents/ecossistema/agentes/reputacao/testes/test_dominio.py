@@ -72,6 +72,18 @@ def test_falha_fechada_evento_desconhecido_e_dado_invalido():
 # Retry, dead letter, limite de lote, backup e rollback sao travas
 # do nucleo e do runtime, dono coordenador, ainda nao provadas aqui.
 
+def test_venda_prepara_pedido_igual_e_respeita_quem_parou():
+    r = regras.decidir({"tipo": "venda.registrada", "payload": {}})
+    assert r["decisao"] == "preparar_pedido_de_avaliacao_apos_entrega"
+    assert "sem filtro" in r["plano"]["pedido"]
+    parou = regras.decidir({"tipo": "venda.registrada",
+                            "payload": {"opt_out": True}})
+    assert parou["decisao"].startswith("nao_pedir_avaliacao")
+    barrado = regras.decidir({"tipo": "venda.registrada",
+                              "payload": {"incentivo_por_nota": True}})
+    assert barrado["wake"] is True
+
+
 def test_escala_dedup_idempotencia_no_nucleo():
     import tempfile
     sys.path.insert(0, str(CASA.parent.parent / "nucleo"))

@@ -15,7 +15,7 @@ Evento desconhecido e dado invalido falham fechados.
 """
 import math
 
-REGRAS = {'avaliacao.nova': {'decisao': 'responder_avaliacao_com_cuidado', 'emite': [], 'wake': True}, 'site.publicado': {'decisao': 'arrumar_google_e_pedir_avaliacao_real', 'emite': [], 'wake': False}}
+REGRAS = {'avaliacao.nova': {'decisao': 'responder_avaliacao_com_cuidado', 'emite': [], 'wake': True}, 'site.publicado': {'decisao': 'arrumar_google_e_pedir_avaliacao_real', 'emite': [], 'wake': False}, 'venda.registrada': {'decisao': 'preparar_pedido_de_avaliacao_apos_entrega', 'emite': [], 'wake': False}}
 import sys
 from pathlib import Path
 
@@ -136,6 +136,21 @@ def _avaliacao_nova(payload):
                               "apagar"}
 
 
+def _venda_registrada(payload):
+    if payload.get("opt_out") is True:
+        return {"decisao": "nao_pedir_avaliacao_a_quem_pediu_para_parar",
+                "emite": [], "wake": False,
+                "motivo": "a pessoa pediu para nao receber mensagem"}
+    resultado = dict(REGRAS["venda.registrada"])
+    resultado["plano"] = {
+        "quando": "so depois do servico entregue",
+        "pedido": "mesmo texto para todo cliente atendido, sem filtro "
+                  "de satisfacao e sem beneficio em troca"}
+    resultado["motivo"] = "venda fechada, pedir avaliacao sincera " \
+                          "depois da entrega"
+    return resultado
+
+
 def decidir(evento):
     tipo = evento.get("tipo", "")
     if tipo not in REGRAS:
@@ -150,4 +165,6 @@ def decidir(evento):
         return _bloqueio_pratica(chave, motivo)
     if tipo == "site.publicado":
         return _site_publicado(payload)
+    if tipo == "venda.registrada":
+        return _venda_registrada(payload)
     return _avaliacao_nova(payload)

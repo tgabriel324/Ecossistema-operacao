@@ -20,8 +20,8 @@
   "sha256": "d7265970edd68bc8c5603fa021a69ebe7760ff349d99857a6f183505247d1fb7"
  },
  "agents/ecossistema/agentes.json": {
-  "motivo": "Mudanca de proposito em 27/12/2026: nucleo unico, casas com runtime comum e limpeza do repositorio",
-  "sha256": "a9ebb4d0f636d670da803888122284281eb8ba73b411e50e70c12078214cab05"
+  "motivo": "Venda e perda do cliente passam a acordar Reputacao e Dados",
+  "sha256": "768db4b9b48a6640c45c4c94dc0c18f3bc2eca5f18a37f7a62c907a458d2203a"
  },
  "agents/ecossistema/agentes/arquiteto/agent.json": {
   "motivo": "Mudanca de proposito em 27/12/2026: nucleo unico, casas com runtime comum e limpeza do repositorio",
@@ -67,21 +67,29 @@
   "motivo": "Mudanca de proposito em 27/12/2026: nucleo unico, casas com runtime comum e limpeza do repositorio",
   "sha256": "7906c09396c864c5840a62243f82eba366a00c860f218275dfbbd9a0c0f651bd"
  },
+ "agents/ecossistema/agentes/dados-aprendizado/README.md": {
+  "motivo": "Venda e perda do cliente passam a acordar Reputacao e Dados",
+  "sha256": "6bc8a72473916fefda19441a80096300258c22bd73be4cfccb1d30b14d11f45a"
+ },
  "agents/ecossistema/agentes/dados-aprendizado/agent.json": {
-  "motivo": "Mudanca de proposito em 27/12/2026: nucleo unico, casas com runtime comum e limpeza do repositorio",
-  "sha256": "1faf4aabc22f733b6cc0230f4e6ced1202cd16c9a5137e9a1136c738dc729b45"
+  "motivo": "Venda e perda do cliente passam a acordar Reputacao e Dados",
+  "sha256": "2048c499b3ef35dceebcce296c5e9beba97a72ea6f96262e403cdee37b887a07"
  },
  "agents/ecossistema/agentes/dados-aprendizado/app/agente.py": {
   "motivo": "Mudanca de proposito em 27/12/2026: nucleo unico, casas com runtime comum e limpeza do repositorio",
   "sha256": "86c62848d8991aa7dc5d19f39ef5024c210a86b2e1e9dab1702efd26f719a43e"
  },
  "agents/ecossistema/agentes/dados-aprendizado/app/regras.py": {
-  "motivo": "Mudanca de proposito em 27/12/2026: nucleo unico, casas com runtime comum e limpeza do repositorio",
-  "sha256": "88f9098d5808d9254699d89d19f9e04d1a049970606fe2d6938a42b24a30530a"
+  "motivo": "Venda e perda do cliente passam a acordar Reputacao e Dados",
+  "sha256": "cc43e29567ac98ff503a689d5abbbef32c7ac8914108aa9766be34cb52dd4b99"
  },
  "agents/ecossistema/agentes/dados-aprendizado/estado/vigia.json": {
   "motivo": "Mudanca de proposito em 27/12/2026: nucleo unico, casas com runtime comum e limpeza do repositorio",
   "sha256": null
+ },
+ "agents/ecossistema/agentes/dados-aprendizado/testes/test_dominio.py": {
+  "motivo": "Venda e perda do cliente passam a acordar Reputacao e Dados",
+  "sha256": "45bb544818d20de57673a6a5e8208c28581d5b7b997de8ab9a8b0127dd40db9f"
  },
  "agents/ecossistema/agentes/financeiro-cobranca/agent.json": {
   "motivo": "Mudanca de proposito em 27/12/2026: nucleo unico, casas com runtime comum e limpeza do repositorio",
@@ -191,21 +199,29 @@
   "motivo": "Mudanca de proposito em 27/12/2026: nucleo unico, casas com runtime comum e limpeza do repositorio",
   "sha256": null
  },
+ "agents/ecossistema/agentes/reputacao/README.md": {
+  "motivo": "Venda e perda do cliente passam a acordar Reputacao e Dados",
+  "sha256": "95a9c2d89cac1d2c7c993631e0735dbe31a66423d2defa51a1a1a82cbac93692"
+ },
  "agents/ecossistema/agentes/reputacao/agent.json": {
-  "motivo": "Mudanca de proposito em 27/12/2026: nucleo unico, casas com runtime comum e limpeza do repositorio",
-  "sha256": "dd3faafc63ead9c2e20b90da4eb7ecd3c7928b92e0b021b60337acd0fe11f06e"
+  "motivo": "Venda e perda do cliente passam a acordar Reputacao e Dados",
+  "sha256": "19871499ed4794f783d3c7ad12d00bc8ebb20617e4266aa46fa7d09dfc2429b9"
  },
  "agents/ecossistema/agentes/reputacao/app/agente.py": {
   "motivo": "Mudanca de proposito em 27/12/2026: nucleo unico, casas com runtime comum e limpeza do repositorio",
   "sha256": "86c62848d8991aa7dc5d19f39ef5024c210a86b2e1e9dab1702efd26f719a43e"
  },
  "agents/ecossistema/agentes/reputacao/app/regras.py": {
-  "motivo": "Mudanca de proposito em 27/12/2026: nucleo unico, casas com runtime comum e limpeza do repositorio",
-  "sha256": "12f50a583627cd0640aa0750b9ad136e5dc1e59ec4dc5dd99fd6d84cb006dcc2"
+  "motivo": "Venda e perda do cliente passam a acordar Reputacao e Dados",
+  "sha256": "72b570ee4fd7ff926426217fee0438f65cfb33ea05590888475f6c932a07c6a7"
  },
  "agents/ecossistema/agentes/reputacao/estado/vigia.json": {
   "motivo": "Mudanca de proposito em 27/12/2026: nucleo unico, casas com runtime comum e limpeza do repositorio",
   "sha256": null
+ },
+ "agents/ecossistema/agentes/reputacao/testes/test_dominio.py": {
+  "motivo": "Venda e perda do cliente passam a acordar Reputacao e Dados",
+  "sha256": "0cc0b72a986565c23c882be9464c2a8ba6b72a4144e5ae5040081ac922b4a29c"
  },
  "agents/ecossistema/agentes/suporte-sucesso/agent.json": {
   "motivo": "Mudanca de proposito em 27/12/2026: nucleo unico, casas com runtime comum e limpeza do repositorio",

@@ -78,6 +78,16 @@ def test_risco_sem_separacao_nao_inventa_sinal():
     assert r["decisao"] == "registrar_risco_sem_sinal_confiavel_ainda"
 
 
+def test_venda_e_perda_registram_motivo_sem_concluir():
+    for tipo, nome in (("venda.registrada", "venda"),
+                       ("perda.registrada", "perda")):
+        r = regras.decidir(_evento(tipo, {"motivo": "Preco"}))
+        assert r["decisao"] == f"registrar_motivo_da_{nome}"
+        assert r["amostra"] == 1 and r["emite"] == []
+        vazio = regras.decidir(_evento(tipo, {}))
+        assert vazio["decisao"] == f"registrar_{nome}_sem_motivo_e_cobrar"
+
+
 def test_falha_fechada_numero_impossivel_e_acao_sensivel():
     r = regras.decidir(_evento("prova.nova", {
         "fonte": "crm", "amostra": 10, "fechamentos": 11}))

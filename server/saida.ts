@@ -7,6 +7,8 @@ export type TipoEvento =
   | "cliente.onboarding_concluido"
   | "cliente.insatisfeito"
   | "cliente.respondeu"
+  | "venda.registrada"
+  | "perda.registrada"
   | "lead.qualificado"
   | "pagamento.confirmado"
   | "pagamento.venceu"

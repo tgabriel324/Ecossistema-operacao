@@ -434,6 +434,9 @@ app.post("/api/leads/:leadId/outcome", requireAuth, requirePermission("leads:wri
   }
   const now = new Date().toISOString();
   const origin = getEnvMode() === "production" ? "REAL" : "EXEMPLO";
+  // Sem nome nem telefone: os agentes aprendem com o motivo, não com a pessoa.
+  const nicho = (getDb().prepare("SELECT nicho FROM tenants WHERE id = ?").get(tenantId) as { nicho: string } | undefined)?.nicho ?? "";
+  const caso = { leadId, nicho, origem: String(row.origem), motivo };
   runInTransaction((db) => {
     if (parsed.data.tipo === "orcamento") {
       db.prepare("INSERT INTO quotes (id, tenant_id, lead_id, valor_brl, descricao, status, criado_em, origem) VALUES (?, ?, ?, ?, ?, 'enviado', ?, ?)").run(
@@ -450,11 +453,13 @@ app.post("/api/leads/:leadId/outcome", requireAuth, requirePermission("leads:wri
       db.prepare("UPDATE leads SET status = 'fechado', valor_estimado_brl = ?, proximo_passo = 'Pedir avaliação sincera no Google após entrega' WHERE id = ?").run(
         parsed.data.valorBrl, leadId
       );
+      registrarEvento(db, "venda.registrada", tenantId, { ...caso, opt_out: Boolean(row.opt_out) });
     } else {
       db.prepare("INSERT INTO losses (id, tenant_id, lead_id, motivo, detalhe, valor_perdido_brl, criado_em, origem) VALUES (?, ?, ?, ?, ?, ?, ?, ?)").run(
         makeId("ls"), tenantId, leadId, motivo, parsed.data.descricao, parsed.data.valorBrl, now, origin
       );
       db.prepare("UPDATE leads SET status = 'perdido', proximo_passo = 'Revisar motivo da perda no próximo diagnóstico' WHERE id = ?").run(leadId);
+      registrarEvento(db, "perda.registrada", tenantId, caso);
     }
   });
   logAudit({

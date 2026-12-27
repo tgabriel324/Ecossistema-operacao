@@ -206,6 +206,25 @@ def _risco_cancelamento(payload):
                       "da base, sinal nao inventado"}
 
 
+def _resultado_registrado(payload, tipo):
+    """Venda ou perda do cliente. Um caso registra, nunca conclui."""
+    nome = "venda" if tipo == "venda.registrada" else "perda"
+    motivo = _texto(payload.get("motivo"))
+    if not motivo:
+        return {"decisao": f"registrar_{nome}_sem_motivo_e_cobrar",
+                "emite": [], "wake": False, "amostra": 0,
+                "motivo": "sem motivo o sistema nao aprende"}
+    return {"decisao": f"registrar_motivo_da_{nome}",
+            "emite": [], "wake": False, "amostra": 1,
+            "chave_correlacao": {
+                "nicho": _texto(payload.get("nicho")) or "nao_informado",
+                "origem": _texto(payload.get("origem"))
+                or "nao_informada",
+                "motivo": motivo},
+            "motivo": "um caso registra, padrao so com repeticao em "
+                      "mais de uma empresa"}
+
+
 def decidir(evento):
     if not isinstance(evento, dict):
         return _bloqueio("evento malformado, nao e objeto")
@@ -223,5 +242,7 @@ def decidir(evento):
         return _prova_nova(payload)
     if tipo == "risco.cancelamento":
         return _risco_cancelamento(payload)
+    if tipo in ("venda.registrada", "perda.registrada"):
+        return _resultado_registrado(payload, tipo)
     return {"decisao": "sem_regra_bloquear_e_acordar_dono", "emite": [],
             "wake": True, "motivo": "evento fora da regra de dominio"}
