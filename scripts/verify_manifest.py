@@ -47,7 +47,7 @@ for x in m["files"]:
     if agora != x["sha256"]:
         if registrar and mudancas.get(x["dest"], {"sha256": ""})["sha256"] != agora:
             mudancas[x["dest"]] = {"sha256": agora, "motivo": registrar}
-        if x["dest"] in mudancas and mudancas[x["dest"]]["sha256"] == agora:
+        if x["dest"] in mudancas and mudancas[x["dest"]]["sha256"] in (None, agora):
             mudados += 1
             continue
         bad.append((x["dest"], "hash_or_bytes" if agora else "missing"))

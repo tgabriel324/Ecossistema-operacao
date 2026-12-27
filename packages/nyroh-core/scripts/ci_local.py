@@ -129,6 +129,9 @@ def linhas_executaveis(caminho: Path) -> set[int]:
         pilha.extend(
             constante for constante in atual.co_consts
             if hasattr(constante, "co_lines")
+            # Python 3.14 guarda anotacao de tipo numa funcao que so roda
+            # se alguem pedir. Nao e linha do programa.
+            and constante.co_name != "__annotate__"
         )
     return linhas
 
