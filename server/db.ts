@@ -1100,7 +1100,7 @@ function seedIfNeeded(db: DatabaseSync): void {
       saudeConta: "saudavel",
       riscoCancelamento: false,
       motivoRisco: null,
-      upgradePotencial: "Subir de downsell R$ 380 para operação completa R$ 1.000/mês",
+      upgradePotencial: "Passar do pagamento único de R$ 380 para a operação completa de R$ 1.000 por mês",
       origem: "EXEMPLO",
       imagemSlot: "beleza",
       siteUrl: "https://example.com",
@@ -1254,7 +1254,7 @@ function seedIfNeeded(db: DatabaseSync): void {
       exigeAprovacao: ["Pacote noiva exclusivo", "Deslocamento fora de BH"],
       nuncaPrometer: ["Encaixe sem sinal confirmado", "Reembolso de sinal fora da regra de 7 dias"],
       responsavelLeadQuente: "Lara / Luiz",
-      regrasComerciais: "Downsell R$ 380 cobre 1 frente prioritária (social ou anúncios).",
+      regrasComerciais: "O pagamento único de R$ 380 cobre 1 frente prioritária (social ou anúncios).",
       logoStatus: "Logo em revisão (EXEMPLO)",
       fotosReaisStatus: "Foto editorial vinculada",
       acessosOficiais: [
@@ -2217,11 +2217,16 @@ export function listMasterChecklist(): MasterChecklistItem[] {
 export function computeAllMargins(): MarginReport[] {
   const tenants = listTenants();
   const ledger = listCostLedger();
+  const contratos = listContracts();
+  const mes = nowIso().slice(0, 7);
   return tenants.map((t) => {
-    const entries = ledger.filter((e) => e.tenantId === t.id);
+    const contrato = contratos.find((c) => c.tenantId === t.id);
+    const unico = contrato?.cobranca === "unico";
+    // Mensalidade se compara com o custo do mês. Pagamento único, com tudo que já custou.
+    const entries = ledger.filter((e) => e.tenantId === t.id && (unico || e.criadoEm.startsWith(mes)));
     const llm = entries.filter((e) => e.tipo === "llm").reduce((acc, e) => acc + e.custoBrl, 0);
     const script = entries.filter((e) => e.tipo === "script").reduce((acc, e) => acc + e.custoBrl, 0);
-    const base = runCalculadoraMargem(t, llm, script);
+    const base = runCalculadoraMargem(t, llm, script, unico ? "unico" : "mensal", unico ? contrato!.valorUnicoBrl : t.mensalidadeBrl);
     return { ...base, plano: t.plano };
   });
 }

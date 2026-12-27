@@ -13,6 +13,7 @@ export type TipoEvento =
   | "site.publicado"
   | "entrega.para_auditar"
   | "criativo.aprovado"
+  | "acesso.atualizado"
   | "aprovacao.decidida";
 
 /** Chame dentro da mesma transação que gravou o fato: ou os dois ficam, ou nenhum. */

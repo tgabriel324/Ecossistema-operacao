@@ -52,7 +52,7 @@ async function teste(nome: string, fn: () => Promise<void> | void) {
   }
 }
 
-const thomas = await entrar("thomas@nyroh.local");
+let thomas = await entrar("thomas@nyroh.local");
 const raphael = await entrar("raphael@nyroh.local");
 const dono = await entrar("dono@alphapeliculas.local");
 const vitor = await entrar("vitor@nyroh.local");
@@ -246,11 +246,107 @@ await teste("Auditoria: corrente íntegra e registro que não se apaga", () => {
   assert.throws(() => getDb().exec("UPDATE audit_logs SET motivo = 'x'"), /auditoria/);
 });
 
+// ---- App com o núcleo de verdade (Python) ----
+thomas = await entrar("thomas@nyroh.local"); // a sessão anterior caiu no teste da segunda etapa
+const { desligarNucleoLocal, ligarNucleoLocal } = await import("../server/nucleo-local.ts");
+const { despacharEventos } = await import("../server/nucleo.ts");
+const { marcarPaginaNoAr } = await import("../server/site.ts");
+const linha = (sql: string, ...v: any[]) => getDb().prepare(sql).get(...v) as Json;
+const novoCliente = (plano: string, nome = "Oficina Teste") => chama("POST", "/api/tenants", { nome, nicho: "pelicula", cidade: "Contagem", plano }, thomas);
+
+await teste("Sem núcleo, cliente novo não é cadastrado com preço inventado", async () => {
+  const antes = linha("SELECT COUNT(*) n FROM tenants").n;
+  assert.equal((await novoCliente("downsell_380")).s, 503);
+  assert.equal(linha("SELECT COUNT(*) n FROM tenants").n, antes);
+});
+
+await teste("Núcleo sobe junto com o app", async () => assert.equal(await ligarNucleoLocal(), true));
+
+let unicoId = "";
+await teste("R$ 380 é pagamento único; R$ 1.000 é mensal; os dois preços vêm do núcleo", async () => {
+  unicoId = (await novoCliente("downsell_380", "Unico Teste")).j.id;
+  const c = linha("SELECT * FROM contracts WHERE tenant_id = ?", unicoId);
+  assert.deepEqual([c.cobranca, c.valor_unico_brl, c.valor_mensal_brl], ["unico", 380, 0]);
+  assert.equal(linha("SELECT mensalidade_brl m FROM tenants WHERE id = ?", unicoId).m, 0);
+  assert.equal(linha("SELECT valor_brl v FROM payments WHERE tenant_id = ?", unicoId).v, 380);
+  assert.equal(linha("SELECT site_url u FROM tenants WHERE id = ?", unicoId).u, "");
+  const m = (await novoCliente("operacao_1000", "Mensal Teste")).j.id;
+  const d = linha("SELECT * FROM contracts WHERE tenant_id = ?", m);
+  assert.deepEqual([d.cobranca, d.valor_unico_brl, d.valor_mensal_brl], ["mensal", 0, 1000]);
+  const { j } = await chama("GET", "/api/bootstrap", undefined, thomas);
+  assert.equal(j.marginReports.find((r: Json) => r.tenantId === unicoId).receitaBrl, 380);
+});
+
+await teste("Fechamento acorda vários agentes e volta como um pedido só para o Thomas", async () => {
+  await despacharEventos();
+  await despacharEventos();
+  const ev = linha("SELECT * FROM eventos_saida WHERE tipo = 'cliente.fechou' AND tenant_id = ?", unicoId);
+  assert.equal(ev.status, "enviado", ev.erro);
+  assert.ok(new Set(JSON.parse(ev.resultado_json).decisoes.map((d: Json) => d.agente)).size >= 2);
+  const p = getDb().prepare("SELECT * FROM approvals WHERE tenant_id = ? AND nucleo_id IS NOT NULL").all(unicoId) as Json[];
+  assert.equal(p.length, 1);
+  assert.deepEqual([p[0].tipo, p[0].valor_centavos, p[0].escopo], ["fechar", 38000, "interno"]);
+  assert.match(p[0].preview_exato, /pagamento único/);
+  assert.equal((await chama("POST", `/api/approvals/${p[0].id}/decide`, { status: "aprovado" }, raphael)).s, 403);
+  assert.equal((await chama("POST", `/api/approvals/${p[0].id}/decide`, { status: "aprovado" }, thomas)).s, 200);
+  await despacharEventos();
+  await despacharEventos();
+  const sim = linha("SELECT * FROM eventos_saida WHERE tipo = 'aprovacao.decidida' AND tenant_id = ?", unicoId);
+  assert.equal(sim.status, "enviado", sim.erro);
+  assert.equal(JSON.parse(sim.resultado_json).decisoes.some((d: Json) => d.agente === "financeiro-cobranca" && !d.decisao.startsWith("bloqueado")), true);
+});
+
+await teste("Entrada só termina com pagamento confirmado, e aí avisa os agentes uma vez", async () => {
+  const fecha = () => chama("PATCH", `/api/tenants/${unicoId}/onboarding`, { etapaOnboarding: 12 }, thomas);
+  assert.equal((await fecha()).s, 409);
+  const pg = linha("SELECT id FROM payments WHERE tenant_id = ?", unicoId).id;
+  assert.equal((await chama("POST", `/api/payments/${pg}/mark-paid`, {}, thomas)).s, 200);
+  assert.equal((await fecha()).s, 200);
+  assert.equal((await fecha()).s, 200);
+  assert.equal(linha("SELECT COUNT(*) n FROM eventos_saida WHERE tipo = 'cliente.onboarding_concluido' AND tenant_id = ?", unicoId).n, 1);
+});
+
+await teste("Página só fica no ar com o sim do cliente e abrindo de verdade", async () => {
+  const pg = linha("SELECT id FROM site_pages WHERE tenant_id = 'alpha-peliculas' AND status <> 'no_ar'") ?? linha("SELECT id FROM site_pages WHERE tenant_id = 'alpha-peliculas'");
+  getDb().prepare("UPDATE site_pages SET status = 'rascunho' WHERE id = ?").run(pg.id);
+  assert.equal((await chama("POST", `/api/site-pages/${pg.id}/no-ar`, {}, thomas)).s, 403);
+  assert.equal((await chama("POST", `/api/site-pages/${pg.id}/pedir-publicacao`, { url: "http://alpha.test" }, thomas)).s, 400);
+  assert.equal((await chama("POST", `/api/site-pages/${pg.id}/pedir-publicacao`, { url: "https://alpha.test/" }, thomas)).s, 200);
+  const ap = linha("SELECT id FROM approvals WHERE recurso = ?", `site:${pg.id}:https://alpha.test/`);
+  assert.equal((await chama("POST", `/api/approvals/${ap.id}/decide`, { status: "aprovado" }, dono)).s, 200);
+  const user = { id: "u", nome: "T", role: "thomas", tenantId: null } as Json;
+  await assert.rejects(marcarPaginaNoAr(user, pg.id, async () => ({ ok: true, statusHttp: 404 })), /não abre/);
+  await marcarPaginaNoAr(user, pg.id, async () => ({ ok: true, statusHttp: 200, ssl: true, title: "x", hasMetaDesc: true, hasJsonLd: true }));
+  assert.equal(linha("SELECT status s FROM site_pages WHERE id = ?", pg.id).s, "no_ar");
+  await despacharEventos();
+  assert.equal(linha("SELECT status s FROM eventos_saida WHERE tipo = 'site.publicado'").s, "enviado");
+});
+
+await teste("Crise e acesso conectado chegam aos agentes; nenhum evento fica parado", async () => {
+  assert.equal((await chama("POST", "/api/support/tickets", { tenantId: "x", titulo: "Quero cancelar", descricao: "Não vi resultado nenhum", prioridade: "crise" }, dono)).s, 201);
+  assert.equal((await chama("PATCH", "/api/brains/alpha-peliculas/access", { canal: "Instagram", status: "conectado" }, thomas)).s, 200);
+  assert.equal((await chama("PATCH", "/api/brains/alpha-peliculas/access", { canal: "Inventado", status: "conectado" }, thomas)).s, 400);
+  for (let i = 0; i < 3; i++) await despacharEventos();
+  const parados = getDb().prepare("SELECT tipo, erro FROM eventos_saida WHERE status = 'parado'").all();
+  assert.deepEqual(parados, []);
+  const { j } = await chama("GET", "/api/bootstrap", undefined, thomas);
+  assert.ok(j.nucleo.ligado && j.nucleo.decisoes.length > 3);
+  assert.ok(j.agents.find((a: Json) => a.id === "suporte-sucesso").execucoes >= 1);
+});
+
+await teste("Um botão copia os dois bancos", async () => {
+  const r = await chama("POST", "/api/admin/backup", {}, thomas);
+  assert.equal(r.s, 200);
+  assert.equal(r.j.aviso, null);
+  assert.ok(fs.existsSync(r.j.nucleo.arquivo));
+});
+
 //__MAIS_TESTES__
 
+await desligarNucleoLocal();
 srv.close();
 srv.closeAllConnections();
 closeDb();
-fs.rmSync(pasta, { recursive: true, force: true });
+fs.rmSync(pasta, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
 console.log(`\nHTTP: ${ok} passaram, ${falhas.length} falharam.`);
 process.exit(falhas.length ? 1 : 0);

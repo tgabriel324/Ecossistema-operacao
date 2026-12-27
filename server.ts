@@ -66,6 +66,9 @@ import { decidirAprovacao, ErroAprovacao } from "./server/aprovacoes.ts";
 import { responderLead } from "./server/atendimento.ts";
 import { rotasEntrada } from "./server/rotas/entrada.ts";
 import { registrarEvento } from "./server/saida.ts";
+import { backupNucleo, despacharEventos, lerFonte, nucleoConfigurado, NucleoFora } from "./server/nucleo.ts";
+import { ligarNucleoLocal } from "./server/nucleo-local.ts";
+import { marcarPaginaNoAr, pedirPublicacaoDaPagina } from "./server/site.ts";
 import { confirmarPagamento } from "./server/webhooks.ts";
 import { validarProducao } from "./server/config.ts";
 import { rotasAcesso, senhaNova } from "./server/rotas/acesso.ts";
@@ -150,6 +153,17 @@ app.get("/api/bootstrap", requireAuth, (req, res) => {
   res.json(buildBootstrapForUser(req, user));
 });
 
+/** Erro previsto vira resposta clara. O resto segue para o tratamento geral. */
+function responderErro(res: express.Response, e: unknown): void {
+  if (e instanceof ErroAprovacao) res.status(e.status).json({ error: e.message });
+  else if (e instanceof NucleoFora) res.status(503).json({ error: e.message });
+  else throw e;
+}
+/** Depois de gravar, acorda os agentes sem segurar a tela. */
+function avisarAgentes(): void {
+  void despacharEventos().catch((e) => console.error("Envio de eventos falhou:", e));
+}
+
 // --- Approvals (Falha fechada — client & internal scopes) ---
 app.post("/api/approvals/:id/decide", requireAuth, (req, res) => {
   const user = userOf(req);
@@ -166,10 +180,10 @@ app.post("/api/approvals/:id/decide", requireAuth, (req, res) => {
   const id = String(req.params.id);
   try {
     const r = decidirAprovacao(user, id, parsed.data.status, parsed.data.comentario?.trim() || null);
+    avisarAgentes();
     res.json({ ok: true, ...r, bootstrap: buildBootstrapForUser(req, user) });
   } catch (e) {
-    if (!(e instanceof ErroAprovacao)) throw e;
-    res.status(e.status).json({ error: e.message });
+    responderErro(res, e);
   }
 });
 
@@ -254,6 +268,26 @@ app.put("/api/brains/:tenantId", requireAuth, requirePermission("brain:write"), 
   res.json({ brain: updated, bootstrap: buildBootstrapForUser(req, user) });
 });
 
+const ATIVOS_POR_CANAL: Record<string, string[]> = {
+  "Google Meu Negócio": ["google"],
+  "Google Ads": ["google"],
+  "Meta BM & Pixel": ["bm_meta", "conta_anuncio", "pixel_tag"],
+  "WhatsApp Cloud": ["whatsapp"],
+  "Domínio & DNS": ["dominio"],
+  Instagram: ["pagina_instagram"],
+};
+/** Um ativo só conta como recebido quando todos os canais que o formam estão conectados. */
+function acessosParaNucleo(acessos: Array<{ canal: string; status: string }>): Record<string, { status: string; evidencia: boolean; metodo: string; dono: string }> {
+  const saida: Record<string, { status: string; evidencia: boolean; metodo: string; dono: string }> = {};
+  for (const a of acessos) {
+    for (const ativo of ATIVOS_POR_CANAL[a.canal] ?? []) {
+      const ok = a.status === "conectado" && saida[ativo]?.status !== "pendente";
+      saida[ativo] = { status: ok ? "recebido" : "pendente", evidencia: ok, metodo: "parceiro_oficial", dono: "cliente" };
+    }
+  }
+  return saida;
+}
+
 app.patch("/api/brains/:tenantId/access", requireAuth, requirePermission("brain:write"), (req, res) => {
   const user = userOf(req);
   const tenantId = String(req.params.tenantId);
@@ -280,9 +314,21 @@ app.patch("/api/brains/:tenantId/access", requireAuth, requirePermission("brain:
       a.canal === parsed.data.canal ? { ...a, status: parsed.data.status } : a
     ),
   };
-  getDb()
-    .prepare("UPDATE client_brains SET atualizado_em = ?, payload_json = ? WHERE tenant_id = ?")
-    .run(updated.atualizadoEm, JSON.stringify(updated), tenantId);
+  if (!curr.acessosOficiais.some((a) => a.canal === parsed.data.canal)) {
+    res.status(400).json({ error: "Este acesso não existe na ficha do cliente." });
+    return;
+  }
+  const contrato = listContracts(tenantId)[0];
+  runInTransaction((db) => {
+    db.prepare("UPDATE client_brains SET atualizado_em = ?, payload_json = ? WHERE tenant_id = ?").run(updated.atualizadoEm, JSON.stringify(updated), tenantId);
+    registrarEvento(db, "acesso.atualizado", tenantId, {
+      acessos: acessosParaNucleo(updated.acessosOficiais),
+      contrato: contrato?.status === "ativo",
+      autorizacao_registrada: contrato?.status === "ativo",
+      plano_devolucao: false,
+    });
+  });
+  avisarAgentes();
 
   logAudit({
     tenantId,
@@ -432,10 +478,16 @@ app.post("/api/assets/approve-batch", requireAuth, requirePermission("content:ap
     res.status(403).json({ error: "Acesso negado a outra empresa." });
     return;
   }
-  const db = getDb();
-  const stmt = parsed.data.frente
-    ? db.prepare("UPDATE content_assets SET status = 'aprovado' WHERE tenant_id = ? AND status = 'rascunho' AND json_extract(qa_resultado_json, '$.aprovado') = 1 AND frente = ?").run(parsed.data.tenantId, parsed.data.frente)
-    : db.prepare("UPDATE content_assets SET status = 'aprovado' WHERE tenant_id = ? AND status = 'rascunho' AND json_extract(qa_resultado_json, '$.aprovado') = 1").run(parsed.data.tenantId);
+  const aprovadas = runInTransaction((db) => {
+    const pecas = db
+      .prepare("UPDATE content_assets SET status = 'aprovado' WHERE tenant_id = ? AND status = 'rascunho' AND json_extract(qa_resultado_json, '$.aprovado') = 1 AND (? IS NULL OR frente = ?) RETURNING id, frente, tipo, titulo")
+      .all(parsed.data.tenantId, parsed.data.frente ?? null, parsed.data.frente ?? null) as Array<{ id: string; frente: string; tipo: string; titulo: string }>;
+    for (const p of pecas) {
+      if (p.frente === "social") registrarEvento(db, "criativo.aprovado", parsed.data.tenantId, { assetId: p.id, tipo: p.tipo, titulo: p.titulo });
+    }
+    return pecas.length;
+  });
+  avisarAgentes();
 
   logAudit({
     tenantId: parsed.data.tenantId,
@@ -445,10 +497,10 @@ app.post("/api/assets/approve-batch", requireAuth, requirePermission("content:ap
     acao: "content_batch_approved",
     entidade: "content_asset",
     entidadeId: parsed.data.tenantId,
-    depois: { approved: stmt.changes, frente: parsed.data.frente || "todas" },
+    depois: { approved: aprovadas, frente: parsed.data.frente || "todas" },
     motivo: "Aprovação em lote",
   });
-  res.json({ approved: Number(stmt.changes), bootstrap: buildBootstrapForUser(req, user) });
+  res.json({ approved: aprovadas, bootstrap: buildBootstrapForUser(req, user) });
 });
 
 app.post("/api/assets/:assetId/review", requireAuth, requirePermission("content:approve"), (req, res) => {
@@ -540,11 +592,25 @@ app.post("/api/support/tickets", requireAuth, requirePermission("support:write")
     return;
   }
   const tenantId = isClientRole(user.role) ? user.tenantId! : parsed.data.tenantId;
+  if (!listTenants(tenantId)[0]) {
+    res.status(404).json({ error: "Cliente não encontrado." });
+    return;
+  }
   const now = new Date().toISOString();
   const isCrisis = parsed.data.prioridade === "crise";
   const id = makeId("sup");
-  getDb()
-    .prepare(
+  runInTransaction((db) => {
+    if (isCrisis) {
+      const { n } = db
+        .prepare("SELECT COUNT(*) AS n FROM support_tickets WHERE tenant_id = ? AND prioridade IN ('alta', 'crise') AND criado_em > ?")
+        .get(tenantId, new Date(Date.now() - 30 * 86_400_000).toISOString()) as { n: number };
+      registrarEvento(db, "cliente.insatisfeito", tenantId, {
+        ticketId: id,
+        reclamacoes: Number(n) + 1,
+        pediu_cancelamento: /\bcancel/i.test(`${parsed.data.titulo} ${parsed.data.descricao}`),
+      });
+    }
+    db.prepare(
       "INSERT INTO support_tickets (id, tenant_id, titulo, descricao, prioridade, status, responsavel_atual, aberto_por, criado_em, atualizado_em, mensagens_json) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
     )
     .run(
@@ -560,6 +626,8 @@ app.post("/api/support/tickets", requireAuth, requirePermission("support:write")
       now,
       JSON.stringify([{ id: makeId("sm"), autor: user.nome, papel: user.role, texto: parsed.data.descricao, criadoEm: now }])
     );
+  });
+  avisarAgentes();
   logAudit({
     tenantId,
     autorId: user.id,
@@ -655,6 +723,7 @@ app.post("/api/payments/:paymentId/mark-paid", requireAuth, requirePermission("f
     return;
   }
   runInTransaction((db) => confirmarPagamento(db, paymentId, Math.round(row.valor_brl * 100), null));
+  avisarAgentes();
   logAudit({
     tenantId: row.tenant_id,
     autorId: user.id,
@@ -942,6 +1011,19 @@ app.post("/api/admin/backup", requireAuth, requirePermission("backup:manage"), a
   const user = userOf(req);
   try {
     const info = await backupDatabase();
+    // Dois bancos, um botão. Se o núcleo não copiar, a tela diz.
+    let nucleo: { arquivo: string; sha256: string } | null = null;
+    let aviso: string | null = null;
+    if (nucleoConfigurado()) {
+      try {
+        const b = await backupNucleo();
+        nucleo = { arquivo: b.backup, sha256: b.sha256 };
+      } catch (e) {
+        aviso = `O banco do app foi copiado, mas o do núcleo não: ${e instanceof Error ? e.message : e}`;
+      }
+    } else {
+      aviso = "O banco do app foi copiado. O núcleo está desligado e ficou de fora.";
+    }
     logAudit({
       tenantId: null,
       autorId: user.id,
@@ -950,10 +1032,10 @@ app.post("/api/admin/backup", requireAuth, requirePermission("backup:manage"), a
       acao: "database_backup_created",
       entidade: "database",
       entidadeId: path.basename(info.filePath),
-      depois: { bytes: info.bytes },
+      depois: { bytes: info.bytes, nucleo: nucleo?.sha256 ?? null },
       motivo: "Backup SQLite gerado pela API",
     });
-    res.json({ ok: true, backup: { fileName: path.basename(info.filePath), bytes: info.bytes, createdAt: info.createdAt } });
+    res.json({ ok: true, backup: { fileName: path.basename(info.filePath), bytes: info.bytes, createdAt: info.createdAt }, nucleo, aviso });
   } catch (err) {
     res.status(500).json({ error: err instanceof Error ? err.message : "Erro ao gerar backup." });
   }
@@ -968,14 +1050,54 @@ app.post("/api/admin/reset-demo", requireAuth, requirePermission("backup:manage"
   }
 });
 
-app.post("/api/admin/worker-run", requireAuth, requirePermission("queue:write"), (req, res) => {
+app.post("/api/eventos/:id/reenviar", requireAuth, requirePermission("queue:write"), async (req, res) => {
+  const user = userOf(req);
+  const r = getDb()
+    .prepare("UPDATE eventos_saida SET status = 'pendente', tentativas = 0, proxima_tentativa_em = ?, erro = NULL WHERE id = ? AND status = 'parado'")
+    .run(new Date().toISOString(), String(req.params.id));
+  if (Number(r.changes) !== 1) {
+    res.status(404).json({ error: "Este evento não está parado." });
+    return;
+  }
+  await despacharEventos();
+  res.json({ ok: true, bootstrap: buildBootstrapForUser(req, user) });
+});
+
+// --- Página do site: sim do cliente, conferência no ar, aviso aos agentes ---
+app.post("/api/site-pages/:id/pedir-publicacao", requireAuth, requirePermission("content:write"), (req, res) => {
+  const user = userOf(req);
+  const parsed = z.object({ url: z.url().max(250) }).safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: "Informe o endereço completo da página, com https." });
+    return;
+  }
+  try {
+    pedirPublicacaoDaPagina(user, String(req.params.id), parsed.data.url);
+    res.json({ ok: true, bootstrap: buildBootstrapForUser(req, user) });
+  } catch (e) {
+    responderErro(res, e);
+  }
+});
+app.post("/api/site-pages/:id/no-ar", requireAuth, requirePermission("content:write"), async (req, res) => {
+  const user = userOf(req);
+  try {
+    await marcarPaginaNoAr(user, String(req.params.id));
+    avisarAgentes();
+    res.json({ ok: true, bootstrap: buildBootstrapForUser(req, user) });
+  } catch (e) {
+    responderErro(res, e);
+  }
+});
+
+app.post("/api/admin/worker-run", requireAuth, requirePermission("queue:write"), async (req, res) => {
   const user = userOf(req);
   const summary = runWorkerTick(`manual:${user.role}`);
+  await despacharEventos();
   res.json({ ok: true, summary, bootstrap: buildBootstrapForUser(req, user) });
 });
 
 // --- Tenant Creation & 12-Step Onboarding ---
-app.post("/api/tenants", requireAuth, requirePermission("brain:write"), (req, res) => {
+app.post("/api/tenants", requireAuth, requirePermission("brain:write"), async (req, res) => {
   const user = userOf(req);
   if (isClientRole(user.role)) {
     res.status(403).json({ error: "Apenas a equipe interna Nyroh pode cadastrar novos clientes." });
@@ -1004,11 +1126,21 @@ app.post("/api/tenants", requireAuth, requirePermission("brain:write"), (req, re
     .replace(/^-+|-+$/g, "")
     .slice(0, 32);
   const id = `${slug || "cliente"}-${crypto.randomBytes(2).toString("hex")}`;
-  const mensalidade = plano === "downsell_380" ? 380 : 1000;
+  // Preço nunca fica escrito aqui: vem da fonte do núcleo. Sem núcleo, não cadastra.
+  let fonte: Awaited<ReturnType<typeof lerFonte>>;
+  try {
+    fonte = await lerFonte();
+  } catch (e) {
+    responderErro(res, e);
+    return;
+  }
+  const unico = plano === "downsell_380";
+  const cobrado = (unico ? fonte.unico_centavos : fonte.mensal_centavos) / 100;
+  const mensalidade = unico ? 0 : cobrado;
   const now = new Date().toISOString();
   const nextDue = new Date(Date.now() + 30 * 24 * 3600 * 1000).toISOString();
   const origem = getEnvMode() === "production" ? "REAL" : "EXEMPLO";
-  const siteUrl = parsed.data.siteUrl?.trim() || "https://example.com";
+  const siteUrl = parsed.data.siteUrl?.trim() || "";
   const whatsappDisplay = parsed.data.whatsappDisplay?.trim() || "";
   const orgId = getOrganization().id;
 
@@ -1024,12 +1156,12 @@ app.post("/api/tenants", requireAuth, requirePermission("brain:write"), (req, re
 
     const ctId = makeId("ct");
     db.prepare(
-      "INSERT INTO contracts (id, tenant_id, plano, valor_mensal_brl, fidelidade, verba_separada, status, inicio_em, proximo_vencimento_em, observacoes, origem) VALUES (?, ?, ?, ?, 0, 1, 'pendente', ?, ?, 'Sem fidelidade. Verba paga direto nas contas do cliente.', ?)"
-    ).run(ctId, id, plano, mensalidade, now, nextDue, origem);
+      "INSERT INTO contracts (id, tenant_id, plano, valor_mensal_brl, fidelidade, verba_separada, status, inicio_em, proximo_vencimento_em, observacoes, origem, cobranca, valor_unico_brl) VALUES (?, ?, ?, ?, 0, 1, 'pendente', ?, ?, 'Sem fidelidade. Verba paga direto nas contas do cliente.', ?, ?, ?)"
+    ).run(ctId, id, plano, mensalidade, now, nextDue, origem, unico ? "unico" : "mensal", unico ? cobrado : 0);
 
     db.prepare(
       "INSERT INTO payments (id, tenant_id, contract_id, competencia, valor_brl, metodo, status, vencimento_em, pago_em, referencia_externa, origem) VALUES (?, ?, ?, ?, ?, 'pix', 'pendente', ?, NULL, NULL, ?)"
-    ).run(makeId("pay"), id, ctId, now.slice(0, 7), mensalidade, new Date(Date.now() + 7 * 24 * 3600 * 1000).toISOString(), origem);
+    ).run(makeId("pay"), id, ctId, now.slice(0, 7), cobrado, new Date(Date.now() + 7 * 24 * 3600 * 1000).toISOString(), origem);
 
     const brain = {
       tenantId: id,
@@ -1039,9 +1171,9 @@ app.post("/api/tenants", requireAuth, requirePermission("brain:write"), (req, re
       faixaPreco: "A definir com o dono",
       cidadesBairros: [cidade.trim()],
       capacidadeDiaria: "A definir",
-      horarios: "Seg–Sex 08:00–18:00",
+      horarios: "A definir com o dono",
       garantia: "A definir com o dono",
-      formaPagamento: "Pix e cartão",
+      formaPagamento: "A definir com o dono",
       tomDeVoz: "Claro, direto e transparente",
       diferenciais: [],
       provasAvaliacoes: [],
@@ -1067,8 +1199,13 @@ app.post("/api/tenants", requireAuth, requirePermission("brain:write"), (req, re
       id, now, JSON.stringify(brain)
     );
     db.prepare("INSERT INTO site_pages (id, tenant_id, slug, titulo, url, ssl_ok, seo_ok, geo_schema_ok, ultima_checagem_em, status, origem) VALUES (?, ?, '/', ?, ?, 0, 0, 0, NULL, 'rascunho', ?)").run(
-      makeId("pg"), id, `${nome.trim()} — Página principal`, siteUrl, origem
+      makeId("pg"), id, `${nome.trim()}: página principal`, siteUrl, origem
     );
+    // valor_mensal é o nome que o agente financeiro lê; cobranca diz se repete todo mês.
+    registrarEvento(db, "cliente.fechou", id, {
+      nome: nome.trim(), plano, cobranca: unico ? "unico" : "mensal", valor_mensal: cobrado, fonte_versao: fonte.versao,
+      horas_humanas_mes: 2, custo_hora: 65, custo_ferramentas_mes: 65,
+    });
   });
 
   logAudit({
@@ -1079,9 +1216,10 @@ app.post("/api/tenants", requireAuth, requirePermission("brain:write"), (req, re
     acao: "tenant_created",
     entidade: "tenant",
     entidadeId: id,
-    depois: { nome, nicho, cidade, plano, mensalidade },
+    depois: { nome, nicho, cidade, plano, cobrado, cobranca: unico ? "unico" : "mensal", fonteVersao: fonte.versao },
     motivo: "Novo cliente cadastrado no onboarding",
   });
+  avisarAgentes();
   res.status(201).json({ ok: true, id, bootstrap: buildBootstrapForUser(req, user) });
 });
 
@@ -1105,10 +1243,18 @@ app.patch("/api/tenants/:tenantId/onboarding", requireAuth, requirePermission("b
     res.status(404).json({ error: "Cliente não encontrado." });
     return;
   }
+  const terminou = parsed.data.etapaOnboarding === 12 && existing.etapaOnboarding < 12;
+  if (terminou && !listPayments(tenantId).some((p) => p.status === "pago")) {
+    res.status(409).json({ error: "Ainda não há pagamento confirmado deste cliente. Confirme antes de concluir a entrada." });
+    return;
+  }
   const nextStatus = parsed.data.status || (parsed.data.etapaOnboarding >= 12 ? "ativo" : existing.status);
-  getDb()
-    .prepare("UPDATE tenants SET etapa_onboarding = ?, status = ? WHERE id = ?")
-    .run(parsed.data.etapaOnboarding, nextStatus, tenantId);
+  runInTransaction((db) => {
+    db.prepare("UPDATE tenants SET etapa_onboarding = ?, status = ? WHERE id = ?").run(parsed.data.etapaOnboarding, nextStatus, tenantId);
+    // Rastreamento só conta quando alguém provar. Aqui ainda ninguém provou.
+    if (terminou) registrarEvento(db, "cliente.onboarding_concluido", tenantId, { plano: existing.plano, nicho_local: true, tracking_ok: false });
+  });
+  if (terminou) avisarAgentes();
   logAudit({
     tenantId,
     autorId: user.id,
@@ -1799,9 +1945,11 @@ export async function iniciar(): Promise<void> {
     app.use(vite.middlewares);
   }
 
+  const nucleo = await ligarNucleoLocal();
+  if (!nucleo) console.error("Núcleo desligado: instale o Python 3.12 ou informe NYROH_NUCLEO_URL. Cadastro de cliente e agentes ficam travados.");
   startBackgroundWorker(60_000);
   app.listen(PORT, HOST, () => {
-    console.log(`Nyroh OS (${getEnvMode()}) rodando em http://${HOST}:${PORT} · DB: node:sqlite · Worker SLA ativo`);
+    console.log(`Nyroh OS (${getEnvMode()}) rodando em http://${HOST}:${PORT} · Núcleo: ${nucleo ? "ligado" : "desligado"}`);
   });
 }
 

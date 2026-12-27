@@ -1,6 +1,7 @@
 import crypto from "node:crypto";
 import type { WorkerRunSummary } from "../shared/types.ts";
 import { getDb, logAudit, runInTransaction } from "./db.ts";
+import { despacharEventos } from "./nucleo.ts";
 import { registrarEvento } from "./saida.ts";
 import { eventosParaTentarDeNovo, MAX_TENTATIVAS, processarEvento } from "./webhooks.ts";
 
@@ -37,13 +38,18 @@ export function runWorkerTick(motivo = "agendado"): WorkerRunSummary {
 
   // 1) Overdue payments -> atrasado + deduplicated fire queue job
   const overdueRows = db
-    .prepare("SELECT id, tenant_id, competencia, valor_brl FROM payments WHERE status = 'pendente' AND vencimento_em < ?")
-    .all(nowIso) as Array<{ id: string; tenant_id: string; competencia: string; valor_brl: number }>;
+    .prepare("SELECT id, tenant_id, competencia, valor_brl, vencimento_em FROM payments WHERE status = 'pendente' AND vencimento_em < ?")
+    .all(nowIso) as Array<{ id: string; tenant_id: string; competencia: string; valor_brl: number; vencimento_em: string }>;
 
   for (const pay of overdueRows) {
     runInTransaction((tx) => {
       tx.prepare("UPDATE payments SET status = 'atrasado' WHERE id = ? AND status = 'pendente'").run(pay.id);
-      registrarEvento(tx, "pagamento.venceu", pay.tenant_id, { paymentId: pay.id, valorCentavos: Math.round(Number(pay.valor_brl) * 100) });
+      registrarEvento(tx, "pagamento.venceu", pay.tenant_id, {
+        paymentId: pay.id,
+        valorCentavos: Math.round(Number(pay.valor_brl) * 100),
+        valor_mensal: Number(pay.valor_brl),
+        dias_atraso: Math.max(1, Math.floor((now.getTime() - new Date(pay.vencimento_em).getTime()) / 86_400_000)),
+      });
     });
     pagamentosMarcadosAtrasados += 1;
 
@@ -150,6 +156,8 @@ export function runWorkerTick(motivo = "agendado"): WorkerRunSummary {
   return lastStatus;
 }
 
+const despachar = () => void despacharEventos().catch((e) => console.error("Envio de eventos falhou:", e));
+
 export function startBackgroundWorker(intervalMs = 60_000): void {
   if (timer) return;
   try {
@@ -157,12 +165,14 @@ export function startBackgroundWorker(intervalMs = 60_000): void {
   } catch (e) {
     console.error("Rotina automática falhou ao iniciar:", e);
   }
+  despachar();
   timer = setInterval(() => {
     try {
       runWorkerTick("agendado");
     } catch (e) {
       console.error("Rotina automática falhou:", e);
     }
+    despachar();
   }, intervalMs);
   timer.unref?.();
 }

@@ -9,6 +9,7 @@ import {
   listSitePages, listSupportTickets, listTenants, listUsersPublic, listVariablesHistory, listWebhookEvents, listWorkOrders,
 } from "./db.ts";
 import { listIntegrationsStatus } from "./integrations.ts";
+import { estadoParaTela } from "./nucleo.ts";
 import { isClientRole } from "./security.ts";
 import { getLastWorkerStatus } from "./worker.ts";
 
@@ -30,6 +31,7 @@ function bootstrapVitor(auth: InternalBootstrap["auth"]): InternalBootstrap {
     reviews: [], approvals: [], files: [], auditLogs: [], costLedger: [], supportTickets: [], notifications: [],
     variablesHistory: [], diagnoses: [], webhookEvents: [], masterChecklist: [], marginReports: [],
     aiConfigured: false, activeModel: "", workerStatus: null,
+    nucleo: { ligado: false, pendentes: 0, parados: [], decisoes: [] },
   };
 }
 
@@ -109,6 +111,7 @@ export function buildBootstrapForUser(req: express.Request, user: UserAccount): 
     aiConfigured: isAiConfigured(),
     activeModel: ACTIVE_MODEL,
     workerStatus: getLastWorkerStatus(),
+    nucleo: estadoParaTela(),
   };
   return payload;
 }

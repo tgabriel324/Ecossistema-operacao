@@ -911,11 +911,11 @@ export function ClientPortal({ data, onBootstrapUpdate, onLogout, onNotify }: Cl
               <div className="rounded-2xl border border-[#E2E5E9] bg-white p-6">
                 <p className="text-xs text-[#64707D]">Plano atual</p>
                 <p className="mt-1 font-display text-2xl font-semibold tabular-nums">
-                  {formatBrl(data.contract?.valorMensalBrl || tenant.mensalidadeBrl)}/mês
+                  {data.contract?.cobranca === "unico" ? formatBrl(data.contract.valorUnicoBrl) : `${formatBrl(data.contract?.valorMensalBrl ?? tenant.mensalidadeBrl)} por mês`}
                 </p>
                 <p className="mt-1 text-xs text-[#64707D]">
-                  {data.contract?.plano === "downsell_380"
-                    ? "Downsell limitado (1 frente)"
+                  {data.contract?.cobranca === "unico"
+                    ? "Pagamento único · 1 frente prioritária · não vira mensalidade"
                     : "Operação completa · sem fidelidade · verba separada"}
                 </p>
                 <div className="mt-4 divide-y divide-[#ECEEF1] text-xs">

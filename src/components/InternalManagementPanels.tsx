@@ -227,7 +227,7 @@ export function NewTenantAndOnboardingPanel({
               className="rounded-lg border border-[#D4D8DF] bg-white px-3 py-2 text-xs"
             >
               <option value="operacao_1000">Operação R$ 1.000/mês</option>
-              <option value="downsell_380">Downsell R$ 380/mês</option>
+              <option value="downsell_380">Entrada R$ 380, pagamento único</option>
             </select>
             <input
               type="number"

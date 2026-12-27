@@ -77,7 +77,7 @@ const ADAPTER_DEFS: AdapterDef[] = [
     escopo: "cliente",
     provider: "billing",
     nome: "Gateway de Pagamento (Pix / Cartão / Boleto)",
-    permissao: "Cobrança R$ 1.000 / R$ 380 + webhook de inadimplência",
+    permissao: "Cobrança de R$ 1.000 por mês ou R$ 380 uma vez, com aviso de pagamento",
     envNecessarias: ["PAYMENT_API_KEY", "PAYMENT_WEBHOOK_SECRET"],
     proximoPasso: "Conectar Asaas ou Stripe e apontar webhook /api/webhooks/billing.",
     donoBloqueio: "Thomas",

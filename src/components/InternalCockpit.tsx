@@ -193,7 +193,7 @@ export function InternalCockpit({ data, onBootstrapUpdate, onLogout, onNotify }:
               <div className="rounded-xl border border-[#E2E5E9] bg-white p-5">
                 <p className="text-xs text-[#64707D]">Dinheiro entrando (pago)</p>
                 <p className="mt-2 font-display text-2xl font-semibold tabular-nums text-[#1D6F4B]">{formatBrl(paidRevenue)}</p>
-                <p className="mt-1 text-xs text-[#64707D] tabular-nums">MRR contratado: {formatBrl(mrr)}</p>
+                <p className="mt-1 text-xs text-[#64707D] tabular-nums">Mensalidades contratadas: {formatBrl(mrr)}</p>
               </div>
               <div className="rounded-xl border border-[#E2E5E9] bg-white p-5">
                 <p className="text-xs text-[#64707D]">Dinheiro em risco</p>
@@ -463,7 +463,7 @@ export function InternalCockpit({ data, onBootstrapUpdate, onLogout, onNotify }:
                         <p className="text-[#64707D]">{t.cidade} · {t.nicho} · {t.origem}</p>
                       </td>
                       <td className="px-4 py-3.5 tabular-nums">
-                        {t.plano === "downsell_380" ? "Downsell R$ 380" : "Operação R$ 1.000"}
+                        {t.plano === "downsell_380" ? "R$ 380, pagamento único" : "R$ 1.000 por mês"}
                       </td>
                       <td className="px-4 py-3.5">
                         <span className={t.riscoCancelamento ? "font-semibold text-[#9E2A22]" : "font-medium text-[#1D6F4B]"}>
@@ -941,7 +941,7 @@ export function InternalCockpit({ data, onBootstrapUpdate, onLogout, onNotify }:
                     {data.marginReports.map((m) => (
                       <tr key={m.tenantId}>
                         <td className="px-6 py-3 font-medium text-[#11161A]">{m.nome}</td>
-                        <td className="px-4 py-3 text-right tabular-nums">{formatBrl(m.mensalidadeBrl)}</td>
+                        <td className="px-4 py-3 text-right tabular-nums">{formatBrl(m.receitaBrl)}{m.cobranca === "unico" ? " (única)" : "/mês"}</td>
                         <td className="px-4 py-3 text-right tabular-nums">{formatBrlExact(m.custoLlmBrl)}</td>
                         <td className="px-4 py-3 text-right tabular-nums text-[#1D6F4B]">{formatBrlExact(m.custoScriptBrl)}</td>
                         <td className="px-4 py-3 text-right tabular-nums">{formatBrl(m.infraBrl)}</td>

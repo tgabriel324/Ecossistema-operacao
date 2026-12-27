@@ -16,6 +16,7 @@ import importlib.util
 import json
 import os
 import sys
+import threading
 import time
 from datetime import datetime, timezone
 from enum import Enum
@@ -308,6 +309,12 @@ def main():
         servico, chave, int(os.environ.get("NYROH_NUCLEO_PORTA", "3100")))
     print(f"nucleo pronto na porta {servidor.server_port} com "
           f"{len(servico.casas)} casas", flush=True)
+    if os.environ.get("NYROH_NUCLEO_FILHO") == "1":
+        # Aberto pelo app: se ele cair, a entrada fecha e o nucleo sai junto.
+        def esperar_pai():
+            sys.stdin.buffer.read()
+            servidor.shutdown()
+        threading.Thread(target=esperar_pai, daemon=True).start()
     try:
         servidor.serve_forever()
     except KeyboardInterrupt:

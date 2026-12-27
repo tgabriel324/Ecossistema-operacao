@@ -1,4 +1,5 @@
 import type { ClientBrain, CampaignItem, MarginReport, Tenant } from "../shared/types.ts";
+import { minutosDoDiaSP } from "./atendimento.ts";
 
 const BLOCKED_HOSTS = new Set(["localhost", "127.0.0.1", "0.0.0.0", "::1", "169.254.169.254", "metadata.google.internal"]);
 
@@ -140,14 +141,16 @@ export function runVigiaTrafego(campaigns: CampaignItem[]): Record<string, unkno
 export function runCalculadoraMargem(
   tenant: Tenant,
   custoLlmBrl: number,
-  custoScriptBrl: number
+  custoScriptBrl: number,
+  cobranca: MarginReport["cobranca"] = "mensal",
+  receitaBrl = tenant.mensalidadeBrl
 ): MarginReport {
   const custoHumanoBrl = Number((tenant.horasHumanasMes * tenant.custoHoraHumanaBrl).toFixed(2));
   const llm = Number(custoLlmBrl.toFixed(2));
   const script = Number(custoScriptBrl.toFixed(4));
   const custoTotalBrl = Number((llm + script + tenant.infraBrl + custoHumanoBrl).toFixed(2));
-  const margemBrl = Number((tenant.mensalidadeBrl - custoTotalBrl).toFixed(2));
-  const margemPct = tenant.mensalidadeBrl > 0 ? Number(((margemBrl / tenant.mensalidadeBrl) * 100).toFixed(1)) : 0;
+  const margemBrl = Number((receitaBrl - custoTotalBrl).toFixed(2));
+  const margemPct = receitaBrl > 0 ? Number(((margemBrl / receitaBrl) * 100).toFixed(1)) : 0;
   const status: MarginReport["status"] =
     margemBrl < 0 ? "prejuizo" : margemPct < 35 ? "atencao" : "saudavel";
 
@@ -164,6 +167,8 @@ export function runCalculadoraMargem(
     custoTotalBrl,
     margemBrl,
     margemPct,
+    cobranca,
+    receitaBrl,
     status,
   };
 }
@@ -228,9 +233,10 @@ export function runDedupFila(params: {
     const diffMs = Date.now() - new Date(params.ultimaMsgClienteIso).getTime();
     dentroJanela24h = diffMs <= 24 * 60 * 60 * 1000 && diffMs >= 0;
   }
-  const now = new Date();
-  const h = params.horaLocalSP ?? now.getHours();
-  const m = params.minutoLocalSP ?? now.getMinutes();
+  // Sempre a hora de São Paulo, mesmo com o servidor em outro fuso.
+  const agora = minutosDoDiaSP();
+  const h = params.horaLocalSP ?? Math.floor(agora / 60);
+  const m = params.minutoLocalSP ?? agora % 60;
   const apos20h30 = h > 20 || (h === 20 && m >= 30);
 
   return {

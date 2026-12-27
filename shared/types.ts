@@ -567,7 +567,18 @@ export interface MarginReport {
   custoTotalBrl: number;
   margemBrl: number;
   margemPct: number;
+  /** Mensal: o mês atual. Único: o pagamento contra tudo que já custou. */
+  cobranca: "mensal" | "unico";
+  receitaBrl: number;
   status: "saudavel" | "atencao" | "prejuizo";
+}
+
+/** O que a tela interna mostra do núcleo e dos agentes. */
+export interface EstadoNucleo {
+  ligado: boolean;
+  pendentes: number;
+  parados: Array<{ id: string; tipo: string; tenantId: string | null; erro: string; criadoEm: string }>;
+  decisoes: Array<{ agente: string; decisao: string; motivo: string; evento: string; tenantId: string | null; em: string }>;
 }
 
 export interface ClientPortalBootstrap {
@@ -632,6 +643,7 @@ export interface InternalBootstrap {
   aiConfigured: boolean;
   activeModel: string;
   workerStatus: WorkerRunSummary | null;
+  nucleo: EstadoNucleo;
 }
 
 export type BootstrapPayload = ClientPortalBootstrap | InternalBootstrap;
