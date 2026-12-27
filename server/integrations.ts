@@ -1,3 +1,4 @@
+import { estadoIa } from "./ia/provedores.ts";
 import type { IntegrationAdapter } from "../shared/types.ts";
 
 interface AdapterDef {
@@ -98,8 +99,8 @@ const ADAPTER_DEFS: AdapterDef[] = [
     provider: "gemini",
     nome: "IA Server-Side (Gemini Interactions)",
     permissao: "Julgamento estruturado server-side com custo registrado",
-    envNecessarias: ["GEMINI_API_KEY"],
-    proximoPasso: "Configurar GEMINI_API_KEY em Settings > Secrets.",
+    envNecessarias: [{ claude: "ANTHROPIC_API_KEY", gemini: "GEMINI_API_KEY", compativel: "IA_COMPATIVEL_CHAVE" }[estadoIa().provedor] ?? "IA_PROVEDOR"],
+    proximoPasso: estadoIa().falta ?? `Ligada em ${estadoIa().modelo}.`,
     donoBloqueio: "Thomas",
   },
   {

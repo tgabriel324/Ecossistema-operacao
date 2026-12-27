@@ -7,12 +7,10 @@ import { z } from "zod";
 import {
   aiAutocreateScript,
   aiDiagnoseClient,
-  aiDraftWhatsappReply,
   aiExtractBrain,
   aiGenerateSiteCopy,
   aiGenerateSocialPack,
   aiGenerateTrafficAds,
-  isAiConfigured,
 } from "./server/ai.ts";
 import {
   canAccessTenant,
@@ -62,15 +60,18 @@ import {
 } from "./server/db.ts";
 import { listIntegrationsStatus } from "./server/integrations.ts";
 import { buildBootstrapForUser } from "./server/bootstrap.ts";
-import { decidirAprovacao, ErroAprovacao } from "./server/aprovacoes.ts";
+import { decidirAprovacao, ErroAprovacao, pedirAprovacao } from "./server/aprovacoes.ts";
 import { responderLead } from "./server/atendimento.ts";
+import { fecharSugestao } from "./server/cerebro.ts";
+import { ErroIa, estadoIa } from "./server/ia/provedores.ts";
+import { rotasIa } from "./server/rotas/ia.ts";
 import { rotasEntrada } from "./server/rotas/entrada.ts";
 import { registrarEvento } from "./server/saida.ts";
-import { backupNucleo, despacharEventos, lerFonte, nucleoConfigurado, NucleoFora } from "./server/nucleo.ts";
+import { backupNucleo, despacharEventos, despacharNucleo, lerFonte, nucleoConfigurado, NucleoFora } from "./server/nucleo.ts";
 import { ligarNucleoLocal } from "./server/nucleo-local.ts";
 import { marcarPaginaNoAr, pedirPublicacaoDaPagina } from "./server/site.ts";
 import { confirmarPagamento } from "./server/webhooks.ts";
-import { validarProducao } from "./server/config.ts";
+import { origemAtual, validarProducao } from "./server/config.ts";
 import { rotasAcesso, senhaNova } from "./server/rotas/acesso.ts";
 import { runInSandbox } from "./server/sandbox.ts";
 import { isClientRole, rateLimit } from "./server/security.ts";
@@ -139,11 +140,12 @@ app.get("/api/health", (_req, res) => {
     ok: true,
     envMode: getEnvMode(),
     dbEngine: "node:sqlite",
-    aiConfigured: isAiConfigured(),
+    aiConfigured: estadoIa().configurada,
   });
 });
 
 rotasAcesso(app);
+rotasIa(app);
 const aiLimiter = rateLimit({ keyPrefix: "ai", max: 15, windowMs: 60_000 });
 const scriptLimiter = rateLimit({ keyPrefix: "script", max: 40, windowMs: 60_000 });
 
@@ -158,6 +160,10 @@ function responderErro(res: express.Response, e: unknown): void {
   if (e instanceof ErroAprovacao) res.status(e.status).json({ error: e.message });
   else if (e instanceof NucleoFora) res.status(503).json({ error: e.message });
   else throw e;
+}
+function responderErroIa(res: express.Response, e: unknown): void {
+  if (!(e instanceof ErroIa)) throw e;
+  res.status(estadoIa().configurada ? 502 : 503).json({ error: e.message });
 }
 /** Depois de gravar, acorda os agentes sem segurar a tela. */
 function avisarAgentes(): void {
@@ -379,16 +385,20 @@ app.post("/api/leads/:leadId/assume", requireAuth, requirePermission("leads:assu
 app.post("/api/leads/:leadId/message", requireAuth, requirePermission("leads:write"), async (req, res) => {
   const user = userOf(req);
   const leadId = String(req.params.leadId);
-  const parsed = z.object({ texto: z.string().trim().min(1).max(2000) }).safeParse(req.body);
+  const parsed = z.object({ texto: z.string().trim().min(1).max(2000), sugestaoId: z.string().max(60).optional() }).safeParse(req.body);
   if (!parsed.success) {
     res.status(400).json({ error: "Mensagem inválida." });
     return;
   }
-  const r = await responderLead(user, leadId, parsed.data.texto);
+  const { texto, sugestaoId } = parsed.data;
+  // Texto da IA aceito sem mudar uma letra fica marcado como da IA na conversa.
+  const daIa = sugestaoId ? listLeads().find((l) => l.id === leadId)?.sugestao : null;
+  const r = await responderLead(user, leadId, texto, Boolean(daIa && daIa.id === sugestaoId && daIa.resposta.trim() === texto));
   if ("erro" in r) {
     res.status(r.status).json({ error: r.erro });
     return;
   }
+  if (sugestaoId) fecharSugestao(sugestaoId, leadId, texto, user);
   res.json({ ...r, bootstrap: buildBootstrapForUser(req, user) });
 });
 
@@ -1092,7 +1102,8 @@ app.post("/api/site-pages/:id/no-ar", requireAuth, requirePermission("content:wr
 app.post("/api/admin/worker-run", requireAuth, requirePermission("queue:write"), async (req, res) => {
   const user = userOf(req);
   const summary = runWorkerTick(`manual:${user.role}`);
-  await despacharEventos();
+  await despacharNucleo();
+  avisarAgentes();
   res.json({ ok: true, summary, bootstrap: buildBootstrapForUser(req, user) });
 });
 
@@ -1518,7 +1529,7 @@ app.post("/api/assets", requireAuth, requirePermission("content:write"), (req, r
   const now = new Date().toISOString();
   getDb()
     .prepare(
-      "INSERT INTO content_assets (id, tenant_id, frente, tipo, titulo, resumo, conteudo, status, comentario_cliente, qa_resultado_json, criado_em, origem) VALUES (?, ?, ?, ?, ?, ?, ?, 'rascunho', NULL, ?, ?, 'REAL')"
+      `INSERT INTO content_assets (id, tenant_id, frente, tipo, titulo, resumo, conteudo, status, comentario_cliente, qa_resultado_json, criado_em, origem) VALUES (?, ?, ?, ?, ?, ?, ?, 'rascunho', NULL, ?, ?, '${origemAtual()}')`
     )
     .run(id, tenantId, frente, tipo, titulo.trim(), resumo.trim(), conteudo.trim(), JSON.stringify({ aprovado: Boolean(qa.aprovado), avisos: qa.avisos || [] }), now);
   logAudit({
@@ -1726,12 +1737,9 @@ app.post("/api/ai/diagnostico", aiLimiter, requireAuth, requirePermission("ai:ex
     getDb()
       .prepare("INSERT INTO diagnoses (id, tenant_id, url, criado_em, checks_json, analise_ia, roadmap_json, origem) VALUES (?, ?, ?, ?, ?, ?, ?, 'REAL_HTTP')")
       .run(makeId("diag"), tenant.id, parsed.data.url, now, JSON.stringify(siteChecks), aiRes.data.resumoExecutivo, JSON.stringify(aiRes.data.roadmap));
-    getDb()
-      .prepare("INSERT INTO cost_ledger (id, tenant_id, tipo, acao, custo_brl, tokens, horas, criado_em) VALUES (?, ?, 'llm', 'Diagnóstico IA + Plano Mestre', ?, ?, 0, ?)")
-      .run(makeId("cst"), tenant.id, aiRes.estimatedCostBrl, aiRes.estimatedTokens, now);
     res.json({ siteChecks, ai: aiRes.data, bootstrap: buildBootstrapForUser(req, user) });
   } catch (err) {
-    res.status(502).json({ error: err instanceof Error ? err.message : "Erro ao chamar Gemini API." });
+    responderErroIa(res, err);
   }
 });
 
@@ -1767,12 +1775,9 @@ app.post("/api/ai/onboarding-brain", aiLimiter, requireAuth, requirePermission("
     getDb().prepare("UPDATE client_brains SET versao = ?, atualizado_em = ?, payload_json = ? WHERE tenant_id = ?").run(
       updated.versao, updated.atualizadoEm, JSON.stringify(updated), tenant.id
     );
-    getDb().prepare("INSERT INTO cost_ledger (id, tenant_id, tipo, acao, custo_brl, tokens, horas, criado_em) VALUES (?, ?, 'llm', 'Onboarding -> Cérebro', ?, ?, 0, ?)").run(
-      makeId("cst"), tenant.id, aiRes.estimatedCostBrl, aiRes.estimatedTokens, updated.atualizadoEm
-    );
     res.json({ extracted: aiRes.data, bootstrap: buildBootstrapForUser(req, user) });
   } catch (err) {
-    res.status(502).json({ error: err instanceof Error ? err.message : "Erro ao chamar Gemini API." });
+    responderErroIa(res, err);
   }
 });
 
@@ -1793,15 +1798,12 @@ app.post("/api/ai/site-seo-geo", aiLimiter, requireAuth, requirePermission("ai:e
     const aiRes = await aiGenerateSiteCopy(tenant, brain);
     const qa = runAuditorGuardiao(aiRes.data.conteudo, brain);
     const now = new Date().toISOString();
-    getDb().prepare("INSERT INTO content_assets (id, tenant_id, frente, tipo, titulo, resumo, conteudo, status, comentario_cliente, qa_resultado_json, criado_em, origem) VALUES (?, ?, 'site_seo_geo', 'landing', ?, ?, ?, 'rascunho', NULL, ?, ?, 'REAL')").run(
+    getDb().prepare(`INSERT INTO content_assets (id, tenant_id, frente, tipo, titulo, resumo, conteudo, status, comentario_cliente, qa_resultado_json, criado_em, origem) VALUES (?, ?, 'site_seo_geo', 'landing', ?, ?, ?, 'rascunho', NULL, ?, ?, '${origemAtual()}')`).run(
       makeId("ast"), tenant.id, aiRes.data.titulo, aiRes.data.resumo, aiRes.data.conteudo, JSON.stringify({ aprovado: Boolean(qa.aprovado), avisos: qa.avisos || [] }), now
-    );
-    getDb().prepare("INSERT INTO cost_ledger (id, tenant_id, tipo, acao, custo_brl, tokens, horas, criado_em) VALUES (?, ?, 'llm', 'Copy Landing + GEO', ?, ?, 0, ?)").run(
-      makeId("cst"), tenant.id, aiRes.estimatedCostBrl, aiRes.estimatedTokens, now
     );
     res.json({ data: aiRes.data, qa, bootstrap: buildBootstrapForUser(req, user) });
   } catch (err) {
-    res.status(502).json({ error: err instanceof Error ? err.message : "Erro ao chamar Gemini API." });
+    responderErroIa(res, err);
   }
 });
 
@@ -1823,16 +1825,13 @@ app.post("/api/ai/social-pack", aiLimiter, requireAuth, requirePermission("ai:ex
     const now = new Date().toISOString();
     for (const p of aiRes.data.pecas) {
       const qa = runAuditorGuardiao(p.conteudo, brain);
-      getDb().prepare("INSERT INTO content_assets (id, tenant_id, frente, tipo, titulo, resumo, conteudo, status, comentario_cliente, qa_resultado_json, criado_em, origem) VALUES (?, ?, 'social', ?, ?, ?, ?, 'rascunho', NULL, ?, ?, 'REAL')").run(
+      getDb().prepare(`INSERT INTO content_assets (id, tenant_id, frente, tipo, titulo, resumo, conteudo, status, comentario_cliente, qa_resultado_json, criado_em, origem) VALUES (?, ?, 'social', ?, ?, ?, ?, 'rascunho', NULL, ?, ?, '${origemAtual()}')`).run(
         makeId("ast"), tenant.id, p.tipo, p.titulo, p.resumo, p.conteudo, JSON.stringify({ aprovado: Boolean(qa.aprovado), avisos: qa.avisos || [] }), now
       );
     }
-    getDb().prepare("INSERT INTO cost_ledger (id, tenant_id, tipo, acao, custo_brl, tokens, horas, criado_em) VALUES (?, ?, 'llm', 'Lote Social IA (3 peças)', ?, ?, 0, ?)").run(
-      makeId("cst"), tenant.id, aiRes.estimatedCostBrl, aiRes.estimatedTokens, now
-    );
     res.json({ data: aiRes.data, bootstrap: buildBootstrapForUser(req, user) });
   } catch (err) {
-    res.status(502).json({ error: err instanceof Error ? err.message : "Erro ao chamar Gemini API." });
+    responderErroIa(res, err);
   }
 });
 
@@ -1853,51 +1852,20 @@ app.post("/api/ai/traffic-ads", aiLimiter, requireAuth, requirePermission("ai:ex
     const aiRes = await aiGenerateTrafficAds(tenant, brain);
     const now = new Date().toISOString();
     const daily = Math.max(10, Math.min(500, Math.round(aiRes.data.orcamentoDiarioSugeridoBrl)));
-    const nextNumRow = getDb().prepare("SELECT MAX(numero) AS m FROM approvals").get() as { m: number | null };
-    const nextNum = Number(nextNumRow.m || 0) + 1;
-    getDb().prepare(
-      "INSERT INTO campaigns (id, tenant_id, canal, nome, status, orcamento_diario_brl, gasto_total_brl, receita_brl, conversas_qualificadas, vendas, cpc_brl, frequencia, pixel_ok, criativo_principal, diagnostico, origem) VALUES (?, ?, ?, ?, 'rascunho_pausado', ?, 0, 0, 0, 0, 0, 0, 0, ?, ?, 'REAL')"
-    ).run(makeId("camp"), tenant.id, aiRes.data.canal, aiRes.data.nomeCampanha, daily, aiRes.data.conceitoPrincipal, `Rascunho pausado: ${aiRes.data.justificativa}`);
-    getDb().prepare(
-      "INSERT INTO approvals (id, numero, tenant_id, escopo, tipo, titulo, detalhe, preview_exato, canal, valor_brl, recomendacao, status, comentario, decidido_por, decidido_em, criado_em, origem) VALUES (?, ?, ?, 'cliente', 'gastar', ?, ?, ?, ?, ?, ?, 'pendente', NULL, NULL, NULL, ?, 'REAL')"
-    ).run(
-      makeId("dec"), nextNum, tenant.id, `Ativar campanha "${aiRes.data.nomeCampanha}"?`,
-      `${aiRes.data.canal} · R$ ${daily}/dia`,
-      `Copy proposta: "${aiRes.data.copyAnuncio}"`,
-      aiRes.data.canal, daily, aiRes.data.justificativa, now
-    );
-    getDb().prepare("INSERT INTO cost_ledger (id, tenant_id, tipo, acao, custo_brl, tokens, horas, criado_em) VALUES (?, ?, 'llm', 'Rascunho campanha pausada IA', ?, ?, 0, ?)").run(
-      makeId("cst"), tenant.id, aiRes.estimatedCostBrl, aiRes.estimatedTokens, now
-    );
+    const campanhaId = makeId("camp");
+    runInTransaction((db) => {
+      db.prepare(
+        "INSERT INTO campaigns (id, tenant_id, canal, nome, status, orcamento_diario_brl, gasto_total_brl, receita_brl, conversas_qualificadas, vendas, cpc_brl, frequencia, pixel_ok, criativo_principal, diagnostico, origem) VALUES (?, ?, ?, ?, 'rascunho_pausado', ?, 0, 0, 0, 0, 0, 0, 0, ?, ?, ?)"
+      ).run(campanhaId, tenant.id, aiRes.data.canal, aiRes.data.nomeCampanha, daily, aiRes.data.conceitoPrincipal, `Rascunho pausado: ${aiRes.data.justificativa}`, origemAtual());
+      pedirAprovacao(db, {
+        tenantId: tenant.id, escopo: "cliente", tipo: "gastar", titulo: `Ativar a campanha "${aiRes.data.nomeCampanha}"?`,
+        detalhe: `${aiRes.data.canal}, R$ ${daily} por dia`, previewExato: aiRes.data.copyAnuncio, canal: aiRes.data.canal,
+        valorCentavos: daily * 100, recurso: `campanha:${campanhaId}`, recomendacao: aiRes.data.justificativa,
+      });
+    });
     res.json({ data: aiRes.data, bootstrap: buildBootstrapForUser(req, user) });
   } catch (err) {
-    res.status(502).json({ error: err instanceof Error ? err.message : "Erro ao chamar Gemini API." });
-  }
-});
-
-app.post("/api/ai/whatsapp-reply", aiLimiter, requireAuth, requirePermission("ai:execute"), async (req, res) => {
-  const user = userOf(req);
-  const parsed = z.object({ leadId: z.string() }).safeParse(req.body);
-  if (!parsed.success) {
-    res.status(400).json({ error: "leadId inválido." });
-    return;
-  }
-  const lead = listLeads().find((l) => l.id === parsed.data.leadId);
-  if (!lead) {
-    res.status(404).json({ error: "Lead não encontrado." });
-    return;
-  }
-  const tenant = listTenants(lead.tenantId)[0];
-  const brain = listClientBrains(lead.tenantId)[0];
-  try {
-    const aiRes = await aiDraftWhatsappReply(tenant, brain, lead.mensagens);
-    const qa = runAuditorGuardiao(aiRes.data.resposta, brain);
-    getDb().prepare("INSERT INTO cost_ledger (id, tenant_id, tipo, acao, custo_brl, tokens, horas, criado_em) VALUES (?, ?, 'llm', 'Rascunho WhatsApp IA', ?, ?, 0, ?)").run(
-      makeId("cst"), tenant.id, aiRes.estimatedCostBrl, aiRes.estimatedTokens, new Date().toISOString()
-    );
-    res.json({ draft: aiRes.data, qa, bootstrap: buildBootstrapForUser(req, user) });
-  } catch (err) {
-    res.status(502).json({ error: err instanceof Error ? err.message : "Erro ao chamar Gemini API." });
+    responderErroIa(res, err);
   }
 });
 
@@ -1911,13 +1879,9 @@ app.post("/api/ai/autocriar-script", aiLimiter, requireAuth, requirePermission("
   try {
     const aiRes = await aiAutocreateScript(parsed.data.problema);
     const sandbox = runInSandbox(aiRes.data.codigo, aiRes.data.testes);
-    const firstTenant = listTenants()[0]?.id || "alpha-peliculas";
-    getDb().prepare("INSERT INTO cost_ledger (id, tenant_id, tipo, acao, custo_brl, tokens, horas, criado_em) VALUES (?, ?, 'llm', 'Arquiteto -> script candidato', ?, ?, 0, ?)").run(
-      makeId("cst"), firstTenant, aiRes.estimatedCostBrl, aiRes.estimatedTokens, new Date().toISOString()
-    );
     res.json({ candidate: aiRes.data, sandbox, bootstrap: buildBootstrapForUser(req, user) });
   } catch (err) {
-    res.status(502).json({ error: err instanceof Error ? err.message : "Erro ao chamar Gemini API." });
+    responderErroIa(res, err);
   }
 });
 

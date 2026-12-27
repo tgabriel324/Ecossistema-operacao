@@ -28,6 +28,7 @@ import type {
   SaleItem,
   ScriptItem,
   SitePageItem,
+  SugestaoIa,
   SupportTicket,
   Tenant,
   UserAccount,
@@ -1015,7 +1016,7 @@ function seedIfNeeded(db: DatabaseSync): void {
     { id: "chk-05", categoria: "Banco de Dados", item: "Banco gerenciado em nuvem (Postgres/Firestore) com backup automático", status: "nao", evidencia: "SQLite local ativo; usuário recusou Firebase neste ambiente", donoBloqueio: "Thomas", atualizadoEm: now },
     { id: "chk-06", categoria: "Experiência", item: "Área do Cliente mobile-first (8 telas) separada do Cockpit (7 telas)", status: "sim", evidencia: "Rotas e payload isolados; Vektor removido da experiência Nyroh", donoBloqueio: null, atualizadoEm: now },
     { id: "chk-07", categoria: "Operação", item: "17 agentes catalogados + 6 scripts reais + fila/webhook idempotente", status: "sim", evidencia: "Webhook dedupe/retry e captura ativa mesmo com IA offline", donoBloqueio: null, atualizadoEm: now },
-    { id: "chk-08", categoria: "IA & Autocriação", item: "7 fluxos Gemini server-side com saída estruturada e custo", status: "parcial", evidencia: "Código pronto em server/ai.ts; falta configurar GEMINI_API_KEY nos Secrets", donoBloqueio: "Thomas", atualizadoEm: now },
+    { id: "chk-08", categoria: "IA & Autocriação", item: "IA trocável (Claude, Gemini ou compatível), com ferramentas, custo por decisão e limite por cliente", status: "parcial", evidencia: "Código e testes prontos; falta a chave da IA e a prova com conversas reais", donoBloqueio: "Thomas", atualizadoEm: now },
     { id: "chk-09", categoria: "IA & Autocriação", item: "Fronteira forte de sandbox em produção (container/worker isolado)", status: "parcial", evidencia: "Usa node:vm com bloqueios + auditor diferente; prod exige isolamento em SO/container", donoBloqueio: "Engenharia", atualizadoEm: now },
     { id: "chk-10", categoria: "Integrações", item: "WhatsApp Cloud API, Meta Ads, Google Ads, GBP e Gateway reais", status: "nao", evidencia: "10 adaptadores honestos prontos; aguardando credenciais OAuth/tokens oficiais", donoBloqueio: "Thomas / Cliente", atualizadoEm: now },
     { id: "chk-11", categoria: "Repositório", item: "README, manifest, smoke e scan de segredos passando", status: "sim", evidencia: "Scripts atualizados com suporte a archive/ e fallback sem .git", donoBloqueio: null, atualizadoEm: now },
@@ -1788,7 +1789,11 @@ export function listLeads(tenantId?: string | null): LeadItem[] {
     ? (db.prepare("SELECT * FROM leads WHERE tenant_id = ? ORDER BY ultima_msg_cliente_em DESC").all(tenantId) as Array<Record<string, unknown>>)
     : (db.prepare("SELECT * FROM leads ORDER BY ultima_msg_cliente_em DESC").all() as Array<Record<string, unknown>>);
   const msgStmt = db.prepare("SELECT * FROM messages WHERE lead_id = ? ORDER BY criado_em ASC, rowid ASC");
+  const iaStmt = db.prepare("SELECT id, proposta_json, estado, criado_em FROM ia_decisoes WHERE lead_id = ? ORDER BY criado_em DESC, rowid DESC LIMIT 1");
   return rows.map((r) => {
+    const ia = iaStmt.get(String(r.id)) as { id: string; proposta_json: string; estado: string; criado_em: string } | undefined;
+    // Chegou mensagem nova depois do texto pronto: ele não responde mais ao que a pessoa disse.
+    const vale = ia && (ia.estado === "sugerida" || ia.estado === "falhou") && ia.criado_em >= String(r.ultima_msg_cliente_em);
     const msgs = msgStmt.all(String(r.id)) as Array<Record<string, unknown>>;
     return {
       id: String(r.id),
@@ -1808,6 +1813,7 @@ export function listLeads(tenantId?: string | null): LeadItem[] {
       assumidoPorHumano: Boolean(r.assumido_por_humano),
       telefone: r.telefone ? String(r.telefone) : null,
       optOut: Boolean(r.opt_out),
+      sugestao: vale ? { ...(JSON.parse(ia.proposta_json) as SugestaoIa), id: ia.id, estado: ia.estado as SugestaoIa["estado"], criadoEm: ia.criado_em } : null,
       origemDado: r.origem_dado as LeadItem["origemDado"],
       mensagens: msgs.map((m) => ({
         id: String(m.id),

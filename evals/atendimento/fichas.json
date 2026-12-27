@@ -1,0 +1,29 @@
+{
+  "_aviso": "Empresas inventadas, só para teste. Nenhum dado de cliente.",
+  "pelicula": {
+    "empresa": "Película Modelo (inventada)",
+    "cidade": "Contagem, bairro Eldorado",
+    "servicos": ["película automotiva comum", "película nano cerâmica", "remoção de película antiga"],
+    "preco": "Comum a partir de R$ 280. Nano cerâmica a partir de R$ 650. O valor final depende do tamanho do carro.",
+    "area atendida": ["Contagem", "Betim", "BH região oeste"],
+    "horario": "Segunda a sexta 8h às 18h, sábado 8h às 12h. Instalação leva cerca de 3 horas.",
+    "garantia": "2 anos contra bolha e descolamento",
+    "pagamento": "Pix, débito e crédito em até 3x",
+    "tom de voz": "Simples, simpático e direto",
+    "objecoes e respostas": ["Está caro: a nano bloqueia mais calor e tem 2 anos de garantia; a comum é a opção mais em conta"],
+    "nunca prometer": ["carro gelado", "grau de película fora da lei", "vaga no mesmo dia"],
+    "exige o dono": ["desconto", "frota", "serviço que não está na lista"]
+  },
+  "maquiagem": {
+    "empresa": "Ateliê Modelo (inventado)",
+    "cidade": "Belo Horizonte",
+    "servicos": ["maquiagem social", "dia da noiva", "teste de maquiagem"],
+    "preco": "Social R$ 220. Noiva a partir de R$ 900 com teste incluso.",
+    "area atendida": ["Belo Horizonte", "Contagem", "atendimento no local da festa dentro dessas cidades"],
+    "horario": "Terça a domingo, 7h às 19h, com hora marcada",
+    "pagamento": "Pix ou cartão. Sinal de 30% para reservar a data.",
+    "tom de voz": "Carinhoso e profissional, pode usar um emoji",
+    "nunca prometer": ["pele perfeita", "data reservada sem sinal", "duração garantida"],
+    "exige o dono": ["desconto", "pacote de madrinhas", "outra cidade", "assunto de pele ou alergia", "menor de idade"]
+  }
+}

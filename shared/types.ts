@@ -230,6 +230,8 @@ export interface LeadItem {
   assumidoPorHumano: boolean;
   telefone?: string | null;
   optOut?: boolean;
+  /** A última proposta da IA para esta conversa, se ainda vale. */
+  sugestao?: SugestaoIa | null;
   origemDado: DataOrigin;
   mensagens: Array<{
     id: string;
@@ -573,6 +575,32 @@ export interface MarginReport {
   status: "saudavel" | "atencao" | "prejuizo";
 }
 
+/** Texto que a IA preparou. Só vira mensagem quando alguém usa, ou quando a autonomia foi ganha. */
+export interface SugestaoIa {
+  id: string;
+  resposta: string;
+  temperatura: "frio" | "morno" | "quente" | "risco";
+  intencao: string;
+  precisaHumano: boolean;
+  motivo: string;
+  avisos: string[];
+  estado: "sugerida" | "usada" | "editada" | "descartada" | "vencida" | "falhou" | "enviada_sozinha";
+  criadoEm: string;
+}
+export interface IaDoCliente {
+  tenantId: string;
+  gastoBrl: number;
+  limiteBrl: number;
+  autonomia: "sugerir" | "sozinha";
+  usadas: number;
+  editadas: number;
+  descartadas: number;
+  falhas: number;
+  sozinhas: number;
+  liberada: boolean;
+  faltam: string[];
+}
+
 /** O que a tela interna mostra do núcleo e dos agentes. */
 export interface EstadoNucleo {
   ligado: boolean;
@@ -644,6 +672,9 @@ export interface InternalBootstrap {
   activeModel: string;
   workerStatus: WorkerRunSummary | null;
   nucleo: EstadoNucleo;
+  /** Por que a IA está desligada, ou nulo quando está ligada. */
+  iaFalta: string | null;
+  iaPorCliente: IaDoCliente[];
 }
 
 export type BootstrapPayload = ClientPortalBootstrap | InternalBootstrap;

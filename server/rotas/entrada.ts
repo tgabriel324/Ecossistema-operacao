@@ -4,6 +4,7 @@ import { requireAuth, requirePermission, type AuthedRequest } from "../auth.ts";
 import { buildBootstrapForUser } from "../bootstrap.ts";
 import { iguais } from "../config.ts";
 import { getDb, listTenants, logAudit } from "../db.ts";
+import { despacharEventos } from "../nucleo.ts";
 import { rateLimit } from "../security.ts";
 import { assinaturaValida, guardarEventos, processarEvento, separarEventos, type Provider } from "../webhooks.ts";
 
@@ -33,6 +34,7 @@ export function rotasEntrada(app: Express): void {
     const { ids, repetidos } = guardarEventos(provider as Provider, eventos, corpo);
     // Já está guardado: a partir daqui a resposta é 200, e falha vira nova tentativa nossa.
     const resultados = ids.map(processarEvento);
+    void despacharEventos().catch((e) => console.error("Envio de eventos falhou:", e));
     res.json({ ok: true, recebidos: ids.length, repetidos, paraTentarDeNovo: resultados.filter((r) => r === "retry").length });
   });
 

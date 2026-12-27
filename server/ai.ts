@@ -1,58 +1,25 @@
-import { GoogleGenAI } from "@google/genai";
 import type { ClientBrain, ScriptTestCase, Tenant } from "../shared/types.ts";
+import { logAudit } from "./db.ts";
+import { exigirSaldo, lancarGasto } from "./ia/gasto.ts";
+import { emReais, ErroIa, executarIa, type Esforco, type Esquema } from "./ia/provedores.ts";
 
-export const ACTIVE_MODEL = "gemini-helium";
-
-let cachedClient: GoogleGenAI | null = null;
-
-export function isAiConfigured(): boolean {
-  return Boolean(process.env.GEMINI_API_KEY?.trim());
-}
-
-function getClient(): GoogleGenAI {
-  const apiKey = process.env.GEMINI_API_KEY?.trim();
-  if (!apiKey) {
-    throw new Error("GEMINI_API_KEY nao configurada. Configure a chave no painel Settings > Secrets para executar chamadas reais de IA.");
+/** Pede um JSON à IA escolhida. Sem cliente, o gasto é da própria Nyroh e fica na auditoria. */
+async function gerarJson<T>(params: { acao: string; tenant: Tenant | null; systemInstruction: string; prompt: string; schema: Esquema; esforco?: Esforco }): Promise<{ data: T; custoBrl: number }> {
+  const t = params.tenant;
+  const anotar = (uso: ErroIa["uso"]): number => {
+    if (t) return lancarGasto(t.id, params.acao, uso);
+    const custoBrl = emReais(uso.custoUsd);
+    logAudit({ tenantId: null, autorId: "sistema", autorNome: "IA", autorRole: "sistema", acao: "ia_uso_interno", entidade: "ia", entidadeId: params.acao, depois: { custoBrl }, motivo: params.acao });
+    return custoBrl;
+  };
+  if (t) exigirSaldo(t.id);
+  try {
+    const r = await executarIa({ sistema: params.systemInstruction, mensagem: params.prompt, formato: params.schema, esforco: params.esforco ?? "medium" });
+    return { data: r.saida as T, custoBrl: anotar(r.uso) };
+  } catch (e) {
+    if (e instanceof ErroIa) anotar(e.uso);
+    throw e;
   }
-  if (!cachedClient) {
-    cachedClient = new GoogleGenAI({
-      apiKey,
-      httpOptions: { headers: { "User-Agent": "aistudio-build" } },
-    });
-  }
-  return cachedClient;
-}
-
-export async function generateStructuredJson<T>(params: {
-  systemInstruction: string;
-  prompt: string;
-  schema: Record<string, unknown>;
-  thinkingLevel?: "low" | "medium" | "high";
-}): Promise<{ data: T; estimatedTokens: number; estimatedCostBrl: number }> {
-  const ai = getClient();
-  const interaction = await ai.interactions.create({
-    model: ACTIVE_MODEL,
-    system_instruction: params.systemInstruction,
-    input: params.prompt,
-    store: false,
-    generation_config: {
-      thinking_level: params.thinkingLevel ?? "low",
-    },
-    response_format: {
-      type: "text",
-      mime_type: "application/json",
-      schema: params.schema,
-    },
-  });
-
-  const text = interaction.output_text?.trim();
-  if (!text) {
-    throw new Error("A IA nao retornou conteudo estruturado valido.");
-  }
-  const data = JSON.parse(text) as T;
-  const approxTokens = Math.max(250, Math.round((params.prompt.length + text.length) / 3.5));
-  const approxCostBrl = Number(((approxTokens / 1000) * 0.008).toFixed(4));
-  return { data, estimatedTokens: approxTokens, estimatedCostBrl: approxCostBrl };
 }
 
 export function validateStructuredAiOutput<T extends Record<string, unknown>>(
@@ -80,10 +47,12 @@ export async function aiDiagnoseClient(
   brain: ClientBrain,
   siteChecks: Record<string, unknown>
 ) {
-  return generateStructuredJson<{
+  return gerarJson<{
     resumoExecutivo: string;
     roadmap: Array<{ prioridade: "alta" | "media" | "baixa"; acao: string; impacto: string; frente: string }>;
   }>({
+    acao: "Diagnóstico e plano",
+    tenant,
     systemInstruction:
       "Voce e um estrategista senior da Nyroh. Escreva em portugues direto, sem jargao, sem inventar metricas que nao estao nos dados recebidos. Foque em dinheiro, conversao local e rastreamento.",
     prompt: `Empresa: ${tenant.nome} (${tenant.nicho}, ${tenant.cidade}).
@@ -116,7 +85,7 @@ Retorne um resumo executivo curto e um roadmap de 3 a 5 acoes priorizadas.`,
 }
 
 export async function aiExtractBrain(rawNotes: string, tenant: Tenant) {
-  return generateStructuredJson<{
+  return gerarJson<{
     servicos: string[];
     faixaPreco: string;
     cidadesBairros: string[];
@@ -127,6 +96,8 @@ export async function aiExtractBrain(rawNotes: string, tenant: Tenant) {
     nuncaPrometer: string[];
     objecoesRespostas: Array<{ objecao: string; resposta: string }>;
   }>({
+    acao: "Ficha a partir das notas",
+    tenant,
     systemInstruction:
       "Extraia dados estruturados para o Cerebro do Cliente da Nyroh. Nunca invente numeros ou garantias ausentes nas notas do cliente.",
     prompt: `Empresa: ${tenant.nome} (${tenant.cidade}).\nNotas brutas do onboarding:\n${rawNotes}`,
@@ -159,7 +130,7 @@ export async function aiExtractBrain(rawNotes: string, tenant: Tenant) {
 }
 
 export async function aiGenerateSocialPack(tenant: Tenant, brain: ClientBrain) {
-  return generateStructuredJson<{
+  return gerarJson<{
     pecas: Array<{
       tipo: "reels_roteiro" | "carrossel" | "post";
       titulo: string;
@@ -167,6 +138,8 @@ export async function aiGenerateSocialPack(tenant: Tenant, brain: ClientBrain) {
       conteudo: string;
     }>;
   }>({
+    acao: "Lote de peças",
+    tenant,
     systemInstruction:
       "Crie 3 pecas de social media realistas para negocio local brasileiro usando SOMENTE fatos do Cerebro do Cliente. Nunca use promessas proibidas.",
     prompt: `Empresa: ${tenant.nome} (${tenant.cidade}).
@@ -198,11 +171,13 @@ Gere 1 roteiro de Reels de 45s (gravavel no celular), 1 carrossel de 5 slides e 
 }
 
 export async function aiGenerateSiteCopy(tenant: Tenant, brain: ClientBrain) {
-  return generateStructuredJson<{
+  return gerarJson<{
     titulo: string;
     resumo: string;
     conteudo: string;
   }>({
+    acao: "Texto do site",
+    tenant,
     systemInstruction:
       "Escreva estrutura de landing page local de alta conversao (H1, subheadline, 3 secoes curtas, FAQ, CTA WhatsApp). Proibido inventar numeros ou quebrar regras do Cerebro.",
     prompt: `Empresa: ${tenant.nome} (${tenant.cidade}).
@@ -224,7 +199,7 @@ Nunca prometer: ${brain.nuncaPrometer.join("; ")}.`,
 }
 
 export async function aiGenerateTrafficAds(tenant: Tenant, brain: ClientBrain) {
-  return generateStructuredJson<{
+  return gerarJson<{
     nomeCampanha: string;
     canal: "Meta Ads" | "Google Search";
     orcamentoDiarioSugeridoBrl: number;
@@ -233,6 +208,8 @@ export async function aiGenerateTrafficAds(tenant: Tenant, brain: ClientBrain) {
     palavrasNegativas: string[];
     justificativa: string;
   }>({
+    acao: "Rascunho de campanha",
+    tenant,
     systemInstruction:
       "Crie rascunho de campanha local pausada (nunca ativa sem aprovacao humana). Respeite todas as restricoes do Cerebro do Cliente.",
     prompt: `Empresa: ${tenant.nome} (${tenant.nicho}, ${tenant.cidade}).
@@ -255,45 +232,16 @@ Nunca prometer: ${brain.nuncaPrometer.join("; ")}.`,
   });
 }
 
-export async function aiDraftWhatsappReply(
-  tenant: Tenant,
-  brain: ClientBrain,
-  history: Array<{ autor: string; texto: string }>
-) {
-  return generateStructuredJson<{
-    resposta: string;
-    classificacao: "frio" | "morno" | "quente" | "risco";
-    precisaHumano: boolean;
-    motivo: string;
-  }>({
-    systemInstruction: `Voce e o gestor digital de atendimento de ${tenant.nome}.
-Tom: ${brain.tomDeVoz}.
-So pode responder sozinho: ${brain.podeResponderSozinho.join("; ")}.
-Exige aprovacao humana: ${brain.exigeAprovacao.join("; ")}.
-NUNCA prometa: ${brain.nuncaPrometer.join("; ")}.
-Seja honesto, nunca diga que e humano se perguntarem.`,
-    prompt: `Historico da conversa:\n${history.map((m) => `${m.autor}: ${m.texto}`).join("\n")}\nGere a proxima resposta curta e natural para WhatsApp.`,
-    schema: {
-      type: "object",
-      properties: {
-        resposta: { type: "string" },
-        classificacao: { type: "string", enum: ["frio", "morno", "quente", "risco"] },
-        precisaHumano: { type: "boolean" },
-        motivo: { type: "string" },
-      },
-      required: ["resposta", "classificacao", "precisaHumano", "motivo"],
-    },
-  });
-}
-
 export async function aiAutocreateScript(problema: string) {
-  return generateStructuredJson<{
+  return gerarJson<{
     nome: string;
     frente: string;
     descricao: string;
     codigo: string;
     testes: ScriptTestCase[];
   }>({
+    acao: "Script candidato",
+    tenant: null,
     systemInstruction: `Voce e o Arquiteto da Nyroh. Crie um script JavaScript PURO, curto (10-45 linhas), deterministico e SEM efeitos colaterais para rodar numa sandbox isolada.
 REGRAS CRITICAS:
 - Defina exatamente: function executar(entrada) { ... return { ok: true/false, ... }; }
@@ -301,7 +249,6 @@ REGRAS CRITICAS:
 - Retorne sempre um objeto JSON com chave booleana "ok".
 - Forneca 2 testes: 1 caso bom (esperadoOk: true) e 1 caso ruim (esperadoOk: false).`,
     prompt: `Tarefa mecanica repetida para transformar em script barato:\n${problema}`,
-    thinkingLevel: "medium",
     schema: {
       type: "object",
       properties: {

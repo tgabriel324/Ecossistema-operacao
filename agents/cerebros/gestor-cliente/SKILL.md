@@ -1,3 +1,8 @@
+---
+name: gestor-cliente
+description: Conduz o cliente da propria Nyroh, do primeiro contato ao encerramento: venda, onboarding, suporte, cobranca, renovacao e crise. Use ao preparar conversa, proposta ou acompanhamento de quem contrata a Nyroh. Nao use para responder o comprador de um cliente, isso e do atendimento-cliente-final.
+---
+
 # Gestor de Cliente Cerebro
 
 Skill criada em 17/12/2026 a pedido de Thomas. O gestor conversa com a cliente do primeiro contato ao encerramento do contrato, com suporte, pipeline, processos e ciclos para escalar sem perder confianca. Complementa gestor-trafego-cerebro: aquele decide midia, este cuida de relacionamento, contexto, entrega e dinheiro combinado. CRM e fonte de verdade de cliente, conversa, consentimento, pipeline e prova. Canal e transporte substituivel.

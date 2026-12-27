@@ -119,35 +119,65 @@ const AGENTE_NA_TELA: Record<string, string> = {
   "bibliotecario-distribuidor": "bibliotecario",
 };
 
-let fila: Promise<number> = Promise.resolve(0);
-let proxima: Promise<number> | null = null;
-/** Leva os eventos guardados ao núcleo, um por vez. Quem chama no meio de uma rodada ganha a próxima, não a que já leu a lista. */
-export function despacharEventos(): Promise<number> {
-  proxima ??= fila = fila
+type Via = "nucleo" | "app";
+const filas: Record<Via, { ultima: Promise<number>; proxima: Promise<number> | null }> = {
+  nucleo: { ultima: Promise.resolve(0), proxima: null },
+  app: { ultima: Promise.resolve(0), proxima: null },
+};
+function despachar(via: Via): Promise<number> {
+  const f = filas[via];
+  // Quem chama no meio de uma rodada ganha a próxima, não a que já leu a lista.
+  f.proxima ??= f.ultima = f.ultima
     .catch(() => 0)
     .then(() => {
-      proxima = null;
-      return rodada();
+      f.proxima = null;
+      return via === "nucleo" ? rodadaNucleo() : rodadaApp();
     });
-  return proxima;
+  return f.proxima;
+}
+export const despacharNucleo = () => despachar("nucleo");
+/** Leva os eventos ao núcleo e, em outra fila, resolve os que são do próprio app. */
+export async function despacharEventos(): Promise<number> {
+  const [a, b] = await Promise.all([despachar("nucleo"), despachar("app")]);
+  return a + b;
 }
 
-async function rodada(): Promise<number> {
+function pendentes(via: Via, limite: number): Evento[] {
+  const tipos = [...locais.keys()];
+  return getDb()
+    .prepare(
+      `SELECT id, tipo, tenant_id, payload_json, tentativas FROM eventos_saida WHERE status = 'pendente' AND proxima_tentativa_em <= ?
+       AND tipo ${via === "app" ? "" : "NOT "}IN (${tipos.map(() => "?").join(", ")}) ORDER BY criado_em, rowid LIMIT ?`
+    )
+    .all(new Date().toISOString(), ...tipos, limite) as unknown as Evento[];
+}
+
+/** Quatro conversas por vez: resposta em até 5 minutos mesmo com fila. */
+async function rodadaApp(): Promise<number> {
   const db = getDb();
-  const lote = db
-    .prepare("SELECT id, tipo, tenant_id, payload_json, tentativas FROM eventos_saida WHERE status = 'pendente' AND proxima_tentativa_em <= ? ORDER BY criado_em, rowid LIMIT 50")
-    .all(new Date().toISOString()) as unknown as Evento[];
+  const lote = pendentes("app", 40);
+  const trabalhar = async () => {
+    for (let ev = lote.shift(); ev; ev = lote.shift()) {
+      try {
+        concluir(db, ev.id, await locais.get(ev.tipo)!(ev.tenant_id || "", JSON.parse(ev.payload_json) as Record<string, unknown>));
+      } catch (e) {
+        falhar(db, ev, e);
+      }
+    }
+  };
+  const total = lote.length;
+  await Promise.all([trabalhar(), trabalhar(), trabalhar(), trabalhar()]);
+  return total;
+}
+
+async function rodadaNucleo(): Promise<number> {
+  const db = getDb();
+  const lote = pendentes("nucleo", 50);
   let feitos = 0;
   let semNucleo = !nucleoConfigurado();
   for (const ev of lote) {
     const payload = JSON.parse(ev.payload_json) as Record<string, unknown>;
-    const local = locais.get(ev.tipo);
     try {
-      if (local) {
-        concluir(db, ev.id, await local(ev.tenant_id || "", payload));
-        feitos += 1;
-        continue;
-      }
       if (ev.tipo === "aprovacao.decidida" && (!payload.nucleoId || payload.escopo !== "interno")) {
         concluir(db, ev.id, { local: "decisão guardada" });
         continue;
@@ -178,15 +208,18 @@ async function rodada(): Promise<number> {
         db.prepare("UPDATE eventos_saida SET proxima_tentativa_em = ?, erro = ? WHERE id = ?").run(daqui(60), e.message, ev.id);
         continue;
       }
-      const erro = e instanceof Error ? e.message : String(e);
-      const tentativas = ev.tentativas + 1;
-      const definitivo = (e instanceof NucleoRecusou && e.status < 500) || tentativas >= MAX_TENTATIVAS;
-      db.prepare("UPDATE eventos_saida SET status = ?, tentativas = ?, proxima_tentativa_em = ?, erro = ? WHERE id = ?").run(
-        definitivo ? "parado" : "pendente", tentativas, daqui(Math.min(3600, 30 * 2 ** tentativas)), erro.slice(0, 500), ev.id
-      );
+      falhar(db, ev, e);
     }
   }
   return feitos;
+}
+
+function falhar(db: DatabaseSync, ev: Evento, e: unknown): void {
+  const tentativas = ev.tentativas + 1;
+  const definitivo = (e instanceof NucleoRecusou && e.status < 500) || tentativas >= MAX_TENTATIVAS;
+  db.prepare("UPDATE eventos_saida SET status = ?, tentativas = ?, proxima_tentativa_em = ?, erro = ? WHERE id = ?").run(
+    definitivo ? "parado" : "pendente", tentativas, daqui(Math.min(3600, 30 * 2 ** tentativas)), (e instanceof Error ? e.message : String(e)).slice(0, 500), ev.id
+  );
 }
 
 function daqui(segundos: number): string {

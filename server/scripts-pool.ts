@@ -256,19 +256,25 @@ export function runDedupFila(params: {
 }
 
 /** Script 6: auditor-qualidade-guardiao (0 token) — validates deliverables against Client Brain guardrails */
-export function runAuditorGuardiao(texto: string, brain: ClientBrain): Record<string, unknown> {
+/** Vale para peça, site e conversa. */
+export function promessasProibidas(texto: string, brain: ClientBrain): string[] {
   const lower = texto.toLowerCase();
   const avisos: string[] = [];
-
   for (const proibida of brain.nuncaPrometer) {
     const chave = proibida.toLowerCase().trim();
     if (chave.length >= 6 && lower.includes(chave.slice(0, Math.min(chave.length, 24)))) {
-      avisos.push(`Possivel promessa proibida pelo Cerebro: "${proibida}"`);
+      avisos.push(`Possível promessa proibida pela ficha: "${proibida}"`);
     }
   }
   if (/resultado\s+garantido|lucro\s+garantido|100%\s+garantido/i.test(texto)) {
     avisos.push("Promessa absoluta detectada ('garantido'). Revisar com prova real.");
   }
+  return avisos;
+}
+
+export function runAuditorGuardiao(texto: string, brain: ClientBrain): Record<string, unknown> {
+  const avisos = promessasProibidas(texto, brain);
+
   if (!/(whatsapp|orcamento|orçamento|agend|consult|contato)/i.test(texto)) {
     avisos.push("Falta chamada clara para acao (WhatsApp / orcamento / agenda).");
   }

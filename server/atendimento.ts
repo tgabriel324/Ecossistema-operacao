@@ -97,7 +97,8 @@ export async function responderLead(user: UserAccount, leadId: string, texto: st
     tx.prepare("INSERT INTO messages (id, lead_id, tenant_id, autor, texto, hora, external_id, criado_em, envio) VALUES (?, ?, ?, ?, ?, ?, NULL, ?, 'enviando')").run(
       id, leadId, lead.tenant_id, deIa ? "agente" : "humano", texto, horaSP(agora), agora.toISOString()
     );
-    tx.prepare("UPDATE leads SET assumido_por_humano = 1, responsavel = ? WHERE id = ?").run(user.nome, leadId);
+    // Só uma pessoa assume a conversa. Resposta automática não tira o contato da fila.
+    if (user.role !== "sistema") tx.prepare("UPDATE leads SET assumido_por_humano = 1, responsavel = ? WHERE id = ?").run(user.nome, leadId);
   });
   const canal = db.prepare("SELECT conta_externa FROM canais_tenant WHERE provider = 'whatsapp' AND tenant_id = ? LIMIT 1").get(lead.tenant_id) as { conta_externa: string } | undefined;
   const r = await enviarTexto(canal?.conta_externa ?? null, lead.telefone, texto);

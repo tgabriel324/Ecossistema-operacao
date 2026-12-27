@@ -1,13 +1,14 @@
 import type express from "express";
 import type { BootstrapPayload, ClientPortalBootstrap, InternalBootstrap, Tenant, TenantCliente, UserAccount } from "../shared/types.ts";
-import { ACTIVE_MODEL, isAiConfigured } from "./ai.ts";
 import { getAuthSession } from "./auth.ts";
+import { iaDoCliente } from "./cerebro.ts";
 import {
   computeAllMargins, getOrganization, listAgents, listApprovals, listAuditLogs, listCampaigns, listClientBrains,
   listContentAssets, listContracts, listCostLedger, listDiagnoses, listFiles, listLeads, listLosses, listMasterChecklist,
   listNicheBrains, listNotifications, listPayments, listQueueJobs, listQuotes, listReviews, listSales, listScripts,
   listSitePages, listSupportTickets, listTenants, listUsersPublic, listVariablesHistory, listWebhookEvents, listWorkOrders,
 } from "./db.ts";
+import { estadoIa } from "./ia/provedores.ts";
 import { listIntegrationsStatus } from "./integrations.ts";
 import { estadoParaTela } from "./nucleo.ts";
 import { isClientRole } from "./security.ts";
@@ -31,7 +32,7 @@ function bootstrapVitor(auth: InternalBootstrap["auth"]): InternalBootstrap {
     reviews: [], approvals: [], files: [], auditLogs: [], costLedger: [], supportTickets: [], notifications: [],
     variablesHistory: [], diagnoses: [], webhookEvents: [], masterChecklist: [], marginReports: [],
     aiConfigured: false, activeModel: "", workerStatus: null,
-    nucleo: { ligado: false, pendentes: 0, parados: [], decisoes: [] },
+    nucleo: { ligado: false, pendentes: 0, parados: [], decisoes: [] }, iaFalta: null, iaPorCliente: [],
   };
 }
 
@@ -64,7 +65,7 @@ export function buildBootstrapForUser(req: express.Request, user: UserAccount): 
       diagnoses: listDiagnoses(tid),
       integrations: listIntegrationsStatus(tid),
       notifications: listNotifications(tid, [user.role, "cliente"]),
-      aiConfigured: isAiConfigured(),
+      aiConfigured: estadoIa().configurada,
     };
     return payload;
   }
@@ -108,10 +109,12 @@ export function buildBootstrapForUser(req: express.Request, user: UserAccount): 
     webhookEvents: showAudit ? listWebhookEvents(40) : [],
     masterChecklist: listMasterChecklist(),
     marginReports: showFinance ? computeAllMargins() : [],
-    aiConfigured: isAiConfigured(),
-    activeModel: ACTIVE_MODEL,
+    aiConfigured: estadoIa().configurada,
+    activeModel: estadoIa().modelo,
     workerStatus: getLastWorkerStatus(),
     nucleo: estadoParaTela(),
+    iaFalta: estadoIa().falta,
+    iaPorCliente: showFinance ? listTenants().map((t) => iaDoCliente(t.id)) : [],
   };
   return payload;
 }
