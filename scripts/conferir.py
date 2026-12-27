@@ -27,6 +27,7 @@ GRUPOS = {
     "casa": [
         ("segredos no codigo", [PY, "scripts/scan_secrets.py"], "."),
         ("estrutura", [PY, "scripts/smoke.py"], "."),
+        ("integracao", [PY, "scripts/verify_integracao_nyroh.py"], "."),
         ("procedencia", [PY, "scripts/verify_manifest.py"], "."),
     ],
     "nucleo": [

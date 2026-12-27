@@ -3,6 +3,7 @@ import type { WorkerRunSummary } from "../shared/types.ts";
 import { getDb, logAudit, runInTransaction } from "./db.ts";
 import { atualizarGastos } from "./canais/anuncios.ts";
 import { despacharEventos } from "./nucleo.ts";
+import { etapaCobranca } from "./nyroh-integracao.ts";
 import { fecharMesPassado, procurarRepeticoes } from "./relatorio.ts";
 import { registrarEvento } from "./saida.ts";
 import { eventosParaTentarDeNovo, MAX_TENTATIVAS, processarEvento } from "./webhooks.ts";
@@ -56,6 +57,8 @@ export function runWorkerTick(motivo = "agendado"): WorkerRunSummary {
     });
     pagamentosMarcadosAtrasados += 1;
 
+    const diasAtraso = Math.floor((now.getTime() - new Date(pay.vencimento_em).getTime()) / 86400000);
+    const etapa = etapaCobranca(diasAtraso);
     const dedupKey = `billing-overdue:${pay.id}`;
     const existingJob = db.prepare("SELECT id FROM queue_jobs WHERE dedup_key = ?").get(dedupKey);
     if (!existingJob) {
@@ -64,12 +67,13 @@ export function runWorkerTick(motivo = "agendado"): WorkerRunSummary {
           id, tenant_id, dedup_key, tipo, frente, agente_id, titulo, dono, prazo,
           fogo, bloqueio, prova, proximo_passo, escalonamento, tentativas, max_tentativas,
           status, criado_em, atualizado_em
-        ) VALUES (?, ?, ?, 'cobranca_atraso', 'Financeiro', 'financeiro-cobranca', ?, 'Thomas / Raphael', 'Hoje', 1, 'Pagamento vencido', NULL, 'Enviar lembrete cordial e checar comprovante', 'Escalar para Thomas após 5 dias', 1, 3, 'pending', ?, ?)`
+        ) VALUES (?, ?, ?, 'cobranca_atraso', 'Financeiro', 'financeiro-cobranca', ?, 'Thomas / Raphael', 'Hoje', 1, 'Pagamento vencido', NULL, 'Enviar lembrete cordial e checar comprovante', ?, 1, 3, 'pending', ?, ?)`
       ).run(
         makeId("job"),
         pay.tenant_id,
         dedupKey,
         `Pagamento atrasado (${pay.competencia} · R$ ${Number(pay.valor_brl).toFixed(0)})`,
+        etapa === "escalar_thomas" ? "Thomas, régua acima de 15 dias" : `Régua de cobrança: ${etapa}`,
         nowIso,
         nowIso
       );

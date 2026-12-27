@@ -64,5 +64,6 @@ Tudo vem desligado. Cada bloco do `.env.example` diz o que preencher. Depois, na
 6. [Estado e cobertura](docs/ESTADO-E-COBERTURA.md): o que está pronto, parcial e não feito
 7. [O que falta trazer da máquina antiga](docs/ARQUIVOS-QUE-FALTAM.md)
 8. [Arquivo histórico](archive/README.md)
+9. [Integração do roadmap](docs/INTEGRACAO-NYROH-ROADMAP.md): os 18 itens, peça por peça
 
 Arquivo importado que mudar precisa de motivo: `python scripts/verify_manifest.py --registrar "motivo"`.

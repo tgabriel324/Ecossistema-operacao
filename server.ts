@@ -85,6 +85,8 @@ import {
 } from "./server/scripts-pool.ts";
 import { resolveUploadPath, saveValidatedUpload } from "./server/uploads.ts";
 import { getLastWorkerStatus, runWorkerTick, startBackgroundWorker } from "./server/worker.ts";
+import { FONTE_UNICA } from "./shared/nyroh-fonte-unica.ts";
+import { placarDinheiro, resumoIntegracaoNyroh } from "./server/nyroh-integracao.ts";
 import type { BootstrapPayload, ClientPortalBootstrap, InternalBootstrap, NicheId, RoleId, ScriptTestCase, UserAccount } from "./shared/types.ts";
 
 export const app = express();
@@ -150,6 +152,25 @@ const aiLimiter = rateLimit({ keyPrefix: "ai", max: 15, windowMs: 60_000 });
 const scriptLimiter = rateLimit({ keyPrefix: "script", max: 40, windowMs: 60_000 });
 
 // --- PROTECTED Bootstrap (strictly RBAC & tenant scoped!) ---
+// Fonte única Nyroh, leitura interna autenticada, sem dado de cliente.
+app.get("/api/nyroh/fonte-unica", requireAuth, (req, res) => {
+  if (isClientRole(userOf(req).role)) {
+    res.status(403).json({ error: "Apenas a equipe interna Nyroh." });
+    return;
+  }
+  const pagamentos = listPayments();
+  const placar = placarDinheiro({
+    gastoCentavos: Math.round(listCostLedger().reduce((s, c) => s + Number(c.custoBrl || 0), 0) * 100),
+    conversas: listLeads().length,
+    conversasQualificadas: listLeads().filter((l) => l.status === "quente").length,
+    orcamentos: listQuotes().length,
+    vendas: listSales().length,
+    receitaCentavos: Math.round(pagamentos.filter((p) => p.status === "pago").reduce((s, p) => s + Number(p.valorBrl || 0), 0) * 100),
+    inadimplenciaCentavos: Math.round(pagamentos.filter((p) => p.status === "atrasado").reduce((s, p) => s + Number(p.valorBrl || 0), 0) * 100),
+  });
+  res.json({ ok: true, fonte: FONTE_UNICA, integracao: resumoIntegracaoNyroh(), placar });
+});
+
 app.get("/api/bootstrap", requireAuth, (req, res) => {
   const user = userOf(req);
   res.json(buildBootstrapForUser(req, user));

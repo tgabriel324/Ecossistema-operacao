@@ -20,7 +20,7 @@
     "lint": "tsc --noEmit",
     "conferir": "python scripts/conferir.py",
     "test": "npm run test:banco && npm run test:servidor && npm run test:ia",
-    "test:banco": "tsx tests/qa.ts",
+    "test:banco": "tsx tests/qa.ts && tsx tests/nyroh-integracao-qa.ts",
     "test:servidor": "tsx tests/http.ts",
     "test:ia": "tsx tests/ia.ts"
   },

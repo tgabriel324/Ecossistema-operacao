@@ -20,6 +20,7 @@ Atualizado em 27/12/2026. Parcial nunca é tratado como pronto. A mesma lista ap
 | Integrações | Google Meu Negócio, publicação de site e DataStorm | nao | Ainda sem código | Thomas |
 | Repositório | Um comando confere tudo e o CI usa o mesmo | sim | scripts/conferir.py |  |
 | Repositório | Repositório do GitHub privado | nao | Configuração na conta do GitHub | Thomas |
+| Integração | Os 18 itens do roadmap ligados ao app, com ponte de decisão, trava e teste | parcial | docs/INTEGRACAO-NYROH-ROADMAP.md; vigia, tráfego e retenção da ponte ainda não são chamados pelo app | Thomas |
 | Prova | Auditoria por outra pessoa com um cliente real | nao | Falta um cliente piloto | Thomas / Raphael |
 
 ## Regras

@@ -38,6 +38,7 @@ import type {
 } from "../shared/types.ts";
 import { ROLE_PERMISSIONS } from "./security.ts";
 import { runCalculadoraMargem } from "./scripts-pool.ts";
+import { FONTE_UNICA } from "../shared/nyroh-fonte-unica.ts";
 
 export function getEnvMode(): "demo" | "production" {
   // Falha fechada: demonstração só existe quando pedida de propósito.
@@ -885,7 +886,7 @@ function seedIfNeeded(db: DatabaseSync): void {
 
   db.prepare(
     "INSERT INTO organizations (id, nome, modo, plano_entrada_brl, downsell_brl, criado_em) VALUES (?, ?, ?, ?, ?, ?)"
-  ).run("nyroh-org", "Nyroh Operação de Demanda", mode, 1000, 380, now);
+  ).run("nyroh-org", "Nyroh Operação de Demanda", mode, FONTE_UNICA.ofertaCentavos / 100, FONTE_UNICA.downsellCentavos / 100, now);
 
   // Seed 17 Agents in both demo and production modes (structural catalog)
   const agentsSeed: AgentItem[] = [

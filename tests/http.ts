@@ -334,6 +334,13 @@ await teste("Crise e acesso conectado chegam aos agentes; nenhum evento fica par
   const venda = linha("SELECT payload_json p, resultado_json r FROM eventos_saida WHERE tipo = 'venda.registrada'");
   assert.deepEqual(JSON.parse(String(venda.r)).decisoes.map((d: Json) => d.agente).sort(), ["dados-aprendizado", "reputacao"]);
   assert.ok(!String(venda.p).includes("5531998887777"));
+  // O espelho em TypeScript não pode divergir do preço que o núcleo guarda.
+  const { FONTE_UNICA } = await import("../shared/nyroh-fonte-unica.ts");
+  const { lerFonte } = await import("../server/nucleo.ts");
+  const nucleo = await lerFonte();
+  assert.deepEqual([FONTE_UNICA.ofertaCentavos, FONTE_UNICA.downsellCentavos], [nucleo.mensal_centavos, nucleo.unico_centavos]);
+  assert.equal((await chama("GET", "/api/nyroh/fonte-unica", undefined, dono)).s, 403);
+  assert.equal((await chama("GET", "/api/nyroh/fonte-unica", undefined, thomas)).j.fonte.ofertaCentavos, 100_000);
   const { j } = await chama("GET", "/api/bootstrap", undefined, thomas);
   assert.ok(j.nucleo.ligado && j.nucleo.decisoes.length > 3);
   assert.ok(j.agents.find((a: Json) => a.id === "suporte-sucesso").execucoes >= 1);
