@@ -16,7 +16,11 @@ Dinheiro executavel, nao texto solto:
 Evento desconhecido e dado invalido falham fechados.
 """
 REGRAS = {'cliente.fechou': {'acao': 'fechar_negocio', 'decisao': 'gerar_contrato_e_cobranca_para_aprovacao', 'emite': [], 'wake': True}, 'pagamento.venceu': {'decisao': 'preparar_lembrete_de_cobranca', 'emite': ['inadimplencia.alerta'], 'wake': True}}
-DESTINOS = {'agente.solicitado': 'arquiteto', 'erro.repetido': 'arquiteto', 'entrega.para_auditar': 'auditor-guardiao', 'cliente.onboarding_concluido': 'producao-premium', 'criativo.aprovado': 'gestor-trafego', 'lead.qualificado': 'gestor-cliente', 'cliente.respondeu': 'gestor-cliente', 'cliente.fechou': 'financeiro-cobranca', 'objecao.repetida': 'funil-oferta', 'mercado.sinal': 'funil-oferta', 'site.publicado': 'reputacao', 'avaliacao.nova': 'reputacao', 'pagamento.venceu': 'financeiro-cobranca', 'pagamento.confirmado': 'suporte-sucesso', 'cliente.insatisfeito': 'suporte-sucesso', 'lead.quente': 'dados-aprendizado', 'risco.cancelamento': 'dados-aprendizado', 'prova.nova': 'dados-aprendizado', 'agente.criado': 'operacao-fila', 'entrega.reprovada': 'operacao-fila', 'gasto.sem_conversao': 'operacao-fila'}
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "nucleo"))
+from rotas import DESTINOS  # noqa: E402,F401  rota unica do ecossistema
 
 VALOR_ASSINATURA = 1000.0
 VALOR_DOWNSELL = 380.0
@@ -142,6 +146,3 @@ def decidir(evento):
     if tipo == "cliente.fechou":
         return _cliente_fechou(payload)
     return _pagamento_venceu(payload)
-
-# DESTINOS_EXTRA_ECOSSISTEMA, coordenador unifica destinos
-DESTINOS.update({'reputacao.alerta': 'suporte-sucesso', 'inadimplencia.alerta': 'operacao-fila', 'renovacao.pronta': 'gestor-cliente', 'tarefa.atribuida': 'operacao-fila', 'entrega.aprovada': 'reputacao', 'fogo.alerta': 'operacao-fila', 'script.promovido': 'operacao-fila', 'agente.criado': 'operacao-fila', 'aprendizado.promovido': 'funil-oferta', 'oferta.atualizada': 'gestor-cliente', 'acesso.pendente': 'operacao-fila', 'lead.quente': 'dados-aprendizado', 'risco.cancelamento': 'dados-aprendizado', 'prova.nova': 'dados-aprendizado', 'mercado.sinal': 'funil-oferta', 'criativo.aprovado': 'gestor-trafego', 'pagamento.confirmado': 'suporte-sucesso', 'entrega.reprovada': 'operacao-fila', 'gasto.sem_conversao': 'operacao-fila', 'objecao.repetida': 'funil-oferta'})

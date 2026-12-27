@@ -28,9 +28,7 @@
     },
     "site.publicado": {
       "decisao": "arrumar_google_e_pedir_avaliacao_real",
-      "emite": [
-        "prova.nova"
-      ],
+      "emite": [],
       "wake": false
     }
   }

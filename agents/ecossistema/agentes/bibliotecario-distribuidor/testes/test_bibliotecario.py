@@ -23,6 +23,23 @@ def _boa():
                       .read_text(encoding="utf-8"))
 
 
+def _registro_exemplo():
+    """Registro do auditor so para a peca de exemplo, fora da casa real.
+    O registro de verdade pertence ao auditor e nao se inventa aqui."""
+    m = _boa()
+    caminho = Path(tempfile.mkdtemp(prefix="nyroh-registro-")) / "provas.jsonl"
+    caminho.write_text(json.dumps({
+        "peca_id": m["id"], "versao": m["versao"],
+        "hash_conteudo": m["hash_conteudo"], "auditor": m["auditor"],
+        "resultado": "aprovado", "exemplo": True,
+        "evidencia_hash": m["auditoria"]["evidencia_hash"]}) + "\n",
+        encoding="utf-8")
+    return caminho
+
+
+distribuidor.REGISTRO_AUDITOR = _registro_exemplo()
+
+
 
 def _base_vinculada(manifesto, tmp):
     """Base temporaria com prova vinculada a id, versao, hash e
@@ -46,7 +63,7 @@ def _base_vinculada(manifesto, tmp):
         texto = (f"peca {manifesto['id']} versao {manifesto['versao']} "
                  f"hash_conteudo {manifesto['hash_conteudo']} "
                  f"auditor {manifesto['auditor']} {rotulo} aprovado\n")
-        (base / arquivo).write_text(texto, encoding="utf-8")
+        (base / arquivo).write_bytes(texto.encode())
         manifesto[campo] = {
             "resultado": "aprovado", "evidencia": arquivo,
             "evidencia_hash": hashlib.sha256(texto.encode()).hexdigest()}
@@ -184,7 +201,8 @@ def test_evento_conhecido_grava_e_desconhecido_falha_fechada():
         assert resultado["decisao"] == \
             "peca_exemplo_distribuida_com_guardiao"
         assert resultado["wake"] is False
-        assert resultado["emitidos"][0]["destino"] == "operacao-fila"
+        assert {e["destino"] for e in resultado["emitidos"]} == \
+            {"auditor-guardiao", "operacao-fila"}
         ruim = agente.processar(
             {"id": "t2", "tipo": "desconhecido.total",
              "cliente_id": "exemplo", "payload": {}}, nucleo,
@@ -518,7 +536,7 @@ def test_auditoria_prova_negada_mesmo_arquivo_print_branco_auditor():
                                ("auditoria.txt", "auditoria")):
             texto = (base / arquivo).read_text(encoding="utf-8")
             texto = texto.replace("aprovado", "nao aprovado")
-            (base / arquivo).write_text(texto, encoding="utf-8")
+            (base / arquivo).write_bytes(texto.encode())
             peca[campo]["evidencia_hash"] = hashlib.sha256(
                 texto.encode()).hexdigest()
         dist = distribuidor.Distribuidor(Path(tmp) / "b.db",
@@ -628,7 +646,7 @@ def test_auditoria3_aprovacao_thomas_nao_bloqueia_por_substring():
             texto = (f"peca {peca['id']} versao {peca['versao']} "
                      f"hash_conteudo {peca['hash_conteudo']} "
                      f"auditor {peca['auditor']} {rotulo} aprovado\n")
-            (base / arquivo).write_text(texto, encoding="utf-8")
+            (base / arquivo).write_bytes(texto.encode())
             peca[campo] = {"resultado": "aprovado", "evidencia": arquivo,
                            "evidencia_hash": hashlib.sha256(
                                texto.encode()).hexdigest()}

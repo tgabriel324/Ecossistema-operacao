@@ -1,7 +1,8 @@
 {
   "acao_front": "Guiar acessos do cliente",
   "consome": [
-    "cliente.fechou"
+    "cliente.fechou",
+    "acesso.atualizado"
   ],
   "emite": [
     "cliente.onboarding_concluido",
@@ -26,6 +27,11 @@
         "acesso.pendente"
       ],
       "wake": true
+    },
+    "acesso.atualizado": {
+      "decisao": "conferir_acessos_e_dizer_o_que_falta",
+      "emite": [],
+      "wake": false
     }
   }
 }

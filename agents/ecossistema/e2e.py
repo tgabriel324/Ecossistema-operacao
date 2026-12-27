@@ -1,107 +1,91 @@
 #!/usr/bin/env python3
-"""Prova local ponta a ponta do ecossistema, fixture marcada exemplo.
+"""Prova local ponta a ponta do ecossistema, dados marcados exemplo.
 
-Cliente exemplo de pelicula assina R$ 1.000. Evento anda de casa em
-casa pelo nucleo: fechamento aprovado, onboarding, producao, auditor,
-trafego bloqueado sem aprovacao de gasto, lead, cliente, dados,
-financeiro, suporte, reputacao, funil, operacao e arquiteto.
-Nada real e gasto, enviado, apagado ou fechado.
+Aqui so entram os fatos que o app publica. Quem acorda quem sai da rota
+unica: nenhum passo entre casas e feito a mao. Nada real e gasto,
+enviado, apagado ou fechado.
 """
-import importlib.util
 import json
 import sys
 import tempfile
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parent
-sys.path.insert(0, str(RAIZ / "nucleo"))
-from nucleo import Nucleo  # noqa: E402
+sys.path.insert(0, str(RAIZ.parents[1] / "services" / "nucleo"))
+from servidor import Servico  # noqa: E402
 
-
-def carregar_agente(agente_id):
-    casa = RAIZ / "agentes" / agente_id
-    for caminho in [str(RAIZ / "nucleo"), str(casa / "app")]:
-        if caminho not in sys.path:
-            sys.path.insert(0, caminho)
-    for modulo in ["regras", "agente"]:
-        sys.modules.pop(modulo, None)
-    spec = importlib.util.spec_from_file_location(
-        f"agente_{agente_id}", casa / "app" / "agente.py")
-    mod = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(mod)
-    return mod
+CLIENTE = "cliente-exemplo"
+ATIVOS = ("dominio", "google", "bm_meta", "pagina_instagram", "whatsapp",
+          "conta_anuncio", "pixel_tag")
 
 
 def rodar():
-    tmp = tempfile.mkdtemp(prefix="nyroh-e2e-")
-    nucleo = Nucleo(Path(tmp) / "nucleo.db")
-    nucleo.registrar_cliente("cliente-exemplo", "Pelicula Exemplo BH",
-                             {"exemplo": True, "nicho": "pelicula"})
-    nucleo.registrar_contrato("contrato-exemplo", "cliente-exemplo",
-                              "assinatura-1000", 1000.0)
+    with tempfile.TemporaryDirectory(prefix="nyroh-e2e-",
+                                     ignore_cleanup_errors=True) as tmp:
+        servico = Servico(tmp)
+        try:
+            return _historia(servico)
+        finally:
+            servico.nucleo.fechar()
+
+
+def _historia(servico):
     trilha = []
 
-    def passo(agente_id, tipo, payload=None):
-        evento = {"id": f"e2e-{len(trilha)}-{tipo}", "tipo": tipo,
-                  "cliente_id": "cliente-exemplo", "payload": payload or {}}
-        resultado = carregar_agente(agente_id).processar(evento, nucleo)
-        trilha.append({"agente": agente_id, "evento": tipo,
-                       "decisao": resultado["decisao"],
-                       "emite": [e["tipo"] for e in resultado.get("emitidos", [])]})
-        return resultado
+    def fato(tipo, payload):
+        r = servico.eventos({"eventos": [{
+            "id": f"e2e-{len(trilha)}", "tipo": tipo, "cliente_id": CLIENTE,
+            "payload": {**payload, "exemplo": True}}]})
+        trilha.append({"fato": tipo, "casas": [
+            [d["agente"], d["tipo"], d["decisao"]] for d in r["decisoes"]]})
+        return r
 
-    # Fechamento sem aprovacao bloqueia. Com sim do Thomas, libera.
-    bloqueado = passo("financeiro-cobranca", "cliente.fechou")
-    assert bloqueado["decisao"] == "bloqueado_aguardando_aprovacao_thomas"
-    aprovacao = bloqueado["aprovacao_id"]
-    nucleo.decidir_aprovacao(aprovacao, True, "thomas")
-    passo("financeiro-cobranca", "cliente.fechou",
-          {"aprovacao_id": aprovacao})
-    passo("gestor-onboarding", "cliente.fechou")
-    passo("gestor-onboarding", "cliente.onboarding_concluido") \
-        if False else None
-    passo("producao-premium", "cliente.onboarding_concluido")
-    passo("auditor-guardiao", "entrega.para_auditar", {"entrega": {
-        "construtor": "producao-premium", "auditor": "auditor-guardiao",
-        "print": {"presente": True, "comparado_com_referencia": True},
-        "imagens": [{"carregou": True, "real": True}],
-        "textos_visiveis": ["Exemplo marcado como exemplo"],
-        "exemplo_marcado": True, "dado_gravado_e_relido": True,
-        "prova_no_lugar_real": True,
-        "matriz": [{"item": "casa", "status": "sim",
-                    "evidencia": "teste local exemplo"},
-                   {"item": "piloto real", "status": "decisao_externa",
-                    "dono": "Thomas"}]}})
-    # Gasto sem aprovacao bloqueia no trafego.
-    gasto = passo("gestor-trafego", "criativo.aprovado", {"tracking_ok": True, "evento_otimizacao": "contato_qualificado", "teto_teste": 300, "custo_maximo_contato_qualificado": 50})
-    assert gasto["decisao"] == "bloqueado_aguardando_aprovacao_thomas"
-    passo("gestor-cliente", "lead.qualificado")
-    passo("dados-aprendizado", "lead.quente", {"nicho": "pelicula", "cidade": "Belo Horizonte", "oferta": "assinatura-1000", "origem": "google", "objecao": "preco", "qualidade": "qualificado"})
-    passo("financeiro-cobranca", "pagamento.venceu")
-    passo("suporte-sucesso", "cliente.insatisfeito")
-    passo("reputacao", "site.publicado")
-    passo("funil-oferta", "objecao.repetida", {"objecao": "achei caro", "repeticoes": 5, "prova_disponivel": True, "nicho": "pelicula"})
-    passo("operacao-fila", "entrega.reprovada")
-    manifesto_peca = json.loads(
-        (RAIZ / "agentes" / "bibliotecario-distribuidor" /
-         "pecas-exemplo" / "peca-boa.json").read_text(encoding="utf-8"))
-    resultado_peca = passo(
-        "bibliotecario-distribuidor", "peca.nova",
-        {"manifesto": manifesto_peca,
-         "base": str(RAIZ / "agentes" / "bibliotecario-distribuidor" /
-                     "pecas-exemplo")})
-    assert resultado_peca["decisao"] in (
-        "peca_distribuida_com_guardiao",
-        "peca_exemplo_distribuida_com_guardiao"), resultado_peca
-    passo("arquiteto", "erro.repetido", {"erro": "nome arquivo vazando", "ocorrencias": 4, "padrao": "arquivo_vazando", "caso_ruim": "arquivo_vazando na tela", "caso_bom": "tela limpa", "construtor": "frente-a", "auditor": "frente-b"})
-    status = nucleo.status()
-    assert status["clientes"] == 1 and status["contratos"] == 1
-    assert status["decisoes"] >= 12
-    saida = {"exemplo": True, "trilha": trilha, "nucleo": status}
-    destino = RAIZ / "relatorios" / "e2e-exemplo.json"
-    destino.parent.mkdir(parents=True, exist_ok=True)
-    destino.write_text(json.dumps(saida, ensure_ascii=False, indent=2),
-                       encoding="utf-8")
+    def casas(r):
+        return {d["agente"] for d in r["decisoes"]}
+
+    def sim(r):
+        return servico.decidir_aprovacao({
+            "aprovacao_id": r["pedidos"][0]["id"], "aprovado": True,
+            "papel": "thomas"})
+
+    # Lead chega e a casa de dados fica sabendo sozinha.
+    r = fato("lead.qualificado", {
+        "nome": "Exemplo", "empresa": "Pelicula Exemplo", "nicho": "pelicula",
+        "oferta": "mensal", "origem": "google"})
+    assert casas(r) == {"gestor-cliente", "dados-aprendizado"}, r
+
+    # Venda acorda financeiro e onboarding. Contrato espera o Thomas.
+    r = fato("cliente.fechou", {"valor_mensal": 1000.0})
+    assert casas(r) == {"financeiro-cobranca", "gestor-onboarding"}, r
+    assert len(r["pedidos"]) == 1
+    assert sim(r)["decisoes"][0]["decisao"].startswith("gerar_contrato")
+
+    # Todos os acessos conferidos: producao e trafego comecam sozinhos.
+    r = fato("acesso.atualizado", {
+        "acessos": {a: {"status": "recebido", "evidencia": True,
+                        "metodo": "parceiro_oficial", "dono": "cliente"}
+                    for a in ATIVOS}})
+    assert casas(r) == {"gestor-onboarding", "producao-premium",
+                        "gestor-trafego"}, r
+    assert not r["pedidos"], "acesso novo nao pede contrato outra vez"
+
+    # Gasto para no Thomas, com o valor exato.
+    r = fato("criativo.aprovado", {
+        "tracking_ok": True, "evento_otimizacao": "contato_qualificado",
+        "teto_teste": 300, "custo_maximo_contato_qualificado": 50})
+    assert r["pedidos"][0]["valor_centavos"] == 30000, r
+
+    assert "suporte-sucesso" in casas(fato("pagamento.confirmado", {}))
+    assert "operacao-fila" not in casas(fato("pagamento.venceu",
+                                             {"dias_atraso": 5}))
+    assert casas(fato("site.publicado", {})) == {"reputacao"}
+    assert {"suporte-sucesso", "dados-aprendizado"} <= casas(
+        fato("cliente.insatisfeito", {"motivo": "demora"}))
+
+    parados = servico.nucleo.parados()
+    assert not parados, parados
+    saida = {"exemplo": True, "trilha": trilha,
+             "nucleo": servico.nucleo.status()}
     print(json.dumps(saida, ensure_ascii=False, indent=2))
     return saida
 

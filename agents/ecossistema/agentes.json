@@ -174,7 +174,8 @@
   {
     "acao_front": "Guiar acessos do cliente",
     "consome": [
-      "cliente.fechou"
+      "cliente.fechou",
+      "acesso.atualizado"
     ],
     "emite": [
       "cliente.onboarding_concluido",
@@ -199,6 +200,11 @@
           "acesso.pendente"
         ],
         "wake": true
+      },
+      "acesso.atualizado": {
+        "decisao": "conferir_acessos_e_dizer_o_que_falta",
+        "emite": [],
+        "wake": false
       }
     }
   },
@@ -268,9 +274,7 @@
     "regras": {
       "cliente.onboarding_concluido": {
         "decisao": "produzir_site_seo_social_com_identidade_real",
-        "emite": [
-          "entrega.para_auditar"
-        ],
+        "emite": [],
         "wake": false
       }
     }
@@ -305,9 +309,7 @@
       },
       "site.publicado": {
         "decisao": "arrumar_google_e_pedir_avaliacao_real",
-        "emite": [
-          "prova.nova"
-        ],
+        "emite": [],
         "wake": false
       }
     }
