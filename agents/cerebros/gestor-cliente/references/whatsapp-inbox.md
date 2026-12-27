@@ -1,7 +1,7 @@
 # WhatsApp, inbox unica e camada de canais
 
 ## Estado e decisao
-Estado real em 17/12/2026: ponte local Baileys em ~/workspace/gestor-cliente/whatsapp-bridge/ foi pareada por Thomas, ficou connected e teste ida e volta com Thomas foi provado. Adaptadores Evolution, WAHA, Baileys e migracao oficial documentados na ponte, Evolution e WAHA nao rodam nesta maquina. DataStorm e prospeccao oficial separada, Portugal e aquisicao separada, ponte e atendimento separado. Pareamento nao autoriza cliente: envio real so com aprovacao especifica de Thomas de pessoa, texto, quantidade e horario, telefone real confirmado e consentimento registrado.
+Estado real em 17/12/2026: a ponte ficou na maquina antiga e nao esta neste repositorio (docs/ARQUIVOS-QUE-FALTAM.md). O caminho vigente e a API oficial em server/canais/whatsapp.ts. Historico: ponte local Baileys em gestor-cliente/whatsapp-bridge/ foi pareada por Thomas, ficou connected e teste ida e volta com Thomas foi provado. Adaptadores Evolution, WAHA, Baileys e migracao oficial documentados na ponte, Evolution e WAHA nao rodam nesta maquina. DataStorm e prospeccao oficial separada, Portugal e aquisicao separada, ponte e atendimento separado. Pareamento nao autoriza cliente: envio real so com aprovacao especifica de Thomas de pessoa, texto, quantidade e horario, telefone real confirmado e consentimento registrado.
 
 Separar sempre: canal transporta, CRM e historico guardam contato, consentimento, conversa, arquivo, decisao e proximo passo, cerebro interpreta contexto, escolhe acao e pede aprovacao. Trocar provedor nao apaga historico, consentimento, etiqueta, tarefa ou relacionamento.
 

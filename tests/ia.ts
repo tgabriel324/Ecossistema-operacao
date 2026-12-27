@@ -276,7 +276,7 @@ const conferir = async (p: Promise<Json>, tokens: [number, number]) => {
 };
 
 await teste("Claude: ferramentas estritas, cache no texto fixo, histórico inteiro e preço certo", async () => {
-  Object.assign(process.env, { ANTHROPIC_API_KEY: "chave-de-teste", ANTHROPIC_BASE_URL: urlFalsa });
+  Object.assign(process.env, { ANTHROPIC_API_KEY: "teste-sem-valor", ANTHROPIC_BASE_URL: urlFalsa });
   recebidos.length = 0;
   const msg = (content: Json[], stop_reason: string) => ({ id: "m", type: "message", role: "assistant", model: "claude-opus-5-6", content, stop_reason, stop_sequence: null, usage: { input_tokens: 100, output_tokens: 10, cache_read_input_tokens: 1000, cache_creation_input_tokens: 0 } });
   respostas = [

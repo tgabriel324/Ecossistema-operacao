@@ -1,25 +1,26 @@
-# Estado e cobertura — Nyroh OS v2
+# Estado e cobertura
 
-Atualizado com foco exclusivo na **Nyroh** (sem Vektor na aplicação). Parcial nunca é tratado como pronto.
+Atualizado em 27/12/2026. Parcial nunca é tratado como pronto. A mesma lista aparece na tela Qualidade.
 
 ## Matriz honesta
 
-| Área | Item | Status | Evidência / Bloqueio | Dono |
+| Área | Item | Estado | Prova ou o que falta | Dono |
 |---|---|---|---|---|
-| Segurança & Auth | Login seguro, 9 papéis, RBAC, bootstrap protegido (`401`) | sim | `server/auth.ts`, `server/security.ts`, `tests/qa.ts` | — |
-| Segurança & Auth | Isolamento real por tenant e bloqueio de custo interno para cliente | sim | Testado na API + `ClientPortal` separado | — |
-| Segurança & Auth | Rate limit, SSRF guard, recuperação de senha e log de auditoria | sim | `server/security.ts`, `server/scripts-pool.ts`, `audit_logs` | — |
-| Banco | SQL real (`node:sqlite`), migrations, transações, 30+ tabelas e backup/restore | sim | `server/db.ts` + teste automatizado de backup/restore | — |
-| Banco | Postgres/Firestore gerenciado em nuvem | nao | Firebase recusado pelo usuário; SQLite local ativo | Thomas |
-| Experiência | Área do Cliente (8 telas mobile-first) e Cockpit Interno (7 telas) | sim | `src/components/ClientPortal.tsx` e `InternalCockpit.tsx` | — |
-| Agentes & Fila | 17 agentes, 6 scripts reais, webhooks idempotentes offline-safe | sim | `server/db.ts`, `server.ts` `/api/webhooks/:provider` | — |
-| IA & Sandbox | 7 fluxos Gemini estruturados server-side com custo registrado | parcial | Fluxos prontos; falta `GEMINI_API_KEY` nos Secrets | Thomas |
-| IA & Sandbox | Fronteira forte para execução de código não confiável em produção | parcial | `node:vm` + segregação de auditor; prod exige container isolado | Engenharia |
-| Integrações | WhatsApp Cloud, Meta, Google Ads, GBP, DNS, E-mail, Gateway, Storage | nao | 10 adaptadores honestos aguardando credenciais oficiais | Thomas / Cliente |
-| Repositório | README, `archive/`, `verify_manifest.py`, `smoke.py`, `scan_secrets.py` | sim | Links e hashes validados | — |
-| Repositório | Tornar repositório GitHub privado | nao | Configuração externa no GitHub | Thomas |
-| Auditoria | Auditor humano independente + prints reais com cliente piloto | nao | Aguarda teste com Thomas, Raphael, Luiz e cliente real | Thomas / Raphael |
-| Inteligência | Pacote `docs/inteligencia/` (P0/P1/P2, foco Raphael e Luiz) | sim | 18 arquivos, sanitizado sem lead, segredo ou cliente identificável; decisão de Thomas em 24/12/2026 de manter público por enquanto e privatizar depois | Thomas |
+| Acesso | Login, segunda etapa, recuperação de senha e 9 papéis | sim | tests/http.ts e server/auth.ts |  |
+| Acesso | Cliente nunca vê outro cliente nem custo interno | sim | Testado pela API com dois clientes |  |
+| Acesso | Limite de tentativas e bloqueio de endereço interno | sim | server/security.ts, testado |  |
+| Banco | Banco local com cópia do app e do núcleo juntos | sim | Cópia e volta testadas; são dois arquivos |  |
+| Banco | Cópia automática fora da máquina | nao | A cópia fica no mesmo disco. Falta escolher para onde mandar | Thomas |
+| Telas | 8 telas do cliente e 7 internas, no celular e no computador | sim | Conferidas no navegador com dado de exemplo |  |
+| Operação | App ligado ao núcleo: aprovação, preço e registro num lugar só | sim | Testes do app rodam com o núcleo de verdade |  |
+| Operação | 13 casas reagindo aos eventos do app | sim | Testes das casas e ponta a ponta |  |
+| IA | IA trocável, com ferramentas, custo por decisão e limite por cliente | parcial | Código e testes prontos; falta a chave da IA e a prova com conversas reais | Thomas |
+| IA | Script novo rodando isolado em produção | parcial | O núcleo isola no Linux. O teste de script do app ainda usa isolamento fraco | Engenharia |
+| Integrações | WhatsApp, pagamento e gasto de anúncio com conta de verdade | nao | Código testado com servidor de mentira; falta conta e chave | Thomas / Cliente |
+| Integrações | Google Meu Negócio, publicação de site e DataStorm | nao | Ainda sem código | Thomas |
+| Repositório | Um comando confere tudo e o CI usa o mesmo | sim | scripts/conferir.py |  |
+| Repositório | Repositório do GitHub privado | nao | Configuração na conta do GitHub | Thomas |
+| Prova | Auditoria por outra pessoa com um cliente real | nao | Falta um cliente piloto | Thomas / Raphael |
 
 ## Regras
 

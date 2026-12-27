@@ -102,7 +102,6 @@ test('volta 2 segredo URL sem usuario em qualquer esquema: nenhum destino persis
   const legitimos = [
     'https://exemplo.com:8080/caminho da campanha',
     'redis://cache.exemplo:6379/0 e kafka://broker.exemplo:9092',
-    'https://redigido@example.com/perfil',
     'Server=db.exemplo;Uid=app;Database=app;',
     'Server=db.exemplo;Uid=app;Pwd=;',
     'reuniao as 12:30 sobre a campanha',

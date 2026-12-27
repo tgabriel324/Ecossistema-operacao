@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   Check,
   Download,
@@ -71,6 +71,10 @@ export function ClientPortal({ data, onBootstrapUpdate, onLogout, onNotify }: Cl
   const [replyText, setReplyText] = useState("");
   const [sugestaoId, setSugestaoId] = useState<string | undefined>();
   const [maisAberto, setMaisAberto] = useState(false);
+  const conversaRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [tab]);
   const [outcomeType, setOutcomeType] = useState<"orcamento" | "venda" | "perda">("orcamento");
   const [outcomeValor, setOutcomeValor] = useState("");
   const [outcomeDesc, setOutcomeDesc] = useState("");
@@ -156,6 +160,8 @@ export function ClientPortal({ data, onBootstrapUpdate, onLogout, onNotify }: Cl
     setSelectedLeadId(id);
     setReplyText("");
     setSugestaoId(undefined);
+    // No celular a conversa fica abaixo da lista: leva a pessoa até ela.
+    if (window.innerWidth < 1024) setTimeout(() => conversaRef.current?.scrollIntoView({ block: "start" }), 50);
   }
 
   async function saveOutcome() {
@@ -488,7 +494,7 @@ export function ClientPortal({ data, onBootstrapUpdate, onLogout, onNotify }: Cl
               </div>
             </div>
 
-            <div className="space-y-4 lg:col-span-8">
+            <div ref={conversaRef} className="scroll-mt-20 space-y-4 lg:col-span-8">
               {activeLead ? (
                 <>
                   <div className="rounded-2xl border border-[#E2E5E9] bg-white p-6">
@@ -512,7 +518,7 @@ export function ClientPortal({ data, onBootstrapUpdate, onLogout, onNotify }: Cl
                       )}
                     </div>
 
-                    <div className="my-4 max-h-64 space-y-2.5 overflow-y-auto">
+                    <div ref={(el) => { if (el) el.scrollTop = el.scrollHeight; }} key={`${activeLead.id}-${activeLead.mensagens.length}`} className="my-4 max-h-80 space-y-2.5 overflow-y-auto">
                       {activeLead.mensagens.map((m) => (
                         <div
                           key={m.id}
@@ -525,7 +531,7 @@ export function ClientPortal({ data, onBootstrapUpdate, onLogout, onNotify }: Cl
                           <div className="mb-1 flex justify-between gap-4 text-[11px] text-[#64707D]">
                             <span>
                               {m.autor === "cliente" ? activeLead.nome : m.autor === "agente" ? "Atendimento digital" : "Equipe"}
-                              {m.envio === "registrada" && " · guardada, não enviada"}
+                              {m.autor !== "cliente" && m.envio === "registrada" && " · guardada, não enviada"}
                               {m.envio === "falhou" && <span className="text-[#9E2A22]"> · não foi enviada</span>}
                             </span>
                             <span className="tabular-nums">{m.hora}</span>

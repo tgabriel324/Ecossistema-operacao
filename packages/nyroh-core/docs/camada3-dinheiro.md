@@ -302,6 +302,6 @@ nem alíquota confirmadas de provedor ou de regime fiscal.
 ## Como rodar os testes
 
 ```bash
-cd ~/workspace/nyroh-ecossistema-roadmap-2026-12-27
+cd packages/nyroh-core
 python3 -m unittest tests.test_dinheiro -v
 ```

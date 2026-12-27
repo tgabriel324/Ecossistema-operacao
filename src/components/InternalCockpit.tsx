@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   Check,
   CheckCircle2,
@@ -66,6 +66,9 @@ interface InternalCockpitProps {
 export function InternalCockpit({ data, onBootstrapUpdate, onLogout, onNotify }: InternalCockpitProps) {
   const { auth } = data;
   const [tab, setTab] = useState<CockpitTab>("dono");
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [tab]);
   const [selectedTenantId, setSelectedTenantId] = useState<string>(data.tenants[0]?.id || "alpha-peliculas");
   const [busy, setBusy] = useState<string | null>(null);
 

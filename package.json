@@ -2,7 +2,7 @@
   "name": "nyroh-ecossistema",
   "version": "1.0.0",
   "private": true,
-  "description": "Ecossistema operacional Nyroh — servidor web unificado para o painel Gestor de Trafego e frentes estaticas existentes.",
+  "description": "Nyroh OS: app do cliente, painel interno e agentes da operação.",
   "engines": {
     "node": ">=20"
   },
@@ -18,7 +18,11 @@
     "provar": "tsx --env-file-if-exists=.env evals/atendimento/rodar.ts",
     "mcp": "tsx --env-file-if-exists=.env services/mcp/servidor.ts",
     "lint": "tsc --noEmit",
-    "test": "tsx tests/qa.ts && tsx tests/http.ts && tsx tests/ia.ts"
+    "conferir": "python scripts/conferir.py",
+    "test": "npm run test:banco && npm run test:servidor && npm run test:ia",
+    "test:banco": "tsx tests/qa.ts",
+    "test:servidor": "tsx tests/http.ts",
+    "test:ia": "tsx tests/ia.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.25.0",

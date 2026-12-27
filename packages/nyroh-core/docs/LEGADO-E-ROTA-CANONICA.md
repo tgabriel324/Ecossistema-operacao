@@ -1,5 +1,7 @@
 # Legado e rota canônica
 
+> Neste repositório o núcleo vive em `packages/nyroh-core`. Onde foi parar cada pasta antiga: `docs/ARQUIVOS-QUE-FALTAM.md`.
+
 Censo de arquivos em 27/12/2026, contagem mecânica por pasta. Contagem não prova qualidade nem uso.
 
 - `~/workspace/nyroh-git-completo`: 2.198 arquivos. Referência histórica e governança.

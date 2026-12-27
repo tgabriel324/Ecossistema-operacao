@@ -76,6 +76,7 @@ export function CartoesDoMes({ mes }: { mes: RelatorioMensal }) {
   );
 }
 
+const plural = (n: number, s: string) => `${n} ${s}${n === 1 ? "" : "s"}`;
 const diferenca = (agora: number, antes: number) => {
   if (agora === antes) return "igual ao mês anterior";
   if (!antes) return "mês anterior sem registro";
@@ -118,7 +119,7 @@ export function RelatorioDoMes({ atual, fechados }: { atual: RelatorioMensal; fe
                 <li key={o.origem} className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5 py-2.5">
                   <span className="min-w-0 break-words font-medium">{o.origem}</span>
                   <span className="text-xs tabular-nums text-[#4B5563]">
-                    {o.contatos} contatos · {o.vendas} vendas · {formatBrl(o.valorBrl)}{o.gastoBrl !== null && ` · gastou ${formatBrl(o.gastoBrl)}`}
+                    {plural(o.contatos, "contato")} · {plural(o.vendas, "venda")} · {formatBrl(o.valorBrl)}{o.gastoBrl !== null && ` · gastou ${formatBrl(o.gastoBrl)}`}
                   </span>
                 </li>
               ))}

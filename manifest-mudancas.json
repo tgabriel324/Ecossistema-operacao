@@ -1,0 +1,286 @@
+{
+ "agents/cerebros/gestor-cliente/SKILL.md": {
+  "motivo": "Mudanca de proposito em 27/12/2026: nucleo unico, casas com runtime comum e limpeza do repositorio",
+  "sha256": "ed8796e80b6de895758ffa7b17e2302ce60cc1bd4832288c2e3fd2b776e000f7"
+ },
+ "agents/cerebros/gestor-cliente/references/whatsapp-inbox.md": {
+  "motivo": "Mudanca de proposito em 27/12/2026: nucleo unico, casas com runtime comum e limpeza do repositorio",
+  "sha256": "25e706e2877c1d878879c4b35b5144f6f18071a6112dcac73f563e60909db3a0"
+ },
+ "agents/cerebros/gestor-trafego/SKILL.md": {
+  "motivo": "Mudanca de proposito em 27/12/2026: nucleo unico, casas com runtime comum e limpeza do repositorio",
+  "sha256": "3162a190422b6b781b7c958e64c6b5922b7d03c69ee73082bc2b3527d49e3d16"
+ },
+ "agents/cerebros/guardiao-qualidade/SKILL.md": {
+  "motivo": "Mudanca de proposito em 27/12/2026: nucleo unico, casas com runtime comum e limpeza do repositorio",
+  "sha256": "4da4293d290377164797968ebcda4da902ecf622a15f6959d6b53feec7cfcf0e"
+ },
+ "agents/ecossistema/README.md": {
+  "motivo": "Mudanca de proposito em 27/12/2026: nucleo unico, casas com runtime comum e limpeza do repositorio",
+  "sha256": "d7265970edd68bc8c5603fa021a69ebe7760ff349d99857a6f183505247d1fb7"
+ },
+ "agents/ecossistema/agentes.json": {
+  "motivo": "Mudanca de proposito em 27/12/2026: nucleo unico, casas com runtime comum e limpeza do repositorio",
+  "sha256": "a9ebb4d0f636d670da803888122284281eb8ba73b411e50e70c12078214cab05"
+ },
+ "agents/ecossistema/agentes/arquiteto/agent.json": {
+  "motivo": "Mudanca de proposito em 27/12/2026: nucleo unico, casas com runtime comum e limpeza do repositorio",
+  "sha256": "a43f83573841882db8ace7bccfef583aa285c418020b4f913863288828ea8964"
+ },
+ "agents/ecossistema/agentes/arquiteto/app/agente.py": {
+  "motivo": "Mudanca de proposito em 27/12/2026: nucleo unico, casas com runtime comum e limpeza do repositorio",
+  "sha256": "86c62848d8991aa7dc5d19f39ef5024c210a86b2e1e9dab1702efd26f719a43e"
+ },
+ "agents/ecossistema/agentes/arquiteto/app/regras.py": {
+  "motivo": "Mudanca de proposito em 27/12/2026: nucleo unico, casas com runtime comum e limpeza do repositorio",
+  "sha256": "f8c3e3fc062d516e4af9133b06cf90e9023a9be9f96c96113952b0d8ebdded73"
+ },
+ "agents/ecossistema/agentes/arquiteto/estado/vigia.json": {
+  "motivo": "Mudanca de proposito em 27/12/2026: nucleo unico, casas com runtime comum e limpeza do repositorio",
+  "sha256": null
+ },
+ "agents/ecossistema/agentes/auditor-guardiao/app/agente.py": {
+  "motivo": "Mudanca de proposito em 27/12/2026: nucleo unico, casas com runtime comum e limpeza do repositorio",
+  "sha256": "86c62848d8991aa7dc5d19f39ef5024c210a86b2e1e9dab1702efd26f719a43e"
+ },
+ "agents/ecossistema/agentes/auditor-guardiao/app/regras.py": {
+  "motivo": "Mudanca de proposito em 27/12/2026: nucleo unico, casas com runtime comum e limpeza do repositorio",
+  "sha256": "ff72f58185b6765e383cf4dd28fc6aa79742a80f084ca36db67a3b609f2c3a14"
+ },
+ "agents/ecossistema/agentes/auditor-guardiao/estado/vigia.json": {
+  "motivo": "Mudanca de proposito em 27/12/2026: nucleo unico, casas com runtime comum e limpeza do repositorio",
+  "sha256": null
+ },
+ "agents/ecossistema/agentes/bibliotecario-distribuidor/app/agente.py": {
+  "motivo": "Mudanca de proposito em 27/12/2026: nucleo unico, casas com runtime comum e limpeza do repositorio",
+  "sha256": "0f6288f64f51ef34867663a5ffdde7a21d76b733c00371ff445bcc05d4caeebc"
+ },
+ "agents/ecossistema/agentes/bibliotecario-distribuidor/app/distribuidor.py": {
+  "motivo": "Mudanca de proposito em 27/12/2026: nucleo unico, casas com runtime comum e limpeza do repositorio",
+  "sha256": "45c11bf371f7ff98bbca9687c347f985f08a2983589db06ae4400f8bd6449860"
+ },
+ "agents/ecossistema/agentes/bibliotecario-distribuidor/app/regras.py": {
+  "motivo": "Mudanca de proposito em 27/12/2026: nucleo unico, casas com runtime comum e limpeza do repositorio",
+  "sha256": "34606beede8c3f2544b96b5a693a7d124733aa444d97e0bbfebf37e229d2257e"
+ },
+ "agents/ecossistema/agentes/bibliotecario-distribuidor/testes/test_bibliotecario.py": {
+  "motivo": "Mudanca de proposito em 27/12/2026: nucleo unico, casas com runtime comum e limpeza do repositorio",
+  "sha256": "7906c09396c864c5840a62243f82eba366a00c860f218275dfbbd9a0c0f651bd"
+ },
+ "agents/ecossistema/agentes/dados-aprendizado/agent.json": {
+  "motivo": "Mudanca de proposito em 27/12/2026: nucleo unico, casas com runtime comum e limpeza do repositorio",
+  "sha256": "1faf4aabc22f733b6cc0230f4e6ced1202cd16c9a5137e9a1136c738dc729b45"
+ },
+ "agents/ecossistema/agentes/dados-aprendizado/app/agente.py": {
+  "motivo": "Mudanca de proposito em 27/12/2026: nucleo unico, casas com runtime comum e limpeza do repositorio",
+  "sha256": "86c62848d8991aa7dc5d19f39ef5024c210a86b2e1e9dab1702efd26f719a43e"
+ },
+ "agents/ecossistema/agentes/dados-aprendizado/app/regras.py": {
+  "motivo": "Mudanca de proposito em 27/12/2026: nucleo unico, casas com runtime comum e limpeza do repositorio",
+  "sha256": "88f9098d5808d9254699d89d19f9e04d1a049970606fe2d6938a42b24a30530a"
+ },
+ "agents/ecossistema/agentes/dados-aprendizado/estado/vigia.json": {
+  "motivo": "Mudanca de proposito em 27/12/2026: nucleo unico, casas com runtime comum e limpeza do repositorio",
+  "sha256": null
+ },
+ "agents/ecossistema/agentes/financeiro-cobranca/agent.json": {
+  "motivo": "Mudanca de proposito em 27/12/2026: nucleo unico, casas com runtime comum e limpeza do repositorio",
+  "sha256": "f03847349e5df751fa3d1d238aa63bf8b1a7338637708645af19032078c74a1f"
+ },
+ "agents/ecossistema/agentes/financeiro-cobranca/app/agente.py": {
+  "motivo": "Mudanca de proposito em 27/12/2026: nucleo unico, casas com runtime comum e limpeza do repositorio",
+  "sha256": "86c62848d8991aa7dc5d19f39ef5024c210a86b2e1e9dab1702efd26f719a43e"
+ },
+ "agents/ecossistema/agentes/financeiro-cobranca/app/regras.py": {
+  "motivo": "Mudanca de proposito em 27/12/2026: nucleo unico, casas com runtime comum e limpeza do repositorio",
+  "sha256": "928579aa3c291f0e49556b2c9af653b641ab5e0fafc89913c0874b7a2c3779a5"
+ },
+ "agents/ecossistema/agentes/financeiro-cobranca/estado/vigia.json": {
+  "motivo": "Mudanca de proposito em 27/12/2026: nucleo unico, casas com runtime comum e limpeza do repositorio",
+  "sha256": null
+ },
+ "agents/ecossistema/agentes/funil-oferta/agent.json": {
+  "motivo": "Mudanca de proposito em 27/12/2026: nucleo unico, casas com runtime comum e limpeza do repositorio",
+  "sha256": "adec2fad6eca94f10bda0901eb05815c15e951b514498851d1874b184df6b6f0"
+ },
+ "agents/ecossistema/agentes/funil-oferta/app/agente.py": {
+  "motivo": "Mudanca de proposito em 27/12/2026: nucleo unico, casas com runtime comum e limpeza do repositorio",
+  "sha256": "86c62848d8991aa7dc5d19f39ef5024c210a86b2e1e9dab1702efd26f719a43e"
+ },
+ "agents/ecossistema/agentes/funil-oferta/app/regras.py": {
+  "motivo": "Mudanca de proposito em 27/12/2026: nucleo unico, casas com runtime comum e limpeza do repositorio",
+  "sha256": "6028c7651565eaf23ae45adc89d90a7ef24b2fc7a70a5aaefe5690f12d24a870"
+ },
+ "agents/ecossistema/agentes/funil-oferta/estado/vigia.json": {
+  "motivo": "Mudanca de proposito em 27/12/2026: nucleo unico, casas com runtime comum e limpeza do repositorio",
+  "sha256": null
+ },
+ "agents/ecossistema/agentes/gestor-cliente/agent.json": {
+  "motivo": "Mudanca de proposito em 27/12/2026: nucleo unico, casas com runtime comum e limpeza do repositorio",
+  "sha256": "08f59cd2b38b694bc7706a77e3f621046c5289335f7d7edd53d7122cde6ac74e"
+ },
+ "agents/ecossistema/agentes/gestor-cliente/app/agente.py": {
+  "motivo": "Mudanca de proposito em 27/12/2026: nucleo unico, casas com runtime comum e limpeza do repositorio",
+  "sha256": "86c62848d8991aa7dc5d19f39ef5024c210a86b2e1e9dab1702efd26f719a43e"
+ },
+ "agents/ecossistema/agentes/gestor-cliente/app/regras.py": {
+  "motivo": "Mudanca de proposito em 27/12/2026: nucleo unico, casas com runtime comum e limpeza do repositorio",
+  "sha256": "96b703c823ba663e7a70bd51b36b78cc945cb8768982a70aff81e067f34c9fb2"
+ },
+ "agents/ecossistema/agentes/gestor-cliente/estado/vigia.json": {
+  "motivo": "Mudanca de proposito em 27/12/2026: nucleo unico, casas com runtime comum e limpeza do repositorio",
+  "sha256": null
+ },
+ "agents/ecossistema/agentes/gestor-onboarding/agent.json": {
+  "motivo": "Mudanca de proposito em 27/12/2026: nucleo unico, casas com runtime comum e limpeza do repositorio",
+  "sha256": "0f18a29785968b4c73dfe1b57b362837edbbff4ce02feebf3bad7ed0b73fc647"
+ },
+ "agents/ecossistema/agentes/gestor-onboarding/app/agente.py": {
+  "motivo": "Mudanca de proposito em 27/12/2026: nucleo unico, casas com runtime comum e limpeza do repositorio",
+  "sha256": "86c62848d8991aa7dc5d19f39ef5024c210a86b2e1e9dab1702efd26f719a43e"
+ },
+ "agents/ecossistema/agentes/gestor-onboarding/app/regras.py": {
+  "motivo": "Mudanca de proposito em 27/12/2026: nucleo unico, casas com runtime comum e limpeza do repositorio",
+  "sha256": "76c938c1f020999cf25b3eea9ff3c8b11a8fb13a710aedcba53b7a87765fab0e"
+ },
+ "agents/ecossistema/agentes/gestor-onboarding/estado/vigia.json": {
+  "motivo": "Mudanca de proposito em 27/12/2026: nucleo unico, casas com runtime comum e limpeza do repositorio",
+  "sha256": null
+ },
+ "agents/ecossistema/agentes/gestor-trafego/agent.json": {
+  "motivo": "Mudanca de proposito em 27/12/2026: nucleo unico, casas com runtime comum e limpeza do repositorio",
+  "sha256": "87e42cdecac2937e89a44ee2ba0c0f922747259ba8f8941579001119591fd796"
+ },
+ "agents/ecossistema/agentes/gestor-trafego/app/agente.py": {
+  "motivo": "Mudanca de proposito em 27/12/2026: nucleo unico, casas com runtime comum e limpeza do repositorio",
+  "sha256": "86c62848d8991aa7dc5d19f39ef5024c210a86b2e1e9dab1702efd26f719a43e"
+ },
+ "agents/ecossistema/agentes/gestor-trafego/app/regras.py": {
+  "motivo": "Mudanca de proposito em 27/12/2026: nucleo unico, casas com runtime comum e limpeza do repositorio",
+  "sha256": "19cb0c9bdcf169f31cc5de597170afbb527f37b8823aab3f0261a71e5906dbf0"
+ },
+ "agents/ecossistema/agentes/gestor-trafego/estado/vigia.json": {
+  "motivo": "Mudanca de proposito em 27/12/2026: nucleo unico, casas com runtime comum e limpeza do repositorio",
+  "sha256": null
+ },
+ "agents/ecossistema/agentes/operacao-fila/app/agente.py": {
+  "motivo": "Mudanca de proposito em 27/12/2026: nucleo unico, casas com runtime comum e limpeza do repositorio",
+  "sha256": "86c62848d8991aa7dc5d19f39ef5024c210a86b2e1e9dab1702efd26f719a43e"
+ },
+ "agents/ecossistema/agentes/operacao-fila/app/regras.py": {
+  "motivo": "Mudanca de proposito em 27/12/2026: nucleo unico, casas com runtime comum e limpeza do repositorio",
+  "sha256": "45fff2178a0ef46873d7940ea125b7e12eac5a561b067bc7fa8f8b3c54513274"
+ },
+ "agents/ecossistema/agentes/operacao-fila/estado/vigia.json": {
+  "motivo": "Mudanca de proposito em 27/12/2026: nucleo unico, casas com runtime comum e limpeza do repositorio",
+  "sha256": null
+ },
+ "agents/ecossistema/agentes/producao-premium/agent.json": {
+  "motivo": "Mudanca de proposito em 27/12/2026: nucleo unico, casas com runtime comum e limpeza do repositorio",
+  "sha256": "a841e8612254331b319630136cebc95dd1a15187a91f5ad35e7e7112e3b14ccb"
+ },
+ "agents/ecossistema/agentes/producao-premium/app/agente.py": {
+  "motivo": "Mudanca de proposito em 27/12/2026: nucleo unico, casas com runtime comum e limpeza do repositorio",
+  "sha256": "86c62848d8991aa7dc5d19f39ef5024c210a86b2e1e9dab1702efd26f719a43e"
+ },
+ "agents/ecossistema/agentes/producao-premium/app/regras.py": {
+  "motivo": "Mudanca de proposito em 27/12/2026: nucleo unico, casas com runtime comum e limpeza do repositorio",
+  "sha256": "7cf889a99616d22cec9fc23db079e1f43b2ad67bc13fa973c69d36411448d300"
+ },
+ "agents/ecossistema/agentes/producao-premium/estado/vigia.json": {
+  "motivo": "Mudanca de proposito em 27/12/2026: nucleo unico, casas com runtime comum e limpeza do repositorio",
+  "sha256": null
+ },
+ "agents/ecossistema/agentes/reputacao/agent.json": {
+  "motivo": "Mudanca de proposito em 27/12/2026: nucleo unico, casas com runtime comum e limpeza do repositorio",
+  "sha256": "dd3faafc63ead9c2e20b90da4eb7ecd3c7928b92e0b021b60337acd0fe11f06e"
+ },
+ "agents/ecossistema/agentes/reputacao/app/agente.py": {
+  "motivo": "Mudanca de proposito em 27/12/2026: nucleo unico, casas com runtime comum e limpeza do repositorio",
+  "sha256": "86c62848d8991aa7dc5d19f39ef5024c210a86b2e1e9dab1702efd26f719a43e"
+ },
+ "agents/ecossistema/agentes/reputacao/app/regras.py": {
+  "motivo": "Mudanca de proposito em 27/12/2026: nucleo unico, casas com runtime comum e limpeza do repositorio",
+  "sha256": "12f50a583627cd0640aa0750b9ad136e5dc1e59ec4dc5dd99fd6d84cb006dcc2"
+ },
+ "agents/ecossistema/agentes/reputacao/estado/vigia.json": {
+  "motivo": "Mudanca de proposito em 27/12/2026: nucleo unico, casas com runtime comum e limpeza do repositorio",
+  "sha256": null
+ },
+ "agents/ecossistema/agentes/suporte-sucesso/agent.json": {
+  "motivo": "Mudanca de proposito em 27/12/2026: nucleo unico, casas com runtime comum e limpeza do repositorio",
+  "sha256": "8009ade831335ca455950cbb188880718a5f92fb67f50f6857cd511ed9148fd4"
+ },
+ "agents/ecossistema/agentes/suporte-sucesso/app/agente.py": {
+  "motivo": "Mudanca de proposito em 27/12/2026: nucleo unico, casas com runtime comum e limpeza do repositorio",
+  "sha256": "86c62848d8991aa7dc5d19f39ef5024c210a86b2e1e9dab1702efd26f719a43e"
+ },
+ "agents/ecossistema/agentes/suporte-sucesso/app/regras.py": {
+  "motivo": "Mudanca de proposito em 27/12/2026: nucleo unico, casas com runtime comum e limpeza do repositorio",
+  "sha256": "067d4b5bac59cbd3b5d664e43e2d3cdf4ad2453ed72a86fd386a54a890aecdb1"
+ },
+ "agents/ecossistema/agentes/suporte-sucesso/estado/vigia.json": {
+  "motivo": "Mudanca de proposito em 27/12/2026: nucleo unico, casas com runtime comum e limpeza do repositorio",
+  "sha256": null
+ },
+ "agents/ecossistema/arquiteto/gerador.py": {
+  "motivo": "Mudanca de proposito em 27/12/2026: nucleo unico, casas com runtime comum e limpeza do repositorio",
+  "sha256": "6d440b30fc0578696f67548e92c02d15e37b7f52e0adcd747b86a45f7331a16a"
+ },
+ "agents/ecossistema/e2e.py": {
+  "motivo": "Mudanca de proposito em 27/12/2026: nucleo unico, casas com runtime comum e limpeza do repositorio",
+  "sha256": "6af94135f140e3c332be9aa8f3faa42b16611dd570c7a731948f321d663ed920"
+ },
+ "agents/ecossistema/nucleo/nucleo.py": {
+  "motivo": "Mudanca de proposito em 27/12/2026: nucleo unico, casas com runtime comum e limpeza do repositorio",
+  "sha256": "2132a47016bd38bce2594d9ed3bac6eb01b1ae191b229a86b49764d09437a825"
+ },
+ "agents/ecossistema/testes/rodar_todos.py": {
+  "motivo": "Mudanca de proposito em 27/12/2026: nucleo unico, casas com runtime comum e limpeza do repositorio",
+  "sha256": "880503b3ed4c9047fe1af0bb00f38162b64338d1f997065f36faf7dd027ac347"
+ },
+ "assets/operacao/documento-raphael-luiz.pdf": {
+  "motivo": "Mudanca de proposito em 27/12/2026: nucleo unico, casas com runtime comum e limpeza do repositorio",
+  "sha256": "a365fa807db558a54e0261ae6591a818cd1f420c2869156ee5bbf02d5d3fd51d"
+ },
+ "docs/entrada-raphael/INVENTARIO.md": {
+  "motivo": "Mudanca de proposito em 27/12/2026: nucleo unico, casas com runtime comum e limpeza do repositorio",
+  "sha256": "6180c81c3eee208c2f1d1be45794443668c2afde0d72903a187c038d274c9012"
+ },
+ "packages/gestor-trafego-construido/bruto/frente-a-contas-dados/data/.gitkeep": {
+  "motivo": "Mudanca de proposito em 27/12/2026: nucleo unico, casas com runtime comum e limpeza do repositorio",
+  "sha256": null
+ },
+ "packages/gestor-trafego-construido/bruto/frente-a-contas-dados/data/exemplo/estado.json": {
+  "motivo": "Mudanca de proposito em 27/12/2026: nucleo unico, casas com runtime comum e limpeza do repositorio",
+  "sha256": null
+ },
+ "packages/gestor-trafego-construido/bruto/frente-a-contas-dados/data/exemplo/relatorio-demo.json": {
+  "motivo": "Mudanca de proposito em 27/12/2026: nucleo unico, casas com runtime comum e limpeza do repositorio",
+  "sha256": null
+ },
+ "packages/gestor-trafego-construido/bruto/frente-a-contas-dados/data/exemplo/testes.json": {
+  "motivo": "Mudanca de proposito em 27/12/2026: nucleo unico, casas com runtime comum e limpeza do repositorio",
+  "sha256": null
+ },
+ "packages/gestor-trafego-construido/bruto/frente-a-contas-dados/data/exemplo/vigia-estado.json": {
+  "motivo": "Mudanca de proposito em 27/12/2026: nucleo unico, casas com runtime comum e limpeza do repositorio",
+  "sha256": null
+ },
+ "packages/gestor-trafego-construido/bruto/frente-d-front-dono/server.js": {
+  "motivo": "Mudanca de proposito em 27/12/2026: nucleo unico, casas com runtime comum e limpeza do repositorio",
+  "sha256": "77be805ee5f6ea16c619fce830c528aa78d64bff164d6e69f09c710b4c5983a0"
+ },
+ "packages/gestor-trafego-construido/src/operacao.js": {
+  "motivo": "Mudanca de proposito em 27/12/2026: nucleo unico, casas com runtime comum e limpeza do repositorio",
+  "sha256": "b56fd211370911db5ff6b3bd9f9801f56c1c5f6200a2749754d347a59acc9b94"
+ },
+ "packages/gestor-trafego-construido/tests/excecao-estreita.test.js": {
+  "motivo": "Mudanca de proposito em 27/12/2026: nucleo unico, casas com runtime comum e limpeza do repositorio",
+  "sha256": "780a1d14f7662a8bfd95af2954623839c7f49f9855719afb693f788aa5ef3314"
+ },
+ "packages/gestor-trafego-construido/tests/volta2-furos.test.js": {
+  "motivo": "Mudanca de proposito em 27/12/2026: nucleo unico, casas com runtime comum e limpeza do repositorio",
+  "sha256": "1e0c2be8339640c734a344c60b584d25e695bbfc2afbb92a77dd46368768d395"
+ }
+}
