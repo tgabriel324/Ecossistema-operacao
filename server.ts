@@ -473,6 +473,7 @@ app.post("/api/leads/:leadId/outcome", requireAuth, requirePermission("leads:wri
     depois: parsed.data,
     motivo: parsed.data.descricao,
   });
+  if (parsed.data.tipo !== "orcamento") avisarAgentes();
   res.json({ ok: true, bootstrap: buildBootstrapForUser(req, user) });
 });
 
@@ -563,6 +564,7 @@ app.post("/api/assets/:assetId/review", requireAuth, requirePermission("content:
     depois: parsed.data,
     motivo: parsed.data.comentario || "Revisão de peça",
   });
+  avisarAgentes();
   res.json({ ok: true, bootstrap: buildBootstrapForUser(req, user) });
 });
 
