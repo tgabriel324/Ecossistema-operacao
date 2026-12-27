@@ -73,6 +73,9 @@ export interface UserAccount {
 
 export interface AuthSession {
   authenticated: boolean;
+  /** Senha certa, mas falta cadastrar a segunda etapa. */
+  mfaPendente?: boolean;
+  mfaAtivo?: boolean;
   needsSetup: boolean;
   envMode: "demo" | "production";
   envPasscodeActive: boolean;
@@ -107,10 +110,18 @@ export interface Tenant {
   criadoEm: string;
 }
 
+/** O que o cliente recebe da própria empresa. Custo, hora e risco são internos da Nyroh. */
+export type TenantCliente = Omit<
+  Tenant,
+  "infraBrl" | "horasHumanasMes" | "custoHoraHumanaBrl" | "riscoCancelamento" | "motivoRisco" | "upgradePotencial" | "saudeConta" | "organizationId"
+>;
+
 export interface Contract {
   id: string;
   tenantId: string;
   plano: "operacao_1000" | "downsell_380";
+  cobranca: "mensal" | "unico";
+  valorUnicoBrl: number;
   valorMensalBrl: number;
   fidelidade: boolean;
   verbaSeparada: boolean;
@@ -217,6 +228,8 @@ export interface LeadItem {
   responsavel: string;
   valorEstimadoBrl: number;
   assumidoPorHumano: boolean;
+  telefone?: string | null;
+  optOut?: boolean;
   origemDado: DataOrigin;
   mensagens: Array<{
     id: string;
@@ -224,6 +237,7 @@ export interface LeadItem {
     texto: string;
     hora: string;
     externalId?: string;
+    envio?: "recebida" | "registrada" | "enviando" | "enviada" | "falhou";
   }>;
 }
 
@@ -246,6 +260,7 @@ export interface SaleItem {
   valorFechadoBrl: number;
   origemAtribuida: string;
   fechadoEm: string;
+  motivo?: string | null;
   origem: DataOrigin;
 }
 
@@ -412,6 +427,8 @@ export interface ApprovalItem {
   decididoPor: string | null;
   decididoEm: string | null;
   criadoEm: string;
+  expiraEm?: string | null;
+  consumidaEm?: string | null;
   origem: DataOrigin;
 }
 
@@ -520,7 +537,7 @@ export interface WebhookEvent {
   provider: string;
   externalEventId: string;
   tenantId: string | null;
-  status: "processado" | "duplicado" | "erro" | "retry";
+  status: "recebido" | "processado" | "duplicado" | "erro" | "retry";
   tentativas: number;
   resumo: string;
   erro: string | null;
@@ -556,7 +573,7 @@ export interface MarginReport {
 export interface ClientPortalBootstrap {
   mode: "client";
   auth: AuthSession;
-  tenant: Tenant;
+  tenant: TenantCliente;
   contract: Contract | null;
   payments: PaymentRecord[];
   brain: ClientBrain;

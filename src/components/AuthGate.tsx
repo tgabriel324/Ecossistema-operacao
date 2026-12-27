@@ -2,6 +2,7 @@ import { useState, type FormEvent } from "react";
 import { ArrowRight, KeyRound, ShieldCheck } from "lucide-react";
 import type { AuthSession } from "../../shared/types.ts";
 import { api, ApiError } from "../lib/api.ts";
+import { CadastroSegundaEtapa, CodigoSegundaEtapa } from "./SegundaEtapa.tsx";
 
 interface AuthGateProps {
   auth: AuthSession;
@@ -10,13 +11,14 @@ interface AuthGateProps {
 
 export function AuthGate({ auth, onAuthenticated }: AuthGateProps) {
   const [mode, setMode] = useState<"login" | "setup" | "reset">(auth.needsSetup ? "setup" : "login");
-  const [email, setEmail] = useState(auth.needsSetup ? "thomas@nyroh.local" : "");
+  const [email, setEmail] = useState("");
   const [nome, setNome] = useState("Thomas Gabriel");
   const [password, setPassword] = useState("");
   const [setupCode, setSetupCode] = useState("");
   const [resetToken, setResetToken] = useState("");
   const [resetMsg, setResetMsg] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [desafio, setDesafio] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
   async function handleSubmit(e: FormEvent) {
@@ -28,8 +30,9 @@ export function AuthGate({ auth, onAuthenticated }: AuthGateProps) {
         await api.setupAuth({ email, nome, password, setupCode: setupCode || undefined });
         onAuthenticated();
       } else if (mode === "login") {
-        await api.loginAuth(email, password);
-        onAuthenticated();
+        const r = await api.loginAuth(email, password);
+        if (r.desafio) setDesafio(r.desafio);
+        else onAuthenticated();
       } else {
         if (!resetToken.trim()) {
           const r = await api.requestPasswordReset(email);
@@ -82,28 +85,37 @@ export function AuthGate({ auth, onAuthenticated }: AuthGateProps) {
             Acesso protegido por papel e empresa
           </div>
           <h1 className="mt-3 font-display text-3xl font-semibold tracking-tight text-[#11161A] sm:text-4xl">
-            Sistema operacional de demanda e receita da Nyroh.
+            Seus clientes, suas vendas e o que precisa do seu sim.
           </h1>
           <p className="mt-3 text-sm leading-relaxed text-[#4B5563]">
-            Nenhum dado de cliente é entregue antes do login. Clientes entram em uma área simples e mobile-first para aprovar e acompanhar dinheiro. A equipe Nyroh opera o cockpit completo com fila, agentes, scripts, margem e auditoria.
+            Cada empresa vê só o que é dela. Nada é gasto, publicado ou enviado sem a sua aprovação.
           </p>
 
           <div className="mt-6 grid grid-cols-2 gap-3 text-xs">
             <div className="rounded-xl border border-[#E2E5E9] bg-white p-4">
-              <p className="font-semibold text-[#11161A]">Plano de entrada</p>
+              <p className="font-semibold text-[#11161A]">Operação completa</p>
               <p className="mt-1 font-display text-xl font-semibold tabular-nums text-[#11161A]">R$ 1.000</p>
-              <p className="mt-0.5 text-[#64707D]">Sem fidelidade · verba separada</p>
+              <p className="mt-0.5 text-[#64707D]">Por mês · sem fidelidade</p>
             </div>
             <div className="rounded-xl border border-[#E2E5E9] bg-white p-4">
-              <p className="font-semibold text-[#11161A]">Downsell limitado</p>
+              <p className="font-semibold text-[#11161A]">Oferta de entrada</p>
               <p className="mt-1 font-display text-xl font-semibold tabular-nums text-[#11161A]">R$ 380</p>
-              <p className="mt-0.5 text-[#64707D]">1 peça prioritária apenas</p>
+              <p className="mt-0.5 text-[#64707D]">Pagamento único · 1 frente</p>
             </div>
           </div>
         </div>
 
         <div className="space-y-4 lg:col-span-6">
-          <div className="rounded-2xl border border-[#E2E5E9] bg-white p-6 shadow-sm">
+          {(auth.mfaPendente || desafio) && (
+            <div className="rounded-2xl border border-[#E2E5E9] bg-white p-6 shadow-sm">
+              {desafio ? (
+                <CodigoSegundaEtapa desafio={desafio} onEntrou={onAuthenticated} onVoltar={() => setDesafio(null)} />
+              ) : (
+                <CadastroSegundaEtapa onPronto={onAuthenticated} />
+              )}
+            </div>
+          )}
+          <div className={`rounded-2xl border border-[#E2E5E9] bg-white p-6 shadow-sm ${auth.mfaPendente || desafio ? "hidden" : ""}`}>
             <div className="flex items-center gap-2.5">
               <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-[#E2E5E9] bg-[#F6F7F8]">
                 <KeyRound className="h-4 w-4 text-[#11161A]" />
@@ -117,7 +129,7 @@ export function AuthGate({ auth, onAuthenticated }: AuthGateProps) {
                       : "Entrar na sua área"}
                 </h2>
                 <p className="text-xs text-[#64707D]">
-                  Sessão HMAC de 12h mantida apenas na memória desta aba.
+                  A sessão dura 12 horas e termina ao fechar a aba.
                 </p>
               </div>
             </div>
@@ -167,10 +179,11 @@ export function AuthGate({ auth, onAuthenticated }: AuthGateProps) {
                   <input
                     type="password"
                     required
-                    minLength={mode === "login" ? 1 : 6}
+                    minLength={mode === "login" ? 1 : 12}
+                    autoComplete={mode === "login" ? "current-password" : "new-password"}
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    placeholder="••••••"
+                    placeholder={mode === "login" ? "" : "12 caracteres ou mais"}
                     className="mt-1 w-full rounded-lg border border-[#D4D8DF] px-3 py-2 text-sm focus:border-[#11161A] focus:outline-none"
                   />
                 </div>

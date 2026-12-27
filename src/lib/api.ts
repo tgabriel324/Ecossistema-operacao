@@ -95,15 +95,27 @@ export const api = {
     return res;
   },
 
-  loginAuth: async (email: string, password: string) => {
-    const res = await request<{ ok: boolean; token: string; user: UserAccount }>("/api/auth/login", {
+  /** Devolve o desafio quando falta o código da segunda etapa. */
+  loginAuth: async (email: string, password: string): Promise<{ desafio?: string }> => {
+    const res = await request<{ ok: boolean; token?: string; desafio?: string }>("/api/auth/login", {
       method: "POST",
       body: JSON.stringify({ email, password }),
     });
-    setSessionToken(res.token);
-    return res;
+    if (res.token) setSessionToken(res.token);
+    return { desafio: res.desafio };
   },
-
+  mfaEntrar: async (desafio: string, codigo: string) => {
+    const res = await request<{ token: string }>("/api/auth/mfa/entrar", { method: "POST", body: JSON.stringify({ desafio, codigo }) });
+    setSessionToken(res.token);
+  },
+  mfaIniciar: () => request<{ segredo: string; qr: string }>("/api/auth/mfa/iniciar", { method: "POST", body: "{}" }),
+  mfaConfirmar: async (codigo: string) => {
+    const res = await request<{ token: string; reservas: string[] }>("/api/auth/mfa/confirmar", { method: "POST", body: JSON.stringify({ codigo }) });
+    setSessionToken(res.token);
+    return res.reservas;
+  },
+  codigoRecuperacao: (userId: string, tirarSegundaEtapa: boolean) =>
+    request<{ codigo: string; validadeMin: number }>(`/api/users/${userId}/codigo-recuperacao`, { method: "POST", body: JSON.stringify({ tirarSegundaEtapa }) }),
   demoSwitch: async (email: string) => {
     const res = await request<{ ok: boolean; token: string; user: UserAccount }>("/api/auth/demo-switch", {
       method: "POST",
@@ -148,15 +160,15 @@ export const api = {
       method: "POST",
     }),
 
-  sendLeadMessage: (leadId: string, texto: string, autor: "agente" | "humano" = "humano") =>
-    request<{ windowCheck: Record<string, unknown>; bootstrap: BootstrapPayload }>(
+  sendLeadMessage: (leadId: string, texto: string) =>
+    request<{ envio: "enviada" | "registrada" | "falhou"; aviso: string | null; bootstrap: BootstrapPayload }>(
       `/api/leads/${encodeURIComponent(leadId)}/message`,
-      { method: "POST", body: JSON.stringify({ texto, autor }) }
+      { method: "POST", body: JSON.stringify({ texto }) }
     ),
 
   recordLeadOutcome: (
     leadId: string,
-    payload: { tipo: "orcamento" | "venda" | "perda"; valorBrl: number; descricao: string; motivoPerda?: string }
+    payload: { tipo: "orcamento" | "venda" | "perda"; valorBrl: number; descricao: string; motivo?: string }
   ) =>
     request<{ ok: boolean; bootstrap: BootstrapPayload }>(`/api/leads/${encodeURIComponent(leadId)}/outcome`, {
       method: "POST",

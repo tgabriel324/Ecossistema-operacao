@@ -1,6 +1,11 @@
 import crypto from "node:crypto";
 import type { WorkerRunSummary } from "../shared/types.ts";
-import { getDb, logAudit } from "./db.ts";
+import { getDb, logAudit, runInTransaction } from "./db.ts";
+import { registrarEvento } from "./saida.ts";
+import { eventosParaTentarDeNovo, MAX_TENTATIVAS, processarEvento } from "./webhooks.ts";
+
+/** Combinado com o cliente: contato quente respondido em até 5 minutos. */
+export const SLA_LEAD_MIN = 5;
 
 let lastStatus: WorkerRunSummary | null = null;
 let timer: ReturnType<typeof setInterval> | null = null;
@@ -16,8 +21,8 @@ export function getLastWorkerStatus(): WorkerRunSummary | null {
 /**
  * Deterministic 0-token background worker for:
  * 1) Marking overdue pending payments as "atrasado" + deduplicated fire queue job
- * 2) Retrying webhooks marked "retry" (up to 3 attempts before marking "erro")
- * 3) SLA alert notifications for unanswered hot leads (> 2h)
+ * 2) Reprocessing stored webhook events, with growing delay, before marking "erro"
+ * 3) SLA alert for leads waiting longer than the agreed limit
  * 4) Counting LGPD retention candidates (> 180 days resolved tickets) without silent deletion
  */
 export function runWorkerTick(motivo = "agendado"): WorkerRunSummary {
@@ -36,7 +41,10 @@ export function runWorkerTick(motivo = "agendado"): WorkerRunSummary {
     .all(nowIso) as Array<{ id: string; tenant_id: string; competencia: string; valor_brl: number }>;
 
   for (const pay of overdueRows) {
-    db.prepare("UPDATE payments SET status = 'atrasado' WHERE id = ? AND status = 'pendente'").run(pay.id);
+    runInTransaction((tx) => {
+      tx.prepare("UPDATE payments SET status = 'atrasado' WHERE id = ? AND status = 'pendente'").run(pay.id);
+      registrarEvento(tx, "pagamento.venceu", pay.tenant_id, { paymentId: pay.id, valorCentavos: Math.round(Number(pay.valor_brl) * 100) });
+    });
     pagamentosMarcadosAtrasados += 1;
 
     const dedupKey = `billing-overdue:${pay.id}`;
@@ -47,7 +55,7 @@ export function runWorkerTick(motivo = "agendado"): WorkerRunSummary {
           id, tenant_id, dedup_key, tipo, frente, agente_id, titulo, dono, prazo,
           fogo, bloqueio, prova, proximo_passo, escalonamento, tentativas, max_tentativas,
           status, criado_em, atualizado_em
-        ) VALUES (?, ?, ?, 'cobranca_atraso', 'Financeiro', 'financeiro-cobranca', ?, 'Thomas / Raphael', 'Hoje', 1, 'Mensalidade vencida', NULL, 'Enviar lembrete cordial e checar comprovante', 'Escalar para Thomas após 5 dias', 1, 3, 'pending', ?, ?)`
+        ) VALUES (?, ?, ?, 'cobranca_atraso', 'Financeiro', 'financeiro-cobranca', ?, 'Thomas / Raphael', 'Hoje', 1, 'Pagamento vencido', NULL, 'Enviar lembrete cordial e checar comprovante', 'Escalar para Thomas após 5 dias', 1, 3, 'pending', ?, ?)`
       ).run(
         makeId("job"),
         pay.tenant_id,
@@ -74,52 +82,39 @@ export function runWorkerTick(motivo = "agendado"): WorkerRunSummary {
     });
   }
 
-  // 2) Retry webhooks in "retry" state
-  const retryWebhooks = db
-    .prepare("SELECT id, provider, external_event_id, tenant_id, tentativas FROM webhook_events WHERE status = 'retry'")
-    .all() as Array<{ id: string; provider: string; external_event_id: string; tenant_id: string | null; tentativas: number }>;
-
-  for (const wh of retryWebhooks) {
-    const nextTries = Number(wh.tentativas || 1) + 1;
-    if (nextTries > 3) {
-      db.prepare("UPDATE webhook_events SET status = 'erro', tentativas = ?, erro = ? WHERE id = ?").run(
-        nextTries,
-        "Limite de 3 tentativas atingido no worker automático.",
-        wh.id
-      );
-      if (wh.tenant_id) {
-        const dedupKey = `wh-dead:${wh.external_event_id}`;
-        if (!db.prepare("SELECT id FROM queue_jobs WHERE dedup_key = ?").get(dedupKey)) {
-          db.prepare(
-            `INSERT INTO queue_jobs (
-              id, tenant_id, dedup_key, tipo, frente, agente_id, titulo, dono, prazo,
-              fogo, bloqueio, prova, proximo_passo, escalonamento, tentativas, max_tentativas,
-              status, criado_em, atualizado_em
-            ) VALUES (?, ?, ?, 'webhook_erro', 'Operação', 'operacao-fila', ?, 'Engenharia', 'Hoje', 1, 'Webhook excedeu tentativas', NULL, 'Inspecionar payload e reprocessar manualmente', 'Thomas', ?, 3, 'pending', ?, ?)`
-          ).run(makeId("job"), wh.tenant_id, dedupKey, `Falha webhook ${wh.provider}: ${wh.external_event_id}`, nextTries, nowIso, nowIso);
-          alertasFilaCriados += 1;
-        }
-      }
-    } else {
-      // Simulate clean replay into queue if tenant exists; mark processed
-      db.prepare("UPDATE webhook_events SET status = 'processado', tentativas = ?, erro = NULL WHERE id = ?").run(
-        nextTries,
-        wh.id
-      );
-    }
+  // 2) Tenta de novo o que falhou, sempre a partir do original guardado
+  for (const id of eventosParaTentarDeNovo()) {
+    const resultado = processarEvento(id);
     webhooksReprocessados += 1;
+    if (resultado !== "erro") continue;
+    const wh = db.prepare("SELECT provider, tenant_id, tentativas, erro FROM webhook_events WHERE id = ?").get(id) as {
+      provider: string; tenant_id: string | null; tentativas: number; erro: string;
+    };
+    if (!wh.tenant_id) continue; // aparece na lista de eventos parados do cockpit
+    const r = db
+      .prepare(
+        `INSERT OR IGNORE INTO queue_jobs (
+          id, tenant_id, dedup_key, tipo, frente, agente_id, titulo, dono, prazo,
+          fogo, bloqueio, prova, proximo_passo, escalonamento, tentativas, max_tentativas,
+          status, criado_em, atualizado_em
+        ) VALUES (?, ?, ?, 'webhook_erro', 'Operação', 'operacao-fila', ?, 'Engenharia', 'Hoje', 1, ?, NULL, 'Ver o motivo e tentar de novo no cockpit', 'Thomas', ?, ?, 'pending', ?, ?)`
+      )
+      .run(makeId("job"), wh.tenant_id, `wh-dead:${id}`, `Evento parado (${wh.provider})`, wh.erro, wh.tentativas, MAX_TENTATIVAS, nowIso, nowIso);
+    alertasFilaCriados += Number(r.changes);
   }
 
-  // 3) SLA check for hot leads without recent human response (> 2 hours)
-  const twoHoursAgo = new Date(now.getTime() - 2 * 3600 * 1000).toISOString();
+  // 3) Contato novo ou quente cuja última mensagem é do cliente e passou do prazo
+  const limiteSla = new Date(now.getTime() - SLA_LEAD_MIN * 60_000).toISOString();
   const staleHotLeads = db
     .prepare(
-      "SELECT id, tenant_id, nome FROM leads WHERE status IN ('quente', 'risco') AND assumido_por_humano = 0 AND ultima_msg_cliente_em < ?"
+      `SELECT id, tenant_id, nome, ultima_msg_cliente_em AS ultima FROM leads l WHERE status IN ('novo', 'quente', 'risco') AND assumido_por_humano = 0
+       AND opt_out = 0 AND ultima_msg_cliente_em < ?
+       AND NOT EXISTS (SELECT 1 FROM messages m WHERE m.lead_id = l.id AND m.autor <> 'cliente' AND m.criado_em > l.ultima_msg_cliente_em)`
     )
-    .all(twoHoursAgo) as Array<{ id: string; tenant_id: string; nome: string }>;
+    .all(limiteSla) as Array<{ id: string; tenant_id: string; nome: string; ultima: string }>;
 
   for (const lead of staleHotLeads) {
-    const title = `SLA lead quente: ${lead.nome}`;
+    const title = `Esperando resposta: ${lead.nome}`;
     const exists = db
       .prepare("SELECT id FROM notifications WHERE tenant_id = ? AND titulo = ? AND lida = 0")
       .get(lead.tenant_id, title);
@@ -130,7 +125,7 @@ export function runWorkerTick(motivo = "agendado"): WorkerRunSummary {
         makeId("ntf"),
         lead.tenant_id,
         title,
-        `Lead quente há mais de 2h sem humano assumir. Recomendado assumir ou revisar resposta.`,
+        `Chamou há ${Math.round((now.getTime() - new Date(lead.ultima).getTime()) / 60_000)} min e ninguém respondeu. O combinado é ${SLA_LEAD_MIN} min.`,
         nowIso
       );
       notificacoesSlaCriadas += 1;
@@ -159,14 +154,14 @@ export function startBackgroundWorker(intervalMs = 60_000): void {
   if (timer) return;
   try {
     runWorkerTick("boot");
-  } catch {
-    // Non-fatal during startup
+  } catch (e) {
+    console.error("Rotina automática falhou ao iniciar:", e);
   }
   timer = setInterval(() => {
     try {
       runWorkerTick("agendado");
-    } catch {
-      // Keep loop resilient
+    } catch (e) {
+      console.error("Rotina automática falhou:", e);
     }
   }, intervalMs);
   timer.unref?.();

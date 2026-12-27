@@ -121,6 +121,16 @@ export function hasPermission(role: RoleId, permission: PermissionKey): boolean 
   return ROLE_PERMISSIONS[role]?.includes(permission) ?? false;
 }
 
+/** Ações que só o Thomas decide, mesmo que outro papel decida o resto do que é interno. */
+export const TIPOS_SO_THOMAS = new Set(["gastar", "apagar", "fechar", "mudar_preco", "desconto", "mensagem_sensivel"]);
+
+export function podeDecidirAprovacao(role: RoleId, escopo: string, tipo: string): boolean {
+  if (escopo === "cliente") return role === "cliente_dono";
+  if (escopo !== "interno") return false;
+  if (TIPOS_SO_THOMAS.has(tipo)) return role === "thomas";
+  return hasPermission(role, "approvals:decide_internal");
+}
+
 export function isInternalRole(role: RoleId): boolean {
   return ["thomas", "kael", "raphael", "luiz", "vitor", "auditor", "sistema"].includes(role);
 }

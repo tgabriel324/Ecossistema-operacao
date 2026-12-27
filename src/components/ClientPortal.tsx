@@ -126,7 +126,7 @@ export function ClientPortal({ data, onBootstrapUpdate, onLogout, onNotify }: Cl
     if (!activeLead || !replyText.trim()) return;
     setBusy("send-msg");
     try {
-      const res = await api.sendLeadMessage(activeLead.id, replyText.trim(), "humano");
+      const res = await api.sendLeadMessage(activeLead.id, replyText.trim());
       onBootstrapUpdate(res.bootstrap as ClientPortalBootstrap);
       setReplyText("");
       onNotify("Resposta registrada na conversa.");
@@ -149,7 +149,7 @@ export function ClientPortal({ data, onBootstrapUpdate, onLogout, onNotify }: Cl
         tipo: outcomeType,
         valorBrl: val,
         descricao: outcomeDesc.trim(),
-        motivoPerda: outcomeType === "perda" ? lossReason : undefined,
+        motivo: outcomeType === "orcamento" ? undefined : lossReason,
       });
       onBootstrapUpdate(res.bootstrap as ClientPortalBootstrap);
       setOutcomeValor("");
