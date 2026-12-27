@@ -64,7 +64,7 @@ export function NewTenantAndOnboardingPanel({
     nicho: "pelicula" as Tenant["nicho"],
     cidade: "",
     plano: "operacao_1000" as Tenant["plano"],
-    verbaAnuncioBrl: 900,
+    verbaAnuncioBrl: 0,
     siteUrl: "",
     whatsappDisplay: "",
   });
@@ -116,7 +116,7 @@ export function NewTenantAndOnboardingPanel({
       });
       onBootstrapUpdate(res.bootstrap as InternalBootstrap);
       onSelectTenant(res.id);
-      setNewTenant({ nome: "", nicho: "pelicula", cidade: "", plano: "operacao_1000", verbaAnuncioBrl: 900, siteUrl: "", whatsappDisplay: "" });
+      setNewTenant({ nome: "", nicho: "pelicula", cidade: "", plano: "operacao_1000", verbaAnuncioBrl: 0, siteUrl: "", whatsappDisplay: "" });
       setShowNew(false);
       onToast("Novo cliente cadastrado com contrato, Cérebro v1 e página inicial!");
     } catch (err) {
@@ -302,7 +302,7 @@ export function NewTenantAndOnboardingPanel({
                 <h3 className="font-display text-sm font-semibold">
                   Cérebro do Cliente (v{brain?.versao || 1})
                 </h3>
-                <p className="text-xs text-[#64707D]">Toda edição gera histórico auditado em variables_history.</p>
+                <p className="text-xs text-[#64707D]">Toda edição fica no histórico, com quem mudou.</p>
               </div>
               {canEdit && (
                 <button
@@ -396,9 +396,21 @@ export function UsersManagementPanel({
       setEmail("");
       setNome("");
       setPassword("");
-      onToast("Usuário criado com senha protegida por scrypt!");
+      onToast("Usuário criado.");
     } catch (err) {
       onError(err instanceof Error ? err.message : "Erro ao criar usuário.");
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  const [codigo, setCodigo] = useState<{ nome: string; codigo: string; validadeMin: number } | null>(null);
+  async function gerarCodigo(u: UserAccount) {
+    setBusy(u.id);
+    try {
+      setCodigo({ nome: u.nome, ...(await api.codigoRecuperacao(u.id, false)) });
+    } catch (err) {
+      onError(err instanceof Error ? err.message : "O código não foi criado.");
     } finally {
       setBusy(null);
     }
@@ -420,7 +432,7 @@ export function UsersManagementPanel({
   return (
     <div className="rounded-xl border border-[#E2E5E9] bg-white p-5 space-y-4">
       <div>
-        <h3 className="font-display text-base font-semibold">Usuários e papéis (9 níveis RBAC)</h3>
+        <h3 className="font-display text-base font-semibold">Pessoas e acessos</h3>
         <p className="text-xs text-[#64707D]">Apenas Thomas cria ou desativa contas. Papéis de cliente ficam travados na própria empresa.</p>
       </div>
 
@@ -442,10 +454,10 @@ export function UsersManagementPanel({
           ) : (
             <div className="flex items-center px-2 text-[11px] text-[#64707D]">Acesso interno</div>
           )}
-          <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Senha (min. 8)" className="rounded-lg border border-[#D4D8DF] bg-white px-2.5 py-1.5 text-xs" />
+          <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Senha (12 ou mais letras)" className="rounded-lg border border-[#D4D8DF] bg-white px-2.5 py-1.5 text-xs" />
           <button
             type="button"
-            disabled={busy === "create-user" || !email || !nome || password.length < 8}
+            disabled={busy === "create-user" || !email || !nome || password.length < 12}
             onClick={handleCreate}
             className="inline-flex items-center justify-center gap-1 rounded-lg bg-[#11161A] px-3 py-1.5 text-xs font-medium text-white disabled:opacity-50"
           >
@@ -454,6 +466,12 @@ export function UsersManagementPanel({
         </div>
       )}
 
+      {codigo && (
+        <div className="rounded-lg bg-[#FFFBEB] p-3.5 text-xs text-[#8A5A00]">
+          Código de {codigo.nome}: <strong className="break-all font-mono text-[#11161A]">{codigo.codigo}</strong>. Vale {codigo.validadeMin} minutos e não aparece de novo. Entregue só para a pessoa.
+          <button type="button" onClick={() => setCodigo(null)} className="ml-2 font-medium underline">Já anotei</button>
+        </div>
+      )}
       <div className="divide-y divide-[#ECEEF1] text-xs">
         {users.map((u) => (
           <div key={u.id} className="flex flex-wrap items-center justify-between gap-2 py-2.5">
@@ -466,6 +484,8 @@ export function UsersManagementPanel({
               </p>
             </div>
             {canManage && u.id !== currentUserId ? (
+              <div className="flex gap-2">
+              {u.ativo && <button type="button" disabled={busy === u.id} onClick={() => gerarCodigo(u)} className="rounded border border-[#D4D8DF] px-2.5 py-1 text-[11px] font-medium">Código para nova senha</button>}
               <button
                 type="button"
                 disabled={busy === u.id}
@@ -476,6 +496,7 @@ export function UsersManagementPanel({
               >
                 {u.ativo ? "Desativar" : "Reativar"}
               </button>
+              </div>
             ) : (
               <span className={u.ativo ? "text-[#1D6F4B]" : "text-[#9E2A22]"}>{u.ativo ? "ativo" : "inativo"}</span>
             )}
@@ -522,11 +543,9 @@ export function NicheBrainsPanel({ nicheBrains }: { nicheBrains: NicheBrain[] })
 
 export function VitorAcquisitionPanel({
   integrations,
-  leadsCount,
   onLogout,
 }: {
   integrations: IntegrationAdapter[];
-  leadsCount: number;
   onLogout: () => void;
 }) {
   const datastorm = integrations.find((i) => i.provider === "datastorm");
@@ -549,10 +568,6 @@ export function VitorAcquisitionPanel({
       </header>
       <main className="mx-auto max-w-5xl space-y-6 px-6 py-8">
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <div className="rounded-xl border border-[#E2E5E9] bg-white p-5">
-            <p className="text-xs text-[#64707D]">Leads acompanhados no funil</p>
-            <p className="mt-1 font-display text-3xl font-semibold tabular-nums">{leadsCount}</p>
-          </div>
           <div className="rounded-xl border border-[#E2E5E9] bg-white p-5">
             <p className="text-xs text-[#64707D]">DataStorm (uso interno Nyroh)</p>
             <p className="mt-1 text-sm font-semibold text-[#8A5A00]">

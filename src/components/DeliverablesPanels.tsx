@@ -82,7 +82,7 @@ export function CampaignsPanel({ campaigns }: { campaigns: CampaignItem[] }) {
                     {c.pixelOk ? <CheckCircle2 className="h-3.5 w-3.5" /> : <AlertTriangle className="h-3.5 w-3.5" />}
                     {c.pixelOk ? "Pixel / rastreamento OK" : "Alerta no Pixel"}
                   </span>
-                  <span className="text-[#4B5563] tabular-nums">ROAS: {roas ? `${roas}x` : "—"}</span>
+                  <span className="text-[#4B5563] tabular-nums">ROAS: {roas ? `${roas}x` : "sem dado"}</span>
                 </div>
                 <p className="text-[#4B5563]"><strong>Criativo:</strong> {c.criativoPrincipal}</p>
                 <p className="text-[#64707D]">{c.diagnostico}</p>
@@ -95,7 +95,8 @@ export function CampaignsPanel({ campaigns }: { campaigns: CampaignItem[] }) {
   );
 }
 
-export function SitePagesPanel({ pages }: { pages: SitePageItem[] }) {
+export function SitePagesPanel({ pages, acoes }: { pages: SitePageItem[]; acoes?: { busy: string | null; onPedir: (id: string, url: string) => void; onNoAr: (id: string) => void } }) {
+  const [urls, setUrls] = useState<Record<string, string>>({});
   return (
     <div className="rounded-2xl border border-[#E2E5E9] bg-white p-5 space-y-3">
       <div>
@@ -136,9 +137,36 @@ export function SitePagesPanel({ pages }: { pages: SitePageItem[] }) {
                   GEO {p.geoSchemaOk ? "OK" : "Pendente"}
                 </span>
                 <span className="rounded bg-[#F4F5F7] px-2 py-0.5 font-medium text-[#374151]">
-                  {p.status.replace("_", " ")}
+                  {{ rascunho: "rascunho", pronta_publicar: "aprovada, falta publicar", no_ar: "no ar" }[p.status]}
                 </span>
               </div>
+              {acoes && p.status !== "no_ar" && (
+                <div className="flex w-full flex-wrap gap-2">
+                  {p.status === "rascunho" ? (
+                    <>
+                      <input
+                        aria-label={`Endereço de ${p.titulo}`}
+                        value={urls[p.id] ?? (isSafeHttpUrl(p.url) ? p.url : "")}
+                        onChange={(e) => setUrls((u) => ({ ...u, [p.id]: e.target.value }))}
+                        placeholder="https://endereço onde a página vai ficar"
+                        className="min-w-0 flex-1 basis-56 rounded-lg border border-[#D4D8DF] px-3 py-1.5"
+                      />
+                      <button
+                        type="button"
+                        disabled={acoes.busy === p.id || !isSafeHttpUrl(urls[p.id] ?? p.url)}
+                        onClick={() => acoes.onPedir(p.id, urls[p.id] ?? p.url)}
+                        className="rounded-lg border border-[#D4D8DF] px-3 py-1.5 font-medium disabled:opacity-50"
+                      >
+                        Pedir o sim do cliente
+                      </button>
+                    </>
+                  ) : (
+                    <button type="button" disabled={acoes.busy === p.id} onClick={() => acoes.onNoAr(p.id)} className="rounded-lg bg-[#11161A] px-3 py-1.5 font-medium text-white disabled:opacity-50">
+                      Conferir se está no ar
+                    </button>
+                  )}
+                </div>
+              )}
             </div>
           ))}
         </div>
@@ -185,7 +213,7 @@ export function ReviewsPanel({
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h3 className="font-display text-base font-semibold text-[#11161A]">Reputação e avaliações ({reviews.length})</h3>
-          <p className="text-xs text-[#64707D]">Convite enviado para todo cliente atendido — nunca filtramos notas.</p>
+          <p className="text-xs text-[#64707D]">Convite enviado para todo cliente atendido. Nunca filtramos notas.</p>
         </div>
         {canRequest && (
           <div className="flex gap-1.5">
@@ -398,7 +426,7 @@ export function DiagnosesPanel({ diagnoses }: { diagnoses: DiagnosisRecord[] }) 
                         <strong className={r.prioridade === "alta" ? "text-[#9E2A22]" : "text-[#8A5A00]"}>
                           [{r.prioridade}]
                         </strong>{" "}
-                        {r.acao} — <span className="text-[#64707D]">{r.impacto}</span>
+                        {r.acao}: <span className="text-[#64707D]">{r.impacto}</span>
                       </span>
                       <span className="text-[#64707D]">{r.frente}</span>
                     </div>

@@ -1,7 +1,9 @@
 import crypto from "node:crypto";
 import type { WorkerRunSummary } from "../shared/types.ts";
 import { getDb, logAudit, runInTransaction } from "./db.ts";
+import { atualizarGastos } from "./canais/anuncios.ts";
 import { despacharEventos } from "./nucleo.ts";
+import { fecharMesPassado, procurarRepeticoes } from "./relatorio.ts";
 import { registrarEvento } from "./saida.ts";
 import { eventosParaTentarDeNovo, MAX_TENTATIVAS, processarEvento } from "./webhooks.ts";
 
@@ -24,7 +26,8 @@ export function getLastWorkerStatus(): WorkerRunSummary | null {
  * 1) Marking overdue pending payments as "atrasado" + deduplicated fire queue job
  * 2) Reprocessing stored webhook events, with growing delay, before marking "erro"
  * 3) SLA alert for leads waiting longer than the agreed limit
- * 4) Counting LGPD retention candidates (> 180 days resolved tickets) without silent deletion
+ * 4) Closing last month's report for each client and spotting reasons that repeat across a niche
+ * 5) Counting LGPD retention candidates (> 180 days resolved tickets) without silent deletion
  */
 export function runWorkerTick(motivo = "agendado"): WorkerRunSummary {
   const db = getDb();
@@ -138,7 +141,11 @@ export function runWorkerTick(motivo = "agendado"): WorkerRunSummary {
     }
   }
 
-  // 4) LGPD retention summary (> 180 days resolved tickets — reported, never silently deleted)
+  // 4) Fecha o mês que passou e procura motivo que se repete no nicho
+  fecharMesPassado(now);
+  procurarRepeticoes(db);
+
+  // 5) LGPD retention summary (> 180 days resolved tickets — reported, never silently deleted)
   const cutoff = new Date(now.getTime() - 180 * 24 * 3600 * 1000).toISOString();
   const retentionRow = db
     .prepare("SELECT COUNT(*) AS n FROM support_tickets WHERE status = 'resolvido' AND atualizado_em < ?")
@@ -156,7 +163,10 @@ export function runWorkerTick(motivo = "agendado"): WorkerRunSummary {
   return lastStatus;
 }
 
-const despachar = () => void despacharEventos().catch((e) => console.error("Envio de eventos falhou:", e));
+const despachar = () => {
+  void despacharEventos().catch((e) => console.error("Envio de eventos falhou:", e));
+  void atualizarGastos().catch((e) => console.error("Leitura de anúncios falhou:", e));
+};
 
 export function startBackgroundWorker(intervalMs = 60_000): void {
   if (timer) return;

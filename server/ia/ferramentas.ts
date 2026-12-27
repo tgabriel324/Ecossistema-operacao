@@ -3,6 +3,7 @@ import type { ClientBrain, LeadItem } from "../../shared/types.ts";
 import { pedirAprovacao } from "../aprovacoes.ts";
 import { getDb, listClientBrains, listLeads, listNicheBrains, listTenants, runInTransaction } from "../db.ts";
 import { resolverCerebro, type ValoresCerebro } from "../nucleo.ts";
+import { listarRegrasDeNicho } from "../relatorio.ts";
 import { lerManual } from "./cerebros.ts";
 import type { Ferramenta } from "./provedores.ts";
 
@@ -101,7 +102,10 @@ export async function montarFicha(tenantId: string): Promise<{ ficha: ValoresCer
       sempre_chamar_pessoa: ["desconto", "reembolso", "cancelamento", "reclamação", "ameaça de processo", "assunto de saúde"],
       nunca_prometer_em_nenhum_caso: ["resultado garantido", "prazo fora da ficha", "horário confirmado sem a equipe"],
     },
-    nicho: nicho ? preenchido({ objecoes_comuns_do_nicho: nicho.objecoesRecorrentes, sazonalidade: nicho.sazonalidade }) : {},
+    nicho: preenchido({
+      objecoes_comuns_do_nicho: nicho?.objecoesRecorrentes, sazonalidade: nicho?.sazonalidade,
+      regras_aprendidas_no_nicho: listarRegrasDeNicho(tenant.nicho).filter((r) => r.estado === "aprovada").map((r) => r.regra),
+    }),
     cliente: preenchido({
       empresa: tenant.nome, cidade: tenant.cidade, servicos: b.servicos, preco: b.faixaPreco, area_atendida: b.cidadesBairros, capacidade: b.capacidadeDiaria,
       horario: b.horarios, garantia: b.garantia, pagamento: b.formaPagamento, tom_de_voz: b.tomDeVoz, diferenciais: b.diferenciais, provas: b.provasAvaliacoes,

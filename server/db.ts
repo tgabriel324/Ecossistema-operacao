@@ -635,6 +635,44 @@ function runMigrations(db: DatabaseSync): void {
   }
 
   if (!applied.has(3)) migracao3(db);
+  if (!applied.has(4)) migracao4(db);
+}
+
+/** Gasto lido dos anúncios e regra de nicho com prova. */
+function migracao4(db: DatabaseSync): void {
+  db.exec("BEGIN IMMEDIATE;");
+  try {
+    db.exec(`
+      CREATE TABLE IF NOT EXISTS gasto_anuncio (
+        tenant_id TEXT NOT NULL,
+        canal TEXT NOT NULL,
+        anuncio_id TEXT NOT NULL,
+        competencia TEXT NOT NULL,
+        nome TEXT NOT NULL,
+        gasto_brl REAL NOT NULL,
+        atualizado_em TEXT NOT NULL,
+        PRIMARY KEY (tenant_id, canal, anuncio_id, competencia),
+        FOREIGN KEY (tenant_id) REFERENCES tenants(id)
+      );
+      CREATE TABLE IF NOT EXISTS regras_nicho (
+        id TEXT PRIMARY KEY,
+        nicho TEXT NOT NULL,
+        tipo TEXT NOT NULL,
+        motivo TEXT NOT NULL,
+        prova TEXT NOT NULL,
+        regra TEXT,
+        estado TEXT NOT NULL,
+        decidido_por TEXT,
+        criado_em TEXT NOT NULL,
+        UNIQUE (nicho, tipo, motivo)
+      );
+    `);
+    db.prepare("INSERT INTO schema_migrations (version, name, applied_at) VALUES (?, ?, ?)").run(4, "anuncios_e_regras_de_nicho", nowIso());
+    db.exec("COMMIT;");
+  } catch (err) {
+    db.exec("ROLLBACK;");
+    throw err;
+  }
 }
 
 function colunas(db: DatabaseSync, tabela: string): Set<string> {

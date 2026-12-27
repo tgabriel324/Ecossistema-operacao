@@ -1,3 +1,4 @@
+import { ultimaLeitura } from "./canais/anuncios.ts";
 import { estadoIa } from "./ia/provedores.ts";
 import type { IntegrationAdapter } from "../shared/types.ts";
 
@@ -19,18 +20,18 @@ const ADAPTER_DEFS: AdapterDef[] = [
     provider: "whatsapp",
     nome: "WhatsApp Cloud API Oficial",
     permissao: "Mensagens e webhooks oficiais (nunca automação pirata)",
-    envNecessarias: ["WHATSAPP_ACCESS_TOKEN", "WHATSAPP_PHONE_NUMBER_ID", "WHATSAPP_VERIFY_TOKEN"],
-    proximoPasso: "Criar app no Meta Developers e informar token permanente + número.",
+    envNecessarias: ["WHATSAPP_ACCESS_TOKEN", "META_APP_SECRET", "WHATSAPP_VERIFY_TOKEN", "WHATSAPP_ENVIO"],
+    proximoPasso: "Criar o app na Meta, pôr as chaves e ligar o número ao cliente aqui embaixo.",
     donoBloqueio: "Thomas / Cliente",
   },
   {
     id: "meta-ads-ig",
     escopo: "cliente",
-    provider: "meta",
-    nome: "Meta Ads & Instagram",
-    permissao: "Convite de parceiro no BM (leitura + rascunhos pausados)",
-    envNecessarias: ["META_APP_ID", "META_ACCESS_TOKEN"],
-    proximoPasso: "Aceitar convite oficial no Business Manager e validar Pixel.",
+    provider: "meta_ads",
+    nome: "Meta Ads",
+    permissao: "Só leitura do gasto por anúncio. O app não cria nem liga anúncio",
+    envNecessarias: ["META_ACCESS_TOKEN", "ANUNCIOS_LEITURA"],
+    proximoPasso: "Aceitar o convite no Business Manager e ligar a conta de anúncio ao cliente.",
     donoBloqueio: "Cliente / Raphael",
   },
   {
@@ -38,8 +39,8 @@ const ADAPTER_DEFS: AdapterDef[] = [
     escopo: "cliente",
     provider: "google_ads",
     nome: "Google Ads (MCC)",
-    permissao: "Convite oficial MCC (nunca senha)",
-    envNecessarias: ["GOOGLE_ADS_DEVELOPER_TOKEN", "GOOGLE_ADS_REFRESH_TOKEN"],
+    permissao: "Só leitura do gasto por campanha, por convite oficial",
+    envNecessarias: ["GOOGLE_ADS_DEVELOPER_TOKEN", "GOOGLE_ADS_REFRESH_TOKEN", "GOOGLE_ADS_CLIENT_ID", "GOOGLE_ADS_CLIENT_SECRET", "GOOGLE_ADS_VERSAO", "ANUNCIOS_LEITURA"],
     proximoPasso: "Concluir verificação MCC e vincular conta do cliente.",
     donoBloqueio: "Thomas / Cliente",
   },
@@ -79,8 +80,8 @@ const ADAPTER_DEFS: AdapterDef[] = [
     provider: "billing",
     nome: "Gateway de Pagamento (Pix / Cartão / Boleto)",
     permissao: "Cobrança de R$ 1.000 por mês ou R$ 380 uma vez, com aviso de pagamento",
-    envNecessarias: ["PAYMENT_API_KEY", "PAYMENT_WEBHOOK_SECRET"],
-    proximoPasso: "Conectar Asaas ou Stripe e apontar webhook /api/webhooks/billing.",
+    envNecessarias: ["PAYMENT_WEBHOOK_SECRET"],
+    proximoPasso: "No Asaas, criar a cobrança com a referência daqui e apontar o aviso para /api/webhooks/billing.",
     donoBloqueio: "Thomas",
   },
   {
@@ -96,9 +97,9 @@ const ADAPTER_DEFS: AdapterDef[] = [
   {
     id: "gemini-server-side",
     escopo: "interno_nyroh",
-    provider: "gemini",
-    nome: "IA Server-Side (Gemini Interactions)",
-    permissao: "Julgamento estruturado server-side com custo registrado",
+    provider: "ia",
+    nome: "IA (Claude, Gemini, Muse ou compatível)",
+    permissao: "Prepara texto e análise, com custo registrado e limite por cliente",
     envNecessarias: [{ claude: "ANTHROPIC_API_KEY", gemini: "GEMINI_API_KEY", compativel: "IA_COMPATIVEL_CHAVE" }[estadoIa().provedor] ?? "IA_PROVEDOR"],
     proximoPasso: estadoIa().falta ?? `Ligada em ${estadoIa().modelo}.`,
     donoBloqueio: "Thomas",
@@ -108,7 +109,7 @@ const ADAPTER_DEFS: AdapterDef[] = [
     escopo: "interno_nyroh",
     provider: "datastorm",
     nome: "DataStorm (Aquisição Interna Nyroh)",
-    permissao: "Separado da operação dos clientes — apenas prospecção Nyroh",
+    permissao: "Separado da operação dos clientes: só prospecção da Nyroh",
     envNecessarias: ["DATASTORM_API_URL", "DATASTORM_TOKEN"],
     proximoPasso: "Operação interna opcional para Vitor quando autorizado.",
     donoBloqueio: "Vitor / Thomas",
@@ -130,10 +131,10 @@ export function listIntegrationsStatus(tenantId?: string | null): IntegrationAda
       permissao: def.permissao,
       envNecessarias: def.envNecessarias,
       envPresentes: present,
-      ultimaSyncEm: null,
-      ultimoErro: null,
+      ultimaSyncEm: ultimaLeitura(def.provider)?.em ?? null,
+      ultimoErro: ultimaLeitura(def.provider)?.erro ?? null,
       proximoPasso: allPresent
-        ? "Credenciais presentes no servidor. Executar sincronização de teste."
+        ? (ultimaLeitura(def.provider)?.erro ?? "As chaves estão no servidor. Falta conferir com um uso de verdade.")
         : `Faltam variáveis no servidor: ${def.envNecessarias.filter((e) => !present.includes(e)).join(", ")}. ${def.proximoPasso}`,
       donoBloqueio: def.donoBloqueio,
     };

@@ -7,6 +7,7 @@ import {
   LayoutGrid,
   LogOut,
   MessageSquare,
+  MoreHorizontal,
   Send,
   ShieldCheck,
   TrendingUp,
@@ -14,9 +15,11 @@ import {
   FileText,
   Info,
 } from "lucide-react";
+import { MOTIVOS_PERDA, MOTIVOS_VENDA } from "../../shared/motivos.ts";
 import type { ClientPortalBootstrap } from "../../shared/types.ts";
 import { api, formatBrl, formatDateTime, formatRelativeTime } from "../lib/api.ts";
 import { TENANT_IMAGE_ALT, TENANT_IMAGES } from "../lib/images.ts";
+import { CartoesDoMes, nomeDoMes, RelatorioDoMes, SugestaoCard } from "./ClienteExtras.tsx";
 import { SocialAndAssetsSection } from "./SocialAndAssetsSection.tsx";
 import {
   CampaignsPanel,
@@ -48,6 +51,8 @@ const TABS: Array<{ id: ClientTab; label: string; short: string; icon: typeof Ho
   { id: "ajuda", label: "Ajuda", short: "Ajuda", icon: HelpCircle },
 ];
 
+const ABAS_DO_CELULAR: ClientTab[] = ["hoje", "leads", "aprovacoes", "resultado"];
+
 interface ClientPortalProps {
   data: ClientPortalBootstrap;
   onBootstrapUpdate: (b: ClientPortalBootstrap) => void;
@@ -64,10 +69,12 @@ export function ClientPortal({ data, onBootstrapUpdate, onLogout, onNotify }: Cl
   const [busy, setBusy] = useState<string | null>(null);
   const [selectedLeadId, setSelectedLeadId] = useState<string | null>(data.leads[0]?.id || null);
   const [replyText, setReplyText] = useState("");
+  const [sugestaoId, setSugestaoId] = useState<string | undefined>();
+  const [maisAberto, setMaisAberto] = useState(false);
   const [outcomeType, setOutcomeType] = useState<"orcamento" | "venda" | "perda">("orcamento");
   const [outcomeValor, setOutcomeValor] = useState("");
   const [outcomeDesc, setOutcomeDesc] = useState("");
-  const [lossReason, setLossReason] = useState("Preço");
+  const [lossReason, setLossReason] = useState("");
   const [adjustComment, setAdjustComment] = useState<Record<string, string>>({});
 
   // Brain edit
@@ -90,10 +97,6 @@ export function ClientPortal({ data, onBootstrapUpdate, onLogout, onNotify }: Cl
 
   const pendingApprovals = data.approvals.filter((a) => a.status === "pendente");
   const hotLeads = data.leads.filter((l) => l.status === "quente" || l.status === "risco" || l.status === "proposta");
-  const qualifiedLeads = data.leads.filter((l) => l.qualificado);
-  const totalVendasBrl = data.sales.reduce((acc, s) => acc + s.valorFechadoBrl, 0);
-  const totalVerbaBrl = data.campaigns.reduce((acc, c) => acc + c.gastoTotalBrl, 0);
-  const cplReal = qualifiedLeads.length > 0 && totalVerbaBrl > 0 ? totalVerbaBrl / qualifiedLeads.length : null;
   const activeLead = data.leads.find((l) => l.id === selectedLeadId) || data.leads[0] || null;
 
   async function decide(id: string, status: "aprovado" | "ajuste_pedido", comment?: string) {
@@ -126,10 +129,11 @@ export function ClientPortal({ data, onBootstrapUpdate, onLogout, onNotify }: Cl
     if (!activeLead || !replyText.trim()) return;
     setBusy("send-msg");
     try {
-      const res = await api.sendLeadMessage(activeLead.id, replyText.trim());
+      const res = await api.sendLeadMessage(activeLead.id, replyText.trim(), sugestaoId);
       onBootstrapUpdate(res.bootstrap as ClientPortalBootstrap);
       setReplyText("");
-      onNotify("Resposta registrada na conversa.");
+      setSugestaoId(undefined);
+      onNotify(res.envio === "enviada" ? "Enviada pelo WhatsApp." : `${res.envio === "falhou" ? "Não foi enviada." : "Guardada aqui, não enviada."} ${res.aviso ?? ""}`, res.envio === "falhou" ? "error" : "ok");
     } catch (err) {
       onNotify(err instanceof Error ? err.message : "Erro ao enviar mensagem.", "error");
     } finally {
@@ -137,12 +141,37 @@ export function ClientPortal({ data, onBootstrapUpdate, onLogout, onNotify }: Cl
     }
   }
 
+  async function mexerNaSugestao(fn: () => Promise<{ bootstrap: unknown }>) {
+    setBusy("sugestao");
+    try {
+      onBootstrapUpdate((await fn()).bootstrap as ClientPortalBootstrap);
+    } catch (err) {
+      onNotify(err instanceof Error ? err.message : "A sugestão não saiu.", "error");
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  function abrirContato(id: string) {
+    setSelectedLeadId(id);
+    setReplyText("");
+    setSugestaoId(undefined);
+  }
+
   async function saveOutcome() {
-    if (!activeLead || !outcomeDesc.trim()) {
-      onNotify("Informe a descrição para registrar.", "error");
+    if (!activeLead || outcomeDesc.trim().length < 2) {
+      onNotify("Escreva um resumo curto.", "error");
+      return;
+    }
+    if (outcomeType !== "orcamento" && !lossReason) {
+      onNotify(outcomeType === "venda" ? "Escolha por que a pessoa comprou." : "Escolha por que a pessoa não comprou.", "error");
       return;
     }
     const val = Number(outcomeValor.replace(",", ".")) || 0;
+    if (outcomeType !== "perda" && val <= 0) {
+      onNotify("Informe o valor.", "error");
+      return;
+    }
     setBusy("outcome");
     try {
       const res = await api.recordLeadOutcome(activeLead.id, {
@@ -154,7 +183,8 @@ export function ClientPortal({ data, onBootstrapUpdate, onLogout, onNotify }: Cl
       onBootstrapUpdate(res.bootstrap as ClientPortalBootstrap);
       setOutcomeValor("");
       setOutcomeDesc("");
-      onNotify(`Registro de ${outcomeType} salvo no servidor.`);
+      setLossReason("");
+      onNotify({ orcamento: "Orçamento registrado.", venda: "Venda registrada.", perda: "Perda registrada." }[outcomeType]);
     } catch (err) {
       onNotify(err instanceof Error ? err.message : "Erro ao salvar registro.", "error");
     } finally {
@@ -300,7 +330,8 @@ export function ClientPortal({ data, onBootstrapUpdate, onLogout, onNotify }: Cl
             <div>
               <h1 className="font-display text-2xl font-semibold tracking-tight">Olá, {auth.user?.nome?.split(" ")[0]}</h1>
               <p className="mt-1 text-sm text-[#64707D]">
-                Veja em cinco segundos o que depende de você, quem está quente e quanto está entrando.
+                {pendingApprovals.length === 0 ? "Nada espera o seu sim agora." : pendingApprovals.length === 1 ? "1 decisão espera o seu sim." : `${pendingApprovals.length} decisões esperam o seu sim.`}{" "}
+                Este é o resultado de {nomeDoMes(data.mesAtual.competencia)}.
               </p>
             </div>
 
@@ -334,29 +365,7 @@ export function ClientPortal({ data, onBootstrapUpdate, onLogout, onNotify }: Cl
               </div>
             )}
 
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-              <div className="rounded-2xl border border-[#E2E5E9] bg-white p-5">
-                <p className="text-xs font-medium uppercase tracking-wider text-[#64707D]">Vendas registradas</p>
-                <p className="mt-2 font-display text-3xl font-semibold tabular-nums text-[#1D6F4B]">
-                  {formatBrl(totalVendasBrl)}
-                </p>
-                <p className="mt-1 text-xs text-[#64707D]">{data.sales.length} venda(s) atribuída(s) · {tenant.origem}</p>
-              </div>
-              <div className="rounded-2xl border border-[#E2E5E9] bg-white p-5">
-                <p className="text-xs font-medium uppercase tracking-wider text-[#64707D]">Depende de você</p>
-                <p className="mt-2 font-display text-3xl font-semibold tabular-nums text-[#11161A]">
-                  {pendingApprovals.length}
-                </p>
-                <p className="mt-1 text-xs text-[#64707D]">decisão(ões) aguardando seu sim</p>
-              </div>
-              <div className="rounded-2xl border border-[#E2E5E9] bg-white p-5">
-                <p className="text-xs font-medium uppercase tracking-wider text-[#64707D]">Clientes quentes agora</p>
-                <p className="mt-2 font-display text-3xl font-semibold tabular-nums text-[#11161A]">
-                  {hotLeads.length}
-                </p>
-                <p className="mt-1 text-xs text-[#64707D]">prontos para orçamento ou fechamento</p>
-              </div>
-            </div>
+            <CartoesDoMes mes={data.mesAtual} />
 
             {pendingApprovals[0] && (
               <section className="rounded-2xl border border-[#E2E5E9] bg-white p-6">
@@ -414,12 +423,12 @@ export function ClientPortal({ data, onBootstrapUpdate, onLogout, onNotify }: Cl
                         <button
                           type="button"
                           onClick={() => {
-                            setSelectedLeadId(l.id);
+                            abrirContato(l.id);
                             setTab("leads");
                           }}
                           className="rounded-lg border border-[#D4D8DF] px-3 py-1.5 text-xs font-medium hover:bg-[#F6F7F8]"
                         >
-                          {l.assumidoPorHumano ? "Abrir" : "Assumir"}
+                          Abrir conversa
                         </button>
                       </div>
                     ))
@@ -438,7 +447,7 @@ export function ClientPortal({ data, onBootstrapUpdate, onLogout, onNotify }: Cl
                     O que a Nyroh está fazendo agora
                   </p>
                   <p className="mt-1.5 text-sm text-[#374151]">
-                    {data.diagnoses[0]?.analiseIa || "Monitorando atendimento rápido, presença no Google e rastreamento de campanhas."}
+                    {data.diagnoses[0]?.analiseIa || "O diagnóstico da sua empresa ainda não foi feito. Ele aparece aqui quando ficar pronto."}
                   </p>
                   <button
                     type="button"
@@ -463,7 +472,7 @@ export function ClientPortal({ data, onBootstrapUpdate, onLogout, onNotify }: Cl
                   <button
                     key={l.id}
                     type="button"
-                    onClick={() => setSelectedLeadId(l.id)}
+                    onClick={() => abrirContato(l.id)}
                     className={`w-full py-3 text-left ${activeLead?.id === l.id ? "text-[#11161A]" : "text-[#4B5563]"}`}
                   >
                     <div className="flex items-center justify-between text-xs">
@@ -514,29 +523,49 @@ export function ClientPortal({ data, onBootstrapUpdate, onLogout, onNotify }: Cl
                           }`}
                         >
                           <div className="mb-1 flex justify-between gap-4 text-[11px] text-[#64707D]">
-                            <span className="capitalize">{m.autor}</span>
+                            <span>
+                              {m.autor === "cliente" ? activeLead.nome : m.autor === "agente" ? "Atendimento digital" : "Equipe"}
+                              {m.envio === "registrada" && " · guardada, não enviada"}
+                              {m.envio === "falhou" && <span className="text-[#9E2A22]"> · não foi enviada</span>}
+                            </span>
                             <span className="tabular-nums">{m.hora}</span>
                           </div>
-                          <p>{m.texto}</p>
+                          <p className="whitespace-pre-wrap break-words">{m.texto}</p>
                         </div>
                       ))}
                     </div>
 
-                    <div className="flex gap-2 border-t border-[#ECEEF1] pt-3">
-                      <input
+                    <SugestaoCard
+                      lead={activeLead}
+                      iaLigada={data.aiConfigured}
+                      ocupado={busy === "sugestao"}
+                      onPedir={() => mexerNaSugestao(() => api.pedirSugestao(activeLead.id))}
+                      onDescartar={(id) => mexerNaSugestao(() => api.descartarSugestao(activeLead.id, id))}
+                      onUsar={(texto, id) => {
+                        setReplyText(texto);
+                        setSugestaoId(id);
+                      }}
+                    />
+                    {!data.whatsappLigado && (
+                      <p className="mt-3 text-xs text-[#8A5A00]">O WhatsApp ainda não está ligado aqui. A resposta fica guardada, e você manda pelo seu celular.</p>
+                    )}
+                    <div className="mt-3 flex flex-col gap-2 border-t border-[#ECEEF1] pt-3 sm:flex-row sm:items-end">
+                      <textarea
+                        rows={3}
+                        aria-label="Resposta"
                         value={replyText}
                         onChange={(e) => setReplyText(e.target.value)}
-                        placeholder="Escrever resposta para este cliente..."
+                        placeholder={`Responder ${activeLead.nome}`}
                         className="min-w-0 flex-1 rounded-lg border border-[#D4D8DF] px-3 py-2 text-sm focus:border-[#11161A] focus:outline-none"
                       />
                       <button
                         type="button"
-                        disabled={busy === "send-msg" || !replyText.trim()}
+                        disabled={busy === "send-msg" || !replyText.trim() || activeLead.optOut}
                         onClick={sendMsg}
-                        className="inline-flex items-center gap-1.5 rounded-lg bg-[#11161A] px-4 py-2 text-xs font-medium text-white hover:bg-[#232B33] disabled:opacity-60"
+                        className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#11161A] px-4 py-2 text-xs font-medium text-white hover:bg-[#232B33] disabled:opacity-60"
                       >
                         <Send className="h-3.5 w-3.5" />
-                        Enviar
+                        {data.whatsappLigado ? "Enviar" : "Guardar resposta"}
                       </button>
                     </div>
                   </div>
@@ -547,7 +576,10 @@ export function ClientPortal({ data, onBootstrapUpdate, onLogout, onNotify }: Cl
                     <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-3">
                       <select
                         value={outcomeType}
-                        onChange={(e) => setOutcomeType(e.target.value as "orcamento" | "venda" | "perda")}
+                        onChange={(e) => {
+                          setOutcomeType(e.target.value as "orcamento" | "venda" | "perda");
+                          setLossReason("");
+                        }}
                         className="rounded-lg border border-[#D4D8DF] bg-white px-3 py-2 text-sm"
                       >
                         <option value="orcamento">Orçamento enviado</option>
@@ -562,13 +594,16 @@ export function ClientPortal({ data, onBootstrapUpdate, onLogout, onNotify }: Cl
                         onChange={(e) => setOutcomeValor(e.target.value)}
                         className="rounded-lg border border-[#D4D8DF] px-3 py-2 text-sm"
                       />
-                      {outcomeType === "perda" ? (
-                        <input
-                          placeholder="Motivo (ex: preço, prazo)"
+                      {outcomeType !== "orcamento" ? (
+                        <select
+                          aria-label={outcomeType === "venda" ? "Por que comprou" : "Por que não comprou"}
                           value={lossReason}
                           onChange={(e) => setLossReason(e.target.value)}
-                          className="rounded-lg border border-[#D4D8DF] px-3 py-2 text-sm"
-                        />
+                          className="rounded-lg border border-[#D4D8DF] bg-white px-3 py-2 text-sm"
+                        >
+                          <option value="">{outcomeType === "venda" ? "Por que comprou?" : "Por que não comprou?"}</option>
+                          {(outcomeType === "venda" ? MOTIVOS_VENDA : MOTIVOS_PERDA).map((m) => <option key={m}>{m}</option>)}
+                        </select>
                       ) : (
                         <input
                           placeholder="Resumo curto"
@@ -578,9 +613,9 @@ export function ClientPortal({ data, onBootstrapUpdate, onLogout, onNotify }: Cl
                         />
                       )}
                     </div>
-                    {outcomeType === "perda" && (
+                    {outcomeType !== "orcamento" && (
                       <input
-                        placeholder="Detalhe da perda"
+                        placeholder="Resumo curto"
                         value={outcomeDesc}
                         onChange={(e) => setOutcomeDesc(e.target.value)}
                         className="mt-3 w-full rounded-lg border border-[#D4D8DF] px-3 py-2 text-sm"
@@ -713,65 +748,15 @@ export function ClientPortal({ data, onBootstrapUpdate, onLogout, onNotify }: Cl
         {/* 5. RESULTADO */}
         {tab === "resultado" && (
           <div className="space-y-6">
-            <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-              <div className="rounded-2xl border border-[#E2E5E9] bg-white p-5">
-                <p className="text-xs text-[#64707D]">Leads totais</p>
-                <p className="mt-1 font-display text-2xl font-semibold tabular-nums">{data.leads.length}</p>
-              </div>
-              <div className="rounded-2xl border border-[#E2E5E9] bg-white p-5">
-                <p className="text-xs text-[#64707D]">Qualificados</p>
-                <p className="mt-1 font-display text-2xl font-semibold tabular-nums">{qualifiedLeads.length}</p>
-              </div>
-              <div className="rounded-2xl border border-[#E2E5E9] bg-white p-5">
-                <p className="text-xs text-[#64707D]">Orçamentos</p>
-                <p className="mt-1 font-display text-2xl font-semibold tabular-nums">{data.quotes.length}</p>
-              </div>
-              <div className="rounded-2xl border border-[#E2E5E9] bg-white p-5">
-                <p className="text-xs text-[#64707D]">Vendas fechadas</p>
-                <p className="mt-1 font-display text-2xl font-semibold tabular-nums text-[#1D6F4B]">
-                  {data.sales.length} · {formatBrl(totalVendasBrl)}
-                </p>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-4">
-              <div className="rounded-2xl border border-[#E2E5E9] bg-white p-5">
-                <p className="text-xs text-[#64707D]">Verba usada nas campanhas</p>
-                <p className="mt-1 font-display text-xl font-semibold tabular-nums">{formatBrl(totalVerbaBrl)}</p>
-              </div>
-              <div className="rounded-2xl border border-[#E2E5E9] bg-white p-5">
-                <p className="text-xs text-[#64707D]">Custo por lead qualificado</p>
-                <p className="mt-1 font-display text-xl font-semibold tabular-nums">
-                  {cplReal !== null ? formatBrl(cplReal) : "Sem dado suficiente"}
-                </p>
-              </div>
-              <div className="rounded-2xl border border-[#E2E5E9] bg-white p-5">
-                <p className="text-xs text-[#64707D]">Taxa qualificação → venda</p>
-                <p className="mt-1 font-display text-xl font-semibold tabular-nums">
-                  {qualifiedLeads.length > 0
-                    ? `${Math.round((data.sales.length / qualifiedLeads.length) * 100)}%`
-                    : "Sem dado"}
-                </p>
-              </div>
-              <div className="rounded-2xl border border-[#E2E5E9] bg-white p-5">
-                <p className="text-xs text-[#64707D]">Perdas registradas</p>
-                <p className="mt-1 font-display text-xl font-semibold tabular-nums text-[#9E2A22]">
-                  {data.losses.length}
-                </p>
-              </div>
-            </div>
-
-            <div className="rounded-2xl border border-[#E2E5E9] bg-[#FAFAFB] px-5 py-3.5 text-xs text-[#4B5563]">
-              <strong>Comparação com período anterior:</strong> ainda não há fechamento mensal anterior salvo para esta empresa. A comparação percentual será exibida automaticamente quando houver dado real do período anterior (nunca inventamos número).
-            </div>
+            <RelatorioDoMes atual={data.mesAtual} fechados={data.mesesFechados} />
 
             {data.losses.length > 0 && (
               <div className="rounded-2xl border border-[#E2E5E9] bg-white p-6">
-                <h3 className="font-display text-sm font-semibold">Motivos de perda registrados</h3>
+                <h3 className="font-display text-sm font-semibold">Perdas registradas, uma a uma</h3>
                 <div className="mt-3 divide-y divide-[#ECEEF1] text-sm">
                   {data.losses.map((ls) => (
                     <div key={ls.id} className="flex flex-wrap justify-between gap-2 py-2.5">
-                      <span><strong>{ls.motivo}</strong> — {ls.detalhe}</span>
+                      <span><strong>{ls.motivo}</strong>: {ls.detalhe}</span>
                       <span className="tabular-nums text-[#64707D]">{formatBrl(ls.valorPerdidoBrl)}</span>
                     </div>
                   ))}
@@ -1021,24 +1006,61 @@ export function ClientPortal({ data, onBootstrapUpdate, onLogout, onNotify }: Cl
         )}
       </main>
 
-      {/* Mobile Bottom Nav */}
-      <nav className="fixed inset-x-0 bottom-0 z-30 flex items-center justify-around border-t border-[#E2E5E9] bg-white py-1.5 md:hidden">
-        {TABS.slice(0, 5).map((t) => {
+      {/* No celular: quatro abas e o resto em "Mais" */}
+      {maisAberto && (
+        <div className="fixed inset-0 z-30 bg-[#11161A]/40 md:hidden" onClick={() => setMaisAberto(false)}>
+          <div className="absolute inset-x-0 bottom-[60px] rounded-t-2xl bg-white p-3" onClick={(e) => e.stopPropagation()}>
+            {TABS.filter((t) => !ABAS_DO_CELULAR.includes(t.id)).map((t) => {
+              const Icon = t.icon;
+              return (
+                <button
+                  key={t.id}
+                  type="button"
+                  onClick={() => {
+                    setTab(t.id);
+                    setMaisAberto(false);
+                  }}
+                  className={`flex w-full items-center gap-3 rounded-xl px-4 py-3.5 text-left text-sm font-medium ${tab === t.id ? "bg-[#F6F7F8]" : ""}`}
+                >
+                  <Icon className="h-5 w-5 text-[#64707D]" />
+                  {t.label}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
+      <nav aria-label="Navegação" className="fixed inset-x-0 bottom-0 z-40 flex h-[60px] items-stretch border-t border-[#E2E5E9] bg-white md:hidden">
+        {TABS.filter((t) => ABAS_DO_CELULAR.includes(t.id)).map((t) => {
           const Icon = t.icon;
           return (
             <button
               key={t.id}
               type="button"
-              onClick={() => setTab(t.id)}
-              className={`flex flex-col items-center gap-0.5 px-2 py-1 text-[10px] font-medium ${
-                tab === t.id ? "text-[#11161A]" : "text-[#64707D]"
-              }`}
+              aria-current={tab === t.id ? "page" : undefined}
+              onClick={() => {
+                setTab(t.id);
+                setMaisAberto(false);
+              }}
+              className={`relative flex flex-1 flex-col items-center justify-center gap-0.5 text-[11px] font-medium ${tab === t.id ? "text-[#11161A]" : "text-[#64707D]"}`}
             >
-              <Icon className="h-4 w-4" />
+              <Icon className="h-5 w-5" />
               <span>{t.short}</span>
+              {t.id === "aprovacoes" && pendingApprovals.length > 0 && (
+                <span className="absolute right-[calc(50%-20px)] top-1.5 min-w-4 rounded-full bg-[#9E2A22] px-1 text-center text-[10px] leading-4 text-white">{pendingApprovals.length}</span>
+              )}
             </button>
           );
         })}
+        <button
+          type="button"
+          aria-expanded={maisAberto}
+          onClick={() => setMaisAberto((v) => !v)}
+          className={`flex flex-1 flex-col items-center justify-center gap-0.5 text-[11px] font-medium ${maisAberto || !ABAS_DO_CELULAR.includes(tab) ? "text-[#11161A]" : "text-[#64707D]"}`}
+        >
+          <MoreHorizontal className="h-5 w-5" />
+          <span>Mais</span>
+        </button>
       </nav>
     </div>
   );

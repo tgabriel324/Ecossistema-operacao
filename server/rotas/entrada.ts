@@ -53,21 +53,21 @@ export function rotasEntrada(app: Express): void {
     res.json({ ok: resultado === "processado", resultado, bootstrap: buildBootstrapForUser(req, user) });
   });
 
-  // Liga o número de WhatsApp (phone_number_id) ao cliente dono dele
+  // Liga o número de WhatsApp (phone_number_id) ou a conta de anúncio ao cliente dono
   app.post("/api/canais", requireAuth, (req, res) => {
     const user = (req as AuthedRequest).authUser;
-    if (user.role !== "thomas") return void res.status(403).json({ error: "Só o Thomas liga um número a um cliente." });
-    const p = z.object({ provider: z.enum(["whatsapp"]), contaExterna: z.string().regex(/^\d{5,25}$/), tenantId: z.string().min(1).max(80) }).safeParse(req.body);
-    if (!p.success || !listTenants(p.data.tenantId)[0]) return void res.status(400).json({ error: "Informe o ID do número (só dígitos) e um cliente existente." });
+    if (user.role !== "thomas") return void res.status(403).json({ error: "Só o Thomas liga uma conta a um cliente." });
+    const p = z.object({ provider: z.enum(["whatsapp", "meta_ads", "google_ads"]), contaExterna: z.string().regex(/^\d{5,25}$/), tenantId: z.string().min(1).max(80) }).safeParse(req.body);
+    if (!p.success || !listTenants(p.data.tenantId)[0]) return void res.status(400).json({ error: "Informe o ID da conta (só dígitos) e um cliente existente." });
     try {
       getDb().prepare("INSERT INTO canais_tenant (provider, conta_externa, tenant_id, criado_em) VALUES (?, ?, ?, ?)").run(p.data.provider, p.data.contaExterna, p.data.tenantId, new Date().toISOString());
     } catch {
-      return void res.status(409).json({ error: "Este número já está ligado a um cliente." });
+      return void res.status(409).json({ error: "Esta conta já está ligada a um cliente." });
     }
     logAudit({
       tenantId: p.data.tenantId, autorId: user.id, autorNome: user.nome, autorRole: user.role,
-      acao: "canal_ligado", entidade: "canal", entidadeId: p.data.contaExterna, depois: p.data, motivo: "Número de WhatsApp ligado ao cliente",
+      acao: "canal_ligado", entidade: "canal", entidadeId: p.data.contaExterna, depois: p.data, motivo: "Conta ligada ao cliente",
     });
-    res.status(201).json({ ok: true });
+    res.status(201).json({ ok: true, bootstrap: buildBootstrapForUser(req, user) });
   });
 }

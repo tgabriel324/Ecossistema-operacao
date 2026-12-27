@@ -252,6 +252,7 @@ const { desligarNucleoLocal, ligarNucleoLocal } = await import("../server/nucleo
 const { despacharEventos } = await import("../server/nucleo.ts");
 const { marcarPaginaNoAr } = await import("../server/site.ts");
 const linha = (sql: string, ...v: any[]) => getDb().prepare(sql).get(...v) as Json;
+const db = getDb();
 const novoCliente = (plano: string, nome = "Oficina Teste") => chama("POST", "/api/tenants", { nome, nicho: "pelicula", cidade: "Contagem", plano }, thomas);
 
 await teste("Sem núcleo, cliente novo não é cadastrado com preço inventado", async () => {
@@ -339,6 +340,75 @@ await teste("Um botão copia os dois bancos", async () => {
   assert.equal(r.s, 200);
   assert.equal(r.j.aviso, null);
   assert.ok(fs.existsSync(r.j.nucleo.arquivo));
+});
+
+await teste("Relatório do mês soma só o registrado, fecha uma vez e o cliente recebe", async () => {
+  const { competenciaDe, fecharMesPassado, mesAnterior, resumoDoMes } = await import("../server/relatorio.ts");
+  assert.equal(competenciaDe(new Date("2026-03-01T02:59:00Z")), "2026-02", "virada do mês no horário de Brasília");
+  assert.equal(mesAnterior("2026-01"), "2025-12");
+  const novo = (await novoCliente("operacao_1000", "Mês Fechado Ltda")) as any;
+  const id = String(novo?.id ?? novo?.j?.id ?? novo);
+  db.prepare("UPDATE tenants SET criado_em = '2020-01-10T12:00:00.000Z' WHERE id = ?").run(id);
+  const mes = mesAnterior(competenciaDe());
+  const lead = (k: string, origem: string) => db.prepare(`INSERT INTO leads (id, tenant_id, nome, origem, bairro, servico_interesse, status, qualificado, primeira_resposta_min, ultima_msg_cliente_em, resumo, proximo_passo, responsavel, valor_estimado_brl, assumido_por_humano, origem_dado, criado_em)
+    VALUES (?, ?, 'X', ?, '', '', 'novo', 0, 4, ?, '', '', '', 0, 0, 'EXEMPLO', ?)`).run(k, id, origem, `${mes}-10T12:00:00.000Z`, `${mes}-10T12:00:00.000Z`);
+  lead("rel-1", "Anúncio 777");
+  lead("rel-2", "WhatsApp");
+  db.prepare("INSERT INTO gasto_anuncio VALUES (?, 'meta_ads', '777', ?, 'Vídeo do Onix', 120.5, '')").run(id, mes);
+  db.prepare("INSERT INTO sales (id, tenant_id, lead_id, quote_id, valor_fechado_brl, origem_atribuida, fechado_em, origem, motivo) VALUES ('rel-v', ?, 'rel-1', NULL, 650, 'Anúncio 777', ?, 'EXEMPLO', 'Preço')").run(id, `${mes}-11T12:00:00.000Z`);
+  const r = resumoDoMes(id, mes);
+  assert.deepEqual([r.contatos, r.vendas, r.valorVendidoBrl, r.respostaMediaMin, r.gastoAnunciosBrl], [2, 1, 650, 4, 120.5]);
+  assert.deepEqual(r.origens[0], { origem: "Anúncio: Vídeo do Onix", contatos: 1, vendas: 1, valorBrl: 650, gastoBrl: 120.5 });
+  assert.ok(fecharMesPassado() >= 1);
+  assert.equal(fecharMesPassado(), 0);
+  assert.equal(Number(linha("SELECT COUNT(*) n FROM notifications WHERE tenant_id = ? AND titulo = 'Resultado do mês pronto'", id)!.n), 1);
+  const b = (await chama("GET", "/api/bootstrap", undefined, dono)).j;
+  assert.equal(b.mesAtual.competencia, competenciaDe());
+  assert.equal(b.whatsappLigado, false);
+  assert.equal("regrasDeNicho" in b, false);
+});
+
+await teste("Motivo repetido em duas empresas vira regra só com o sim do Thomas", async () => {
+  const { procurarRepeticoes, listarRegrasDeNicho } = await import("../server/relatorio.ts");
+  const { montarFicha } = await import("../server/ia/ferramentas.ts");
+  const nicho = String(linha("SELECT nicho FROM tenants WHERE id = 'alpha-peliculas'")!.nicho);
+  const lead = String(linha("SELECT id FROM leads WHERE tenant_id = 'alpha-peliculas' LIMIT 1")!.id);
+  const perda = (k: number, t: string) => db.prepare("INSERT INTO losses (id, tenant_id, lead_id, motivo, detalhe, valor_perdido_brl, criado_em, origem) VALUES (?, ?, ?, 'Sem horário', 'segredo do cliente', 0, ?, 'EXEMPLO')").run(`rep-${k}`, t, lead, new Date().toISOString());
+  for (let k = 0; k < 5; k++) perda(k, "alpha-peliculas");
+  procurarRepeticoes();
+  const acha = () => listarRegrasDeNicho(nicho).find((x) => x.motivo === "Sem horário");
+  assert.equal(acha(), undefined, "uma empresa só não basta");
+  const c2 = (await novoCliente("operacao_1000", "Segunda Película")) as any;
+  const id2 = String(c2?.id ?? c2?.j?.id ?? c2);
+  db.prepare("UPDATE tenants SET nicho = ? WHERE id = ?").run(nicho, id2);
+  perda(9, id2);
+  procurarRepeticoes();
+  const regra = acha()!;
+  assert.match(regra.prova, /^6 de \d+ perdas do nicho, em 2 empresas/);
+  assert.doesNotMatch(JSON.stringify(regra), /segredo|Segunda/);
+  const corpo = { estado: "aprovada", regra: "Oferecer lista de espera quando não houver horário." };
+  assert.equal((await chama("POST", `/api/regras-nicho/${regra.id}/decidir`, corpo, raphael)).s, 403);
+  assert.equal((await chama("POST", `/api/regras-nicho/${regra.id}/decidir`, corpo, thomas)).s, 200);
+  assert.equal((await chama("POST", `/api/regras-nicho/${regra.id}/decidir`, corpo, thomas)).s, 409);
+  assert.match(JSON.stringify((await montarFicha("alpha-peliculas")).ficha.valores), /lista de espera/);
+});
+
+await teste("Gasto de anúncio: desligado por padrão, só lê, recusa conta fora do real", async () => {
+  const { atualizarGastos, lerGoogle, lerMeta } = await import("../server/canais/anuncios.ts");
+  const pedidos: Array<{ url: string; metodo: string }> = [];
+  const finge = (...corpos: unknown[]) => async (url: string, init: RequestInit) => {
+    pedidos.push({ url, metodo: init.method ?? "GET" });
+    return new Response(JSON.stringify(corpos.shift() ?? {}), { status: 200 });
+  };
+  assert.equal(await atualizarGastos(finge()), 0);
+  assert.equal(pedidos.length, 0);
+  const x = (id: string, moeda = "BRL") => ({ ad_id: id, ad_name: "A", spend: "10.50", account_currency: moeda });
+  const m = await lerMeta("123", "2026-01-01", "2026-01-31", finge({ data: [x("1")], paging: { next: "https://graph.facebook.com/v24.0/p2" } }, { data: [x("2")], paging: { next: "https://outro.site/roubo" } }));
+  assert.deepEqual(m.map((l) => l.gastoBrl), [10.5, 10.5]);
+  assert.ok(pedidos.every((p) => p.metodo === "GET" && p.url.startsWith("https://graph.facebook.com/")));
+  await assert.rejects(lerMeta("123", "2026-01-01", "2026-01-31", finge({ data: [x("1", "USD")] })), /USD/);
+  const g = await lerGoogle("9", "2026-01-01", "2026-01-31", finge({ access_token: "t" }, [{ results: [{ campaign: { id: "5", name: "Busca" }, metrics: { costMicros: "2500000" }, customer: { currencyCode: "BRL" } }] }]));
+  assert.deepEqual(g, [{ id: "5", nome: "Busca", gastoBrl: 2.5 }]);
 });
 
 //__MAIS_TESTES__

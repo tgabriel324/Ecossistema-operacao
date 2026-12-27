@@ -587,6 +587,33 @@ export interface SugestaoIa {
   estado: "sugerida" | "usada" | "editada" | "descartada" | "vencida" | "falhou" | "enviada_sozinha";
   criadoEm: string;
 }
+/** Números de um mês, só com o que foi registrado. */
+export interface RelatorioMensal {
+  competencia: string;
+  contatos: number;
+  respostaMediaMin: number | null;
+  orcamentos: number;
+  valorOrcadoBrl: number;
+  vendas: number;
+  valorVendidoBrl: number;
+  perdas: number;
+  /** Nulo quando a conta de anúncio não está ligada. */
+  gastoAnunciosBrl: number | null;
+  origens: Array<{ origem: string; contatos: number; vendas: number; valorBrl: number; gastoBrl: number | null }>;
+  motivosVenda: Array<{ motivo: string; vezes: number }>;
+  motivosPerda: Array<{ motivo: string; vezes: number }>;
+}
+export interface RegraDeNicho {
+  id: string;
+  nicho: string;
+  tipo: "venda" | "perda";
+  motivo: string;
+  prova: string;
+  /** O que fazer, escrito pelo Thomas ao aprovar. */
+  regra: string | null;
+  estado: "pendente" | "aprovada" | "recusada";
+}
+
 export interface IaDoCliente {
   tenantId: string;
   gastoBrl: number;
@@ -632,6 +659,10 @@ export interface ClientPortalBootstrap {
   integrations: IntegrationAdapter[];
   notifications: NotificationItem[];
   aiConfigured: boolean;
+  /** Falso: a resposta fica guardada aqui e a pessoa manda pelo próprio WhatsApp. */
+  whatsappLigado: boolean;
+  mesAtual: RelatorioMensal;
+  mesesFechados: RelatorioMensal[];
 }
 
 export interface InternalBootstrap {
@@ -675,6 +706,8 @@ export interface InternalBootstrap {
   /** Por que a IA está desligada, ou nulo quando está ligada. */
   iaFalta: string | null;
   iaPorCliente: IaDoCliente[];
+  regrasDeNicho: RegraDeNicho[];
+  canais: Array<{ provider: string; contaExterna: string; tenantId: string }>;
 }
 
 export type BootstrapPayload = ClientPortalBootstrap | InternalBootstrap;

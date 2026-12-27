@@ -1,9 +1,10 @@
 import type express from "express";
 import type { BootstrapPayload, ClientPortalBootstrap, InternalBootstrap, Tenant, TenantCliente, UserAccount } from "../shared/types.ts";
 import { getAuthSession } from "./auth.ts";
+import { envioLigado } from "./canais/whatsapp.ts";
 import { iaDoCliente } from "./cerebro.ts";
 import {
-  computeAllMargins, getOrganization, listAgents, listApprovals, listAuditLogs, listCampaigns, listClientBrains,
+  computeAllMargins, getDb, getOrganization, listAgents, listApprovals, listAuditLogs, listCampaigns, listClientBrains,
   listContentAssets, listContracts, listCostLedger, listDiagnoses, listFiles, listLeads, listLosses, listMasterChecklist,
   listNicheBrains, listNotifications, listPayments, listQueueJobs, listQuotes, listReviews, listSales, listScripts,
   listSitePages, listSupportTickets, listTenants, listUsersPublic, listVariablesHistory, listWebhookEvents, listWorkOrders,
@@ -11,6 +12,7 @@ import {
 import { estadoIa } from "./ia/provedores.ts";
 import { listIntegrationsStatus } from "./integrations.ts";
 import { estadoParaTela } from "./nucleo.ts";
+import { competenciaDe, listarRegrasDeNicho, relatoriosFechados, resumoDoMes } from "./relatorio.ts";
 import { isClientRole } from "./security.ts";
 import { getLastWorkerStatus } from "./worker.ts";
 
@@ -32,9 +34,14 @@ function bootstrapVitor(auth: InternalBootstrap["auth"]): InternalBootstrap {
     reviews: [], approvals: [], files: [], auditLogs: [], costLedger: [], supportTickets: [], notifications: [],
     variablesHistory: [], diagnoses: [], webhookEvents: [], masterChecklist: [], marginReports: [],
     aiConfigured: false, activeModel: "", workerStatus: null,
-    nucleo: { ligado: false, pendentes: 0, parados: [], decisoes: [] }, iaFalta: null, iaPorCliente: [],
+    nucleo: { ligado: false, pendentes: 0, parados: [], decisoes: [] }, iaFalta: null, iaPorCliente: [], regrasDeNicho: [], canais: [],
   };
 }
+
+const canais = (tenantId: string | null = null): InternalBootstrap["canais"] =>
+  (getDb().prepare("SELECT provider, conta_externa, tenant_id FROM canais_tenant WHERE (? IS NULL OR tenant_id = ?) ORDER BY criado_em").all(tenantId, tenantId) as Array<Record<string, string>>).map((c) => ({
+    provider: c.provider!, contaExterna: c.conta_externa!, tenantId: c.tenant_id!,
+  }));
 
 export function buildBootstrapForUser(req: express.Request, user: UserAccount): BootstrapPayload {
   const auth = getAuthSession(req);
@@ -66,6 +73,9 @@ export function buildBootstrapForUser(req: express.Request, user: UserAccount): 
       integrations: listIntegrationsStatus(tid),
       notifications: listNotifications(tid, [user.role, "cliente"]),
       aiConfigured: estadoIa().configurada,
+      whatsappLigado: envioLigado() && canais(tid).some((c) => c.provider === "whatsapp"),
+      mesAtual: resumoDoMes(tid, competenciaDe()),
+      mesesFechados: relatoriosFechados(tid),
     };
     return payload;
   }
@@ -115,6 +125,8 @@ export function buildBootstrapForUser(req: express.Request, user: UserAccount): 
     nucleo: estadoParaTela(),
     iaFalta: estadoIa().falta,
     iaPorCliente: showFinance ? listTenants().map((t) => iaDoCliente(t.id)) : [],
+    regrasDeNicho: listarRegrasDeNicho(),
+    canais: canais(),
   };
   return payload;
 }

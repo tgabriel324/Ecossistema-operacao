@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import type { InternalBootstrap, ScriptTestCase } from "../../shared/types.ts";
 import { api, formatBrl, formatBrlExact, formatDateTime, formatRelativeTime } from "../lib/api.ts";
+import { CanaisPanel, IaPorClientePanel, NucleoPanel, RegrasDeNichoPanel } from "./CerebroPanels.tsx";
 import { SocialAndAssetsSection } from "./SocialAndAssetsSection.tsx";
 import {
   CampaignsPanel,
@@ -76,13 +77,17 @@ export function InternalCockpit({ data, onBootstrapUpdate, onLogout, onNotify }:
   const [problema, setProblema] = useState("Checar se um orçamento já passou de R$ 2.500 e exigir aprovação humana");
 
   // Fronts
-  const [diagUrl, setDiagUrl] = useState("https://example.com");
+  const [diagUrl, setDiagUrl] = useState("");
   const [frontOutput, setFrontOutput] = useState<Record<string, unknown> | null>(null);
   const [notes, setNotes] = useState("");
   const [reviewName, setReviewName] = useState("");
 
   const activeTenant = data.tenants.find((t) => t.id === selectedTenantId) || data.tenants[0];
-  const pendingApprovals = data.approvals.filter((a) => a.status === "pendente");
+  const pendentes = data.approvals.filter((a) => a.status === "pendente");
+  // O sim do cliente é do cliente. Aqui só entra o que a Nyroh decide.
+  const pendingApprovals = pendentes.filter((a) => a.escopo === "interno");
+  const esperandoCliente = pendentes.length - pendingApprovals.length;
+  const soThomas = ["gastar", "apagar", "fechar", "mudar_preco", "desconto", "mensagem_sensivel"];
   const fireJobs = data.queueJobs.filter((j) => j.status === "pending" && j.fogo);
   const openJobs = data.queueJobs.filter((j) => j.status === "pending");
   const riskTenants = data.tenants.filter((t) => t.riscoCancelamento || t.status === "risco");
@@ -104,7 +109,6 @@ export function InternalCockpit({ data, onBootstrapUpdate, onLogout, onNotify }:
     return (
       <VitorAcquisitionPanel
         integrations={data.integrations}
-        leadsCount={data.leads.length}
         onLogout={onLogout}
       />
     );
@@ -172,10 +176,10 @@ export function InternalCockpit({ data, onBootstrapUpdate, onLogout, onNotify }:
             <strong className="font-semibold text-[#374151]">
               {auth.envMode === "demo" ? "EXEMPLO · MODO DEMO" : "PRODUÇÃO"}
             </strong>{" "}
-            · Banco real: <code className="font-mono">node:sqlite</code> · 17 agentes · 10 adaptadores honestos
+            · {data.nucleo.ligado ? "Agentes ligados" : "Agentes desligados: o núcleo não respondeu"}
           </span>
           <span>
-            {data.aiConfigured ? `IA server-side ativa (${data.activeModel})` : "GEMINI_API_KEY ausente nos Secrets"}
+            {data.aiConfigured ? `IA ligada (${data.activeModel})` : `IA desligada. ${data.iaFalta ?? ""}`}
           </span>
         </div>
       </div>
@@ -186,35 +190,12 @@ export function InternalCockpit({ data, onBootstrapUpdate, onLogout, onNotify }:
           <div className="space-y-6">
             <div>
               <h1 className="font-display text-2xl font-semibold tracking-tight">Visão do dono</h1>
-              <p className="mt-1 text-sm text-[#64707D]">Fogo primeiro, dinheiro entrando, risco de cancelamento, margem e decisões pendentes.</p>
-            </div>
-
-            <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-              <div className="rounded-xl border border-[#E2E5E9] bg-white p-5">
-                <p className="text-xs text-[#64707D]">Dinheiro entrando (pago)</p>
-                <p className="mt-2 font-display text-2xl font-semibold tabular-nums text-[#1D6F4B]">{formatBrl(paidRevenue)}</p>
-                <p className="mt-1 text-xs text-[#64707D] tabular-nums">Mensalidades contratadas: {formatBrl(mrr)}</p>
-              </div>
-              <div className="rounded-xl border border-[#E2E5E9] bg-white p-5">
-                <p className="text-xs text-[#64707D]">Dinheiro em risco</p>
-                <p className="mt-2 font-display text-2xl font-semibold tabular-nums text-[#9E2A22]">{formatBrl(lateRevenue)}</p>
-                <p className="mt-1 text-xs text-[#64707D]">{riskTenants.length} conta(s) em risco</p>
-              </div>
-              <div className="rounded-xl border border-[#E2E5E9] bg-white p-5">
-                <p className="text-xs text-[#64707D]">Fogo na fila</p>
-                <p className="mt-2 font-display text-2xl font-semibold tabular-nums text-[#9E2A22]">{fireJobs.length}</p>
-                <p className="mt-1 text-xs text-[#64707D]">{openJobs.length} tarefa(s) abertas</p>
-              </div>
-              <div className="rounded-xl border border-[#E2E5E9] bg-white p-5">
-                <p className="text-xs text-[#64707D]">Aprovações pendentes</p>
-                <p className="mt-2 font-display text-2xl font-semibold tabular-nums">{pendingApprovals.length}</p>
-                <p className="mt-1 text-xs text-[#64707D]">Falha fechada ativa</p>
-              </div>
+              <p className="mt-1 text-sm text-[#64707D]">O que só você decide, o que está pegando fogo e se o dinheiro está entrando.</p>
             </div>
 
             <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
               <section className="rounded-xl border border-[#E2E5E9] bg-white p-6 lg:col-span-7">
-                <h2 className="font-display text-base font-semibold">Decisões esperando aprovação</h2>
+                <h2 className="font-display text-base font-semibold">Esperando a sua decisão</h2>
                 <div className="mt-3 divide-y divide-[#ECEEF1]">
                   {pendingApprovals.length === 0 ? (
                     <p className="py-4 text-sm text-[#64707D]">Nenhuma decisão pendente.</p>
@@ -223,12 +204,14 @@ export function InternalCockpit({ data, onBootstrapUpdate, onLogout, onNotify }:
                       <div key={a.id} className="flex flex-wrap items-center justify-between gap-3 py-3.5">
                         <div className="min-w-0 flex-1">
                           <p className="text-xs text-[#64707D]">
-                            #{a.numero} · {a.escopo} · {a.canal} · {data.tenants.find((t) => t.id === a.tenantId)?.nome}
+                            #{a.numero} · {a.canal} · {data.tenants.find((t) => t.id === a.tenantId)?.nome}
                           </p>
                           <p className="font-medium text-[#11161A]">{a.titulo}</p>
-                          <p className="text-xs text-[#64707D]">{a.recomendacao}</p>
+                          {a.valorBrl !== null && <p className="text-sm font-semibold tabular-nums">{formatBrlExact(a.valorBrl)}</p>}
+                          <p className="mt-1 rounded-lg bg-[#F6F7F8] p-2.5 text-xs">{a.previewExato}</p>
+                          <p className="mt-1 text-xs text-[#64707D]">{a.recomendacao}</p>
                         </div>
-                        {auth.permissions.includes("approvals:decide_internal") && (
+                        {(auth.user?.role === "thomas" || (!soThomas.includes(a.tipo) && auth.permissions.includes("approvals:decide_internal"))) && (
                           <div className="flex gap-2">
                             <button
                               type="button"
@@ -286,12 +269,12 @@ export function InternalCockpit({ data, onBootstrapUpdate, onLogout, onNotify }:
                             const res = await api.runWorkerNow();
                             onBootstrapUpdate(res.bootstrap as InternalBootstrap);
                           },
-                          "Worker SLA / Cobrança / Retries executado!"
+                          "Conferi prazos, cobranças e o que estava parado."
                         )
                       }
                       className="rounded-md border border-[#D4D8DF] px-2.5 py-1 text-[11px] font-medium hover:bg-[#F6F7F8]"
                     >
-                      Rodar worker agora
+                      Conferir agora
                     </button>
                   )}
                 </div>
@@ -315,6 +298,29 @@ export function InternalCockpit({ data, onBootstrapUpdate, onLogout, onNotify }:
                   </p>
                 )}
               </section>
+            </div>
+
+            <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+              <div className="rounded-xl border border-[#E2E5E9] bg-white p-5">
+                <p className="text-xs text-[#64707D]">Dinheiro entrando (pago)</p>
+                <p className="mt-2 font-display text-2xl font-semibold tabular-nums text-[#1D6F4B]">{formatBrl(paidRevenue)}</p>
+                <p className="mt-1 text-xs text-[#64707D] tabular-nums">Mensalidades contratadas: {formatBrl(mrr)}</p>
+              </div>
+              <div className="rounded-xl border border-[#E2E5E9] bg-white p-5">
+                <p className="text-xs text-[#64707D]">Dinheiro em risco</p>
+                <p className="mt-2 font-display text-2xl font-semibold tabular-nums text-[#9E2A22]">{formatBrl(lateRevenue)}</p>
+                <p className="mt-1 text-xs text-[#64707D]">{riskTenants.length} conta(s) em risco</p>
+              </div>
+              <div className="rounded-xl border border-[#E2E5E9] bg-white p-5">
+                <p className="text-xs text-[#64707D]">Fogo na fila</p>
+                <p className="mt-2 font-display text-2xl font-semibold tabular-nums text-[#9E2A22]">{fireJobs.length}</p>
+                <p className="mt-1 text-xs text-[#64707D]">{openJobs.length} tarefa(s) abertas</p>
+              </div>
+              <div className="rounded-xl border border-[#E2E5E9] bg-white p-5">
+                <p className="text-xs text-[#64707D]">Aprovações pendentes</p>
+                <p className="mt-2 font-display text-2xl font-semibold tabular-nums">{pendingApprovals.length}</p>
+                <p className="mt-1 text-xs text-[#64707D]">{esperandoCliente} esperando o cliente</p>
+              </div>
             </div>
 
             {data.notifications.filter((n) => !n.lida).length > 0 && (
@@ -378,7 +384,7 @@ export function InternalCockpit({ data, onBootstrapUpdate, onLogout, onNotify }:
                           {data.tenants.find((t) => t.id === j.tenantId)?.nome || j.tenantId} · {j.frente}
                         </td>
                         <td className="px-4 py-3 text-[#374151]">{j.agenteId} · {j.dono}</td>
-                        <td className="px-4 py-3 text-[#64707D]">{j.bloqueio || j.prova || "—"}</td>
+                        <td className="px-4 py-3 text-[#64707D]">{j.bloqueio || j.prova || "sem bloqueio"}</td>
                         <td className="px-4 py-3 text-[#374151]">{j.prazo}</td>
                         <td className="px-6 py-3 text-right">
                           {j.status === "pending" && canWriteQueue ? (
@@ -412,12 +418,17 @@ export function InternalCockpit({ data, onBootstrapUpdate, onLogout, onNotify }:
 
             {data.webhookEvents.length > 0 && (
               <div className="rounded-xl border border-[#E2E5E9] bg-white p-6">
-                <h3 className="font-display text-sm font-semibold">Eventos de webhook (idempotentes)</h3>
+                <h3 className="font-display text-sm font-semibold">Mensagens e pagamentos que chegaram de fora</h3>
                 <div className="mt-3 divide-y divide-[#ECEEF1] text-xs">
                   {data.webhookEvents.map((w) => (
                     <div key={w.id} className="flex flex-wrap justify-between gap-2 py-2">
-                      <span className="font-mono">{w.provider} · {w.externalEventId} — {w.resumo}</span>
-                      <span className="text-[#64707D]">{w.status} · {formatDateTime(w.recebidoEm)}</span>
+                      <span className="min-w-0 break-all font-mono">{w.provider} · {w.externalEventId}: {w.erro || w.resumo}</span>
+                      <span className="flex items-center gap-2 text-[#64707D]">
+                        {w.status} · {formatDateTime(w.recebidoEm)}
+                        {(w.status === "erro" || w.status === "retry") && canWriteQueue && (
+                          <button type="button" disabled={busy === w.id} onClick={() => runAction(w.id, async () => onBootstrapUpdate((await api.reprocessarWebhook(w.id)).bootstrap as InternalBootstrap), "Tentei de novo. Veja o estado na lista.")} className="rounded border border-[#D4D8DF] px-2 py-1 font-medium text-[#11161A]">Tentar de novo</button>
+                        )}
+                      </span>
                     </div>
                   ))}
                 </div>
@@ -472,7 +483,7 @@ export function InternalCockpit({ data, onBootstrapUpdate, onLogout, onNotify }:
                         {t.motivoRisco && <p className="text-[#64707D]">{t.motivoRisco}</p>}
                       </td>
                       <td className="px-4 py-3.5 tabular-nums">{t.etapaOnboarding}/12 etapas</td>
-                      <td className="px-6 py-3.5 text-[#4B5563]">{t.upgradePotencial || "—"}</td>
+                      <td className="px-6 py-3.5 text-[#4B5563]">{t.upgradePotencial || "nenhum"}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -534,6 +545,7 @@ export function InternalCockpit({ data, onBootstrapUpdate, onLogout, onNotify }:
                   <div className="relative flex-1">
                     <Globe className="pointer-events-none absolute left-2.5 top-2 h-4 w-4 text-[#64707D]" />
                     <input
+                      placeholder="https://site do cliente"
                       value={diagUrl}
                       onChange={(e) => setDiagUrl(e.target.value)}
                       className="w-full rounded-lg border border-[#D4D8DF] py-1.5 pl-8 pr-2 text-xs"
@@ -729,7 +741,14 @@ export function InternalCockpit({ data, onBootstrapUpdate, onLogout, onNotify }:
 
             <CampaignsPanel campaigns={data.campaigns.filter((c) => c.tenantId === activeTenant.id)} />
 
-            <SitePagesPanel pages={data.sitePages.filter((p) => p.tenantId === activeTenant.id)} />
+            <SitePagesPanel
+              pages={data.sitePages.filter((p) => p.tenantId === activeTenant.id)}
+              acoes={canWriteContent ? {
+                busy,
+                onPedir: (id, url) => runAction(id, async () => onBootstrapUpdate((await api.pedirPublicacao(id, url)).bootstrap as InternalBootstrap), "Pedido enviado para a tela do cliente."),
+                onNoAr: (id) => runAction(id, async () => onBootstrapUpdate((await api.marcarNoAr(id)).bootstrap as InternalBootstrap), "Página conferida no ar."),
+              } : undefined}
+            />
 
             <ReviewsPanel
               tenantId={activeTenant.id}
@@ -753,6 +772,8 @@ export function InternalCockpit({ data, onBootstrapUpdate, onLogout, onNotify }:
               onError={(m) => onNotify(m, "error")}
             />
 
+            <RegrasDeNichoPanel data={data} busy={busy} runAction={runAction} onBootstrapUpdate={onBootstrapUpdate} />
+
             <NicheBrainsPanel nicheBrains={data.nicheBrains} />
           </div>
         )}
@@ -760,8 +781,11 @@ export function InternalCockpit({ data, onBootstrapUpdate, onLogout, onNotify }:
         {/* 5. AGENTES E SCRIPTS */}
         {tab === "agentes" && (
           <div className="space-y-6">
+            <NucleoPanel data={data} busy={busy} runAction={runAction} onBootstrapUpdate={onBootstrapUpdate} />
+            <IaPorClientePanel data={data} busy={busy} runAction={runAction} onBootstrapUpdate={onBootstrapUpdate} />
+
             <div className="rounded-xl border border-[#E2E5E9] bg-white p-6">
-              <h2 className="font-display text-base font-semibold">17 agentes da operação Nyroh</h2>
+              <h2 className="font-display text-base font-semibold">Funções da operação ({data.agents.length})</h2>
               <div className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
                 {data.agents.map((ag) => (
                   <div key={ag.id} className="rounded-lg border border-[#ECEEF1] p-4 text-xs">
@@ -909,7 +933,7 @@ export function InternalCockpit({ data, onBootstrapUpdate, onLogout, onNotify }:
                     }
                     className="rounded-lg bg-[#11161A] px-3 py-1.5 text-xs font-medium text-white disabled:opacity-50"
                   >
-                    Gerar com Gemini
+                    Gerar com IA
                   </button>
                 </div>
               </div>
@@ -1031,9 +1055,9 @@ export function InternalCockpit({ data, onBootstrapUpdate, onLogout, onNotify }:
           <div className="space-y-6">
             <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#E2E5E9] bg-white p-5">
               <div>
-                <h2 className="font-display text-base font-semibold">Banco SQLite & Backup</h2>
+                <h2 className="font-display text-base font-semibold">Cópia de segurança</h2>
                 <p className="text-xs text-[#64707D]">
-                  Gere um snapshot consistente do banco <code className="font-mono">node:sqlite</code> a qualquer momento.
+                  Copia os dois bancos, o do app e o do núcleo. São dois arquivos: guarde os dois juntos.
                 </p>
               </div>
               {canManageBackup && (
@@ -1046,9 +1070,9 @@ export function InternalCockpit({ data, onBootstrapUpdate, onLogout, onNotify }:
                         "bkp",
                         async () => {
                           const r = await api.createBackup();
-                          onNotify(`Backup criado: ${r.backup.fileName} (${Math.round(r.backup.bytes / 1024)} KB)`);
+                          if (r.aviso) throw new Error(r.aviso);
                         },
-                        "Backup concluído."
+                        "Backup feito: banco do app e banco do núcleo."
                       )
                     }
                     className="inline-flex items-center gap-1.5 rounded-lg bg-[#11161A] px-3.5 py-2 text-xs font-medium text-white"
@@ -1093,7 +1117,7 @@ export function InternalCockpit({ data, onBootstrapUpdate, onLogout, onNotify }:
                           </span>
                         </td>
                         <td className="px-4 py-3 text-[#4B5563]">{c.evidencia}</td>
-                        <td className="px-6 py-3 text-[#64707D]">{c.donoBloqueio || "—"}</td>
+                        <td className="px-6 py-3 text-[#64707D]">{c.donoBloqueio || "ninguém"}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -1102,9 +1126,9 @@ export function InternalCockpit({ data, onBootstrapUpdate, onLogout, onNotify }:
             </div>
 
             <div className="rounded-xl border border-[#E2E5E9] bg-white p-6">
-              <h2 className="font-display text-base font-semibold">10 adaptadores de integração</h2>
+              <h2 className="font-display text-base font-semibold">Conexões com o mundo ({data.integrations.length})</h2>
               <p className="mt-0.5 text-xs text-[#64707D]">
-                Separando honestamente credenciais presentes vs pendentes externas. DataStorm fica isolado apenas na aquisição interna.
+                Chave presente não quer dizer funcionando: só conta depois do primeiro uso de verdade.
               </p>
               <div className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-2">
                 {data.integrations.map((it) => (
@@ -1124,6 +1148,8 @@ export function InternalCockpit({ data, onBootstrapUpdate, onLogout, onNotify }:
               </div>
             </div>
 
+            <CanaisPanel data={data} busy={busy} runAction={runAction} onBootstrapUpdate={onBootstrapUpdate} />
+
             {data.variablesHistory.length > 0 && (
               <div className="rounded-xl border border-[#E2E5E9] bg-white p-6">
                 <h3 className="font-display text-sm font-semibold">Histórico de variáveis e cérebros ({data.variablesHistory.length})</h3>
@@ -1131,7 +1157,7 @@ export function InternalCockpit({ data, onBootstrapUpdate, onLogout, onNotify }:
                   {data.variablesHistory.map((v) => (
                     <div key={v.id} className="flex flex-wrap justify-between gap-2 border-b border-[#ECEEF1] py-1.5">
                       <span>
-                        <strong>{v.chave}</strong> (v{v.versao} · {v.camada}) · {v.autor} — <span className="text-[#64707D]">{v.motivo}</span>
+                        <strong>{v.chave}</strong> (v{v.versao} · {v.camada}) · {v.autor}: <span className="text-[#64707D]">{v.motivo}</span>
                       </span>
                       <span className="tabular-nums text-[#64707D]">{formatDateTime(v.criadoEm)}</span>
                     </div>

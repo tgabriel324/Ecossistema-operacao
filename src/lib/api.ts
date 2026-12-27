@@ -160,10 +160,10 @@ export const api = {
       method: "POST",
     }),
 
-  sendLeadMessage: (leadId: string, texto: string) =>
+  sendLeadMessage: (leadId: string, texto: string, sugestaoId?: string) =>
     request<{ envio: "enviada" | "registrada" | "falhou"; aviso: string | null; bootstrap: BootstrapPayload }>(
       `/api/leads/${encodeURIComponent(leadId)}/message`,
-      { method: "POST", body: JSON.stringify({ texto }) }
+      { method: "POST", body: JSON.stringify({ texto, sugestaoId }) }
     ),
 
   recordLeadOutcome: (
@@ -256,7 +256,7 @@ export const api = {
     }),
 
   createBackup: () =>
-    request<{ ok: boolean; backup: { fileName: string; bytes: number; createdAt: string } }>("/api/admin/backup", {
+    request<{ ok: boolean; backup: { fileName: string; bytes: number; createdAt: string }; aviso: string | null }>("/api/admin/backup", {
       method: "POST",
     }),
 
@@ -300,12 +300,22 @@ export const api = {
       body: JSON.stringify({ tenantId }),
     }),
 
-  aiWhatsappReply: (leadId: string) =>
-    request<{
-      draft: { resposta: string; classificacao: string; precisaHumano: boolean; motivo: string };
-      qa: { aprovado: boolean; avisos: string[] };
-      bootstrap: BootstrapPayload;
-    }>("/api/ai/whatsapp-reply", { method: "POST", body: JSON.stringify({ leadId }) }),
+  pedirSugestao: (leadId: string) =>
+    request<{ bootstrap: BootstrapPayload }>(`/api/leads/${encodeURIComponent(leadId)}/sugestao`, { method: "POST", body: "{}" }),
+  descartarSugestao: (leadId: string, id: string) =>
+    request<{ bootstrap: BootstrapPayload }>(`/api/leads/${encodeURIComponent(leadId)}/sugestao/${encodeURIComponent(id)}/descartar`, { method: "POST", body: "{}" }),
+  ajustarIa: (tenantId: string, corpo: { limiteBrl?: number; autonomia?: "sugerir" | "sozinha" }) =>
+    request<{ bootstrap: BootstrapPayload }>(`/api/tenants/${encodeURIComponent(tenantId)}/ia`, { method: "PATCH", body: JSON.stringify(corpo) }),
+  ligarCanal: (provider: string, contaExterna: string, tenantId: string) =>
+    request<{ bootstrap: BootstrapPayload }>("/api/canais", { method: "POST", body: JSON.stringify({ provider, contaExterna, tenantId }) }),
+  decidirRegra: (id: string, corpo: { estado: "aprovada"; regra: string } | { estado: "recusada" }) =>
+    request<{ bootstrap: BootstrapPayload }>(`/api/regras-nicho/${encodeURIComponent(id)}/decidir`, { method: "POST", body: JSON.stringify(corpo) }),
+  reenviarEvento: (id: string) => request<{ bootstrap: BootstrapPayload }>(`/api/eventos/${encodeURIComponent(id)}/reenviar`, { method: "POST", body: "{}" }),
+  reprocessarWebhook: (id: string) =>
+    request<{ ok: boolean; bootstrap: BootstrapPayload }>(`/api/webhook-events/${encodeURIComponent(id)}/reprocessar`, { method: "POST", body: "{}" }),
+  pedirPublicacao: (id: string, url: string) =>
+    request<{ bootstrap: BootstrapPayload }>(`/api/site-pages/${encodeURIComponent(id)}/pedir-publicacao`, { method: "POST", body: JSON.stringify({ url }) }),
+  marcarNoAr: (id: string) => request<{ bootstrap: BootstrapPayload }>(`/api/site-pages/${encodeURIComponent(id)}/no-ar`, { method: "POST", body: "{}" }),
 
   aiAutocreateScript: (problema: string) =>
     request<{

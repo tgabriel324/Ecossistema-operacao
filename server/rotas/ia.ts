@@ -55,6 +55,20 @@ export function rotasIa(app: Express): void {
     res.json({ ok: true, bootstrap: buildBootstrapForUser(req, user) });
   });
 
+  // O sistema mostra o que se repete. Quem escreve a regra e manda usar é o Thomas.
+  app.post("/api/regras-nicho/:id/decidir", requireAuth, (req, res) => {
+    const user = (req as AuthedRequest).authUser;
+    if (user.role !== "thomas") return void res.status(403).json({ error: "Só o Thomas aprova regra de nicho." });
+    const p = z.discriminatedUnion("estado", [z.object({ estado: z.literal("aprovada"), regra: z.string().trim().min(10).max(300) }), z.object({ estado: z.literal("recusada") })]).safeParse(req.body);
+    if (!p.success) return void res.status(400).json({ error: "Escreva a regra em uma frase, de 10 a 300 letras." });
+    const id = String(req.params.id);
+    const regra = p.data.estado === "aprovada" ? p.data.regra : null;
+    const r = getDb().prepare("UPDATE regras_nicho SET estado = ?, regra = ?, decidido_por = ? WHERE id = ? AND estado = 'pendente'").run(p.data.estado, regra, user.nome, id);
+    if (Number(r.changes) !== 1) return void res.status(409).json({ error: "Esta regra já foi decidida ou não existe." });
+    logAudit({ tenantId: null, autorId: user.id, autorNome: user.nome, autorRole: user.role, acao: `regra_nicho_${p.data.estado}`, entidade: "regra_nicho", entidadeId: id, depois: p.data, motivo: "Decisão sobre o que se repete no nicho" });
+    res.json({ ok: true, bootstrap: buildBootstrapForUser(req, user) });
+  });
+
   // ---- Porta para outra IA (Claude, Muse) trabalhar pelo MCP, com o acesso de quem entrou ----
   app.get("/api/ia/contatos", requireAuth, requirePermission("leads:read"), (req, res) => {
     const user = (req as AuthedRequest).authUser;
