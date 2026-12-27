@@ -15,6 +15,7 @@ Sistema operacional da **Nyroh** para empresas locais (entrada R$ 1.000/mês sem
 7. [Estado e cobertura](docs/ESTADO-E-COBERTURA.md) — matriz honesta (`sim` / `parcial` / `nao`).
 8. [Inteligência Nyroh](docs/inteligencia/README.md): regras, oferta vigente, site/SEO/GEO, diagnóstico, social/vídeo, tráfego, CRM/pós-venda, atendimento, exemplos e QA para Raphael e Luiz entregarem com qualidade máxima.
 9. [Manifest](manifest.json) — proveniência arquivo por arquivo e SHA-256.
+10. [Integração Nyroh Roadmap](docs/INTEGRACAO-NYROH-ROADMAP.md) — mecanismo dos 18 itens ligado peça por peça neste projeto, fonte única em `shared/nyroh-fonte-unica.ts`, ponte em `server/nyroh-integracao.ts`, gate em `scripts/verify_integracao_nyroh.py`.
 
 ## Arquitetura do app (`server.ts` + `src/`)
 
@@ -44,6 +45,7 @@ npm test
 python3 scripts/scan_secrets.py
 python3 scripts/smoke.py
 python3 scripts/verify_manifest.py
+python3 scripts/verify_integracao_nyroh.py
 ```
 
 ## Estado real (sem fingir produção)

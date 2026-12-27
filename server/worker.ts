@@ -1,6 +1,7 @@
 import crypto from "node:crypto";
 import type { WorkerRunSummary } from "../shared/types.ts";
 import { getDb, logAudit } from "./db.ts";
+import { etapaCobranca } from "./nyroh-integracao.ts";
 
 let lastStatus: WorkerRunSummary | null = null;
 let timer: ReturnType<typeof setInterval> | null = null;
@@ -39,6 +40,8 @@ export function runWorkerTick(motivo = "agendado"): WorkerRunSummary {
     db.prepare("UPDATE payments SET status = 'atrasado' WHERE id = ? AND status = 'pendente'").run(pay.id);
     pagamentosMarcadosAtrasados += 1;
 
+    const diasAtraso = Math.floor((now.getTime() - new Date((pay as { vencimento_em: string }).vencimento_em).getTime()) / 86400000);
+    const etapa = etapaCobranca(diasAtraso);
     const dedupKey = `billing-overdue:${pay.id}`;
     const existingJob = db.prepare("SELECT id FROM queue_jobs WHERE dedup_key = ?").get(dedupKey);
     if (!existingJob) {
@@ -47,7 +50,7 @@ export function runWorkerTick(motivo = "agendado"): WorkerRunSummary {
           id, tenant_id, dedup_key, tipo, frente, agente_id, titulo, dono, prazo,
           fogo, bloqueio, prova, proximo_passo, escalonamento, tentativas, max_tentativas,
           status, criado_em, atualizado_em
-        ) VALUES (?, ?, ?, 'cobranca_atraso', 'Financeiro', 'financeiro-cobranca', ?, 'Thomas / Raphael', 'Hoje', 1, 'Mensalidade vencida', NULL, 'Enviar lembrete cordial e checar comprovante', 'Escalar para Thomas após 5 dias', 1, 3, 'pending', ?, ?)`
+        ) VALUES (?, ?, ?, 'cobranca_atraso', 'Financeiro', 'financeiro-cobranca', ?, 'Thomas / Raphael', 'Hoje', 1, 'Mensalidade vencida', NULL, 'Enviar lembrete cordial e checar comprovante', etapa === 'escalar_thomas' ? 'Thomas, régua acima de 15 dias' : `Régua de cobrança: ${etapa}`, 1, 3, 'pending', ?, ?)`
       ).run(
         makeId("job"),
         pay.tenant_id,

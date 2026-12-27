@@ -15,7 +15,7 @@
     "start": "tsx server.ts",
     "build": "vite build",
     "lint": "tsc --noEmit",
-    "test": "tsx tests/qa.ts"
+    "test": "tsx tests/qa.ts && tsx tests/nyroh-integracao-qa.ts"
   },
   "dependencies": {
     "@google/genai": "^3.12.0",

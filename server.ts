@@ -79,6 +79,8 @@ import {
 } from "./server/scripts-pool.ts";
 import { resolveUploadPath, saveValidatedUpload } from "./server/uploads.ts";
 import { getLastWorkerStatus, runWorkerTick, startBackgroundWorker } from "./server/worker.ts";
+import { FONTE_UNICA, precoPlanoBrl } from "./shared/nyroh-fonte-unica.ts";
+import { placarDinheiro, resumoIntegracaoNyroh, whatsappPodeResponder } from "./server/nyroh-integracao.ts";
 import type { BootstrapPayload, ClientPortalBootstrap, InternalBootstrap, NicheId, RoleId, ScriptTestCase, UserAccount } from "./shared/types.ts";
 
 const app = express();
@@ -295,6 +297,25 @@ app.post("/api/auth/confirm-reset", authLimiter, (req, res) => {
 });
 
 // --- PROTECTED Bootstrap (strictly RBAC & tenant scoped!) ---
+// Fonte única Nyroh, leitura interna autenticada, sem dado de cliente.
+app.get("/api/nyroh/fonte-unica", requireAuth, (req, res) => {
+  if (isClientRole(userOf(req).role)) {
+    res.status(403).json({ error: "Apenas a equipe interna Nyroh." });
+    return;
+  }
+  const pagamentos = listPayments();
+  const placar = placarDinheiro({
+    gastoCentavos: Math.round(listCostLedger().reduce((s, c) => s + Number(c.custoBrl || 0), 0) * 100),
+    conversas: listLeads().length,
+    conversasQualificadas: listLeads().filter((l) => l.status === "quente").length,
+    orcamentos: listQuotes().length,
+    vendas: listSales().length,
+    receitaCentavos: Math.round(pagamentos.filter((p) => p.status === "pago").reduce((s, p) => s + Number(p.valorBrl || 0), 0) * 100),
+    inadimplenciaCentavos: Math.round(pagamentos.filter((p) => p.status === "atrasado").reduce((s, p) => s + Number(p.valorBrl || 0), 0) * 100),
+  });
+  res.json({ ok: true, fonte: FONTE_UNICA, integracao: resumoIntegracaoNyroh(), placar });
+});
+
 app.get("/api/bootstrap", requireAuth, (req, res) => {
   const user = userOf(req);
   res.json(buildBootstrapForUser(req, user));
@@ -1286,7 +1307,7 @@ app.post("/api/tenants", requireAuth, requirePermission("brain:write"), (req, re
     .replace(/^-+|-+$/g, "")
     .slice(0, 32);
   const id = `${slug || "cliente"}-${crypto.randomBytes(2).toString("hex")}`;
-  const mensalidade = plano === "downsell_380" ? 380 : 1000;
+  const mensalidade = precoPlanoBrl(plano); // fonte única, shared/nyroh-fonte-unica.ts
   const now = new Date().toISOString();
   const nextDue = new Date(Date.now() + 30 * 24 * 3600 * 1000).toISOString();
   const origem = getEnvMode() === "production" ? "REAL" : "EXEMPLO";
@@ -2022,6 +2043,16 @@ app.post("/api/ai/whatsapp-reply", aiLimiter, requireAuth, requirePermission("ai
   }
   const tenant = listTenants(lead.tenantId)[0];
   const brain = listClientBrains(lead.tenantId)[0];
+  const ultimaCliente = [...(lead.mensagens || [])].reverse().find((m) => m.autor === "cliente");
+  const trava = whatsappPodeResponder({
+    textoCliente: ultimaCliente?.texto || "",
+    horasDesdeUltimaMensagemCliente: lead.ultimaMsgClienteEm ? (Date.now() - new Date(lead.ultimaMsgClienteEm).getTime()) / 3600000 : 0,
+    templateAprovado: false,
+  });
+  if (!trava.pode) {
+    res.status(409).json({ error: `WhatsApp travado pela fonte única: ${trava.motivo}.` });
+    return;
+  }
   try {
     const aiRes = await aiDraftWhatsappReply(tenant, brain, lead.mensagens);
     const qa = runAuditorGuardiao(aiRes.data.resposta, brain);

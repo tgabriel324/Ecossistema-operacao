@@ -19,6 +19,7 @@ Atualizado com foco exclusivo na **Nyroh** (sem Vektor na aplicação). Parcial 
 | Repositório | README, `archive/`, `verify_manifest.py`, `smoke.py`, `scan_secrets.py` | sim | Links e hashes validados | — |
 | Repositório | Tornar repositório GitHub privado | nao | Configuração externa no GitHub | Thomas |
 | Auditoria | Auditor humano independente + prints reais com cliente piloto | nao | Aguarda teste com Thomas, Raphael, Luiz e cliente real | Thomas / Raphael |
+| Integração | Mecanismo dos 18 itens ligado ao app original, fonte única, ponte de decisão, gate e teste no `npm test` | parcial | `docs/INTEGRACAO-NYROH-ROADMAP.md`, `shared/nyroh-fonte-unica.ts`, `server/nyroh-integracao.ts`; falta CI remoto verde, conta real e cliente real, donos nomeados no documento de integração | Thomas |
 | Inteligência | Pacote `docs/inteligencia/` (P0/P1/P2, foco Raphael e Luiz) | sim | 18 arquivos, sanitizado sem lead, segredo ou cliente identificável; decisão de Thomas em 24/12/2026 de manter público por enquanto e privatizar depois | Thomas |
 
 ## Regras
