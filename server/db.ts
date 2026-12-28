@@ -28,6 +28,7 @@ import type {
   SaleItem,
   ScriptItem,
   SitePageItem,
+  SugestaoIa,
   SupportTicket,
   Tenant,
   UserAccount,
@@ -40,7 +41,8 @@ import { runCalculadoraMargem } from "./scripts-pool.ts";
 import { FONTE_UNICA } from "../shared/nyroh-fonte-unica.ts";
 
 export function getEnvMode(): "demo" | "production" {
-  return process.env.NYROH_ENV === "production" ? "production" : "demo";
+  // Falha fechada: demonstração só existe quando pedida de propósito.
+  return process.env.NYROH_ENV === "demo" ? "demo" : "production";
 }
 
 const DATA_DIR = path.resolve(process.cwd(), "data");
@@ -92,10 +94,17 @@ export function getDb(): DatabaseSync {
   const db = new DatabaseSync(targetPath);
   db.exec("PRAGMA journal_mode = WAL;");
   db.exec("PRAGMA foreign_keys = ON;");
-  runMigrations(db);
-  seedIfNeeded(db);
+  // A instância vale antes da semente: logAudit usa getDb() e abriria outra conexão.
   dbInstance = db;
   currentDbPath = targetPath;
+  try {
+    db.exec("PRAGMA busy_timeout = 5000;");
+    runMigrations(db);
+    seedIfNeeded(db);
+  } catch (err) {
+    closeDb();
+    throw err;
+  }
   return db;
 }
 
@@ -625,6 +634,189 @@ function runMigrations(db: DatabaseSync): void {
       nowIso()
     );
   }
+
+  if (!applied.has(3)) migracao3(db);
+  if (!applied.has(4)) migracao4(db);
+}
+
+/** Gasto lido dos anúncios e regra de nicho com prova. */
+function migracao4(db: DatabaseSync): void {
+  db.exec("BEGIN IMMEDIATE;");
+  try {
+    db.exec(`
+      CREATE TABLE IF NOT EXISTS gasto_anuncio (
+        tenant_id TEXT NOT NULL,
+        canal TEXT NOT NULL,
+        anuncio_id TEXT NOT NULL,
+        competencia TEXT NOT NULL,
+        nome TEXT NOT NULL,
+        gasto_brl REAL NOT NULL,
+        atualizado_em TEXT NOT NULL,
+        PRIMARY KEY (tenant_id, canal, anuncio_id, competencia),
+        FOREIGN KEY (tenant_id) REFERENCES tenants(id)
+      );
+      CREATE TABLE IF NOT EXISTS regras_nicho (
+        id TEXT PRIMARY KEY,
+        nicho TEXT NOT NULL,
+        tipo TEXT NOT NULL,
+        motivo TEXT NOT NULL,
+        prova TEXT NOT NULL,
+        regra TEXT,
+        estado TEXT NOT NULL,
+        decidido_por TEXT,
+        criado_em TEXT NOT NULL,
+        UNIQUE (nicho, tipo, motivo)
+      );
+    `);
+    db.prepare("INSERT INTO schema_migrations (version, name, applied_at) VALUES (?, ?, ?)").run(4, "anuncios_e_regras_de_nicho", nowIso());
+    db.exec("COMMIT;");
+  } catch (err) {
+    db.exec("ROLLBACK;");
+    throw err;
+  }
+}
+
+function colunas(db: DatabaseSync, tabela: string): Set<string> {
+  return new Set((db.prepare(`PRAGMA table_info(${tabela})`).all() as Array<{ name: string }>).map((c) => c.name));
+}
+
+function garantirColunas(db: DatabaseSync, tabela: string, defs: Array<[string, string]>): void {
+  const atuais = colunas(db, tabela);
+  for (const [nome, tipo] of defs) {
+    if (!atuais.has(nome)) db.exec(`ALTER TABLE ${tabela} ADD COLUMN ${nome} ${tipo};`);
+  }
+}
+
+/** Corpo e cérebro: lead por telefone, evento bruto, aprovação de uso único, MFA, IA e fila de saída. */
+function migracao3(db: DatabaseSync): void {
+  db.exec("BEGIN IMMEDIATE;");
+  try {
+    garantirColunas(db, "leads", [["telefone", "TEXT"], ["opt_out", "INTEGER NOT NULL DEFAULT 0"], ["criado_em", "TEXT"]]);
+    garantirColunas(db, "sales", [["motivo", "TEXT"]]);
+    // 'registrada' = está só aqui; 'enviada' = o WhatsApp confirmou
+    garantirColunas(db, "messages", [["envio", "TEXT NOT NULL DEFAULT 'registrada'"]]);
+    db.exec("UPDATE messages SET envio = 'recebida' WHERE autor = 'cliente'");
+    garantirColunas(db, "users", [
+      ["sessao_versao", "INTEGER NOT NULL DEFAULT 0"],
+      ["falhas_login", "INTEGER NOT NULL DEFAULT 0"],
+      ["bloqueado_ate", "TEXT"],
+    ]);
+    garantirColunas(db, "approvals", [
+      ["valor_centavos", "INTEGER"],
+      ["recurso", "TEXT"],
+      ["expira_em", "TEXT"],
+      ["consumida_em", "TEXT"],
+      ["consumida_ref", "TEXT"],
+      ["nucleo_id", "TEXT"],
+    ]);
+    garantirColunas(db, "webhook_events", [
+      ["corpo_json", "TEXT"],
+      ["corpo_sha256", "TEXT"],
+      ["proxima_tentativa_em", "TEXT"],
+      ["processado_em", "TEXT"],
+    ]);
+    garantirColunas(db, "contracts", [["cobranca", "TEXT NOT NULL DEFAULT 'mensal'"], ["valor_unico_brl", "REAL NOT NULL DEFAULT 0"]]);
+    garantirColunas(db, "tenants", [
+      ["ia_limite_brl_mes", "REAL NOT NULL DEFAULT 30"],
+      ["ia_autonomia", "TEXT NOT NULL DEFAULT 'sugerir'"],
+    ]);
+    garantirColunas(db, "audit_logs", [["hash_anterior", "TEXT"], ["hash", "TEXT"]]);
+    db.exec(`
+      CREATE UNIQUE INDEX IF NOT EXISTS idx_leads_tenant_telefone ON leads(tenant_id, telefone) WHERE telefone IS NOT NULL;
+      CREATE TABLE IF NOT EXISTS user_mfa (
+        user_id TEXT PRIMARY KEY,
+        segredo_cifrado TEXT NOT NULL,
+        ativo INTEGER NOT NULL DEFAULT 0,
+        ultimo_passo INTEGER NOT NULL DEFAULT 0,
+        reservas_json TEXT NOT NULL DEFAULT '[]',
+        criado_em TEXT NOT NULL,
+        FOREIGN KEY (user_id) REFERENCES users(id)
+      );
+      CREATE TABLE IF NOT EXISTS canais_tenant (
+        provider TEXT NOT NULL,
+        conta_externa TEXT NOT NULL,
+        tenant_id TEXT NOT NULL,
+        criado_em TEXT NOT NULL,
+        PRIMARY KEY (provider, conta_externa),
+        FOREIGN KEY (tenant_id) REFERENCES tenants(id)
+      );
+      CREATE TABLE IF NOT EXISTS eventos_saida (
+        id TEXT PRIMARY KEY,
+        tipo TEXT NOT NULL,
+        tenant_id TEXT,
+        payload_json TEXT NOT NULL,
+        status TEXT NOT NULL DEFAULT 'pendente',
+        tentativas INTEGER NOT NULL DEFAULT 0,
+        proxima_tentativa_em TEXT NOT NULL,
+        resultado_json TEXT,
+        erro TEXT,
+        criado_em TEXT NOT NULL
+      );
+      CREATE TABLE IF NOT EXISTS ia_decisoes (
+        id TEXT PRIMARY KEY,
+        tenant_id TEXT NOT NULL,
+        lead_id TEXT,
+        origem TEXT NOT NULL,
+        provedor TEXT NOT NULL,
+        modelo TEXT NOT NULL,
+        cerebros_json TEXT NOT NULL,
+        proposta_json TEXT NOT NULL,
+        estado TEXT NOT NULL,
+        motivo TEXT,
+        tokens_entrada INTEGER NOT NULL DEFAULT 0,
+        tokens_saida INTEGER NOT NULL DEFAULT 0,
+        custo_brl REAL,
+        decidido_por TEXT,
+        criado_em TEXT NOT NULL,
+        FOREIGN KEY (tenant_id) REFERENCES tenants(id)
+      );
+      CREATE TABLE IF NOT EXISTS relatorios_mensais (
+        tenant_id TEXT NOT NULL,
+        competencia TEXT NOT NULL,
+        payload_json TEXT NOT NULL,
+        criado_em TEXT NOT NULL,
+        PRIMARY KEY (tenant_id, competencia),
+        FOREIGN KEY (tenant_id) REFERENCES tenants(id)
+      );
+      CREATE INDEX IF NOT EXISTS idx_ia_tenant ON ia_decisoes(tenant_id, criado_em);
+      CREATE INDEX IF NOT EXISTS idx_saida_status ON eventos_saida(status, proxima_tentativa_em);
+      -- R$ 380 é pagamento único, nunca mensalidade
+      UPDATE contracts SET cobranca = 'unico', valor_unico_brl = valor_mensal_brl, valor_mensal_brl = 0
+        WHERE plano = 'downsell_380' AND cobranca = 'mensal';
+      UPDATE tenants SET mensalidade_brl = 0 WHERE plano = 'downsell_380';
+      -- números que vieram da semente antiga nunca foram execuções reais
+      UPDATE agents SET execucoes = 0, ultima_prova = NULL, ultima_execucao_em = NULL, custo_acumulado_brl = 0;
+      -- trilha de auditoria: só acrescenta
+      CREATE TRIGGER IF NOT EXISTS audit_sem_update BEFORE UPDATE ON audit_logs
+        BEGIN SELECT RAISE(ABORT, 'auditoria nao pode ser alterada'); END;
+      CREATE TRIGGER IF NOT EXISTS audit_sem_delete BEFORE DELETE ON audit_logs
+        BEGIN SELECT RAISE(ABORT, 'auditoria nao pode ser apagada'); END;
+    `);
+    db.prepare("INSERT INTO schema_migrations (version, name, applied_at) VALUES (?, ?, ?)").run(3, "corpo_e_cerebro", nowIso());
+    db.exec("COMMIT;");
+  } catch (err) {
+    db.exec("ROLLBACK;");
+    throw err;
+  }
+}
+
+function hashAuditoria(campos: unknown[]): string {
+  return crypto.createHash("sha256").update(JSON.stringify(campos)).digest("hex");
+}
+
+/** Confere a corrente da auditoria. Devolve o id do primeiro registro adulterado, ou null. */
+export function conferirAuditoria(): { registros: number; quebradoEm: string | null } {
+  const rows = getDb().prepare("SELECT * FROM audit_logs WHERE hash IS NOT NULL ORDER BY rowid").all() as Array<Record<string, unknown>>;
+  let anterior: string | null = null;
+  for (const r of rows) {
+    const esperado = hashAuditoria([
+      r.id, r.tenant_id, r.autor_id, r.autor_role, r.acao, r.entidade, r.entidade_id,
+      r.antes_json, r.depois_json, r.motivo, r.criado_em, anterior,
+    ]);
+    if (r.hash !== esperado || (r.hash_anterior ?? null) !== anterior) return { registros: rows.length, quebradoEm: String(r.id) };
+    anterior = String(r.hash);
+  }
+  return { registros: rows.length, quebradoEm: null };
 }
 
 export function logAudit(params: {
@@ -642,11 +834,20 @@ export function logAudit(params: {
 }): void {
   const db = getDb();
   const id = `aud-${crypto.randomBytes(5).toString("hex")}`;
+  const criadoEm = nowIso();
+  const antesJson = params.antes !== undefined ? JSON.stringify(params.antes) : null;
+  const depoisJson = params.depois !== undefined ? JSON.stringify(params.depois) : null;
+  const ultimo = db.prepare("SELECT hash FROM audit_logs WHERE hash IS NOT NULL ORDER BY rowid DESC LIMIT 1").get() as { hash: string } | undefined;
+  const hashAnterior = ultimo?.hash ?? null;
+  const hash = hashAuditoria([
+    id, params.tenantId, params.autorId, params.autorRole, params.acao, params.entidade, params.entidadeId,
+    antesJson, depoisJson, params.motivo, criadoEm, hashAnterior,
+  ]);
   db.prepare(
     `INSERT INTO audit_logs (
       id, tenant_id, autor_id, autor_nome, autor_role, acao, entidade, entidade_id,
-      antes_json, depois_json, motivo, origem, criado_em
-    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+      antes_json, depois_json, motivo, origem, criado_em, hash_anterior, hash
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
   ).run(
     id,
     params.tenantId,
@@ -656,11 +857,13 @@ export function logAudit(params: {
     params.acao,
     params.entidade,
     params.entidadeId,
-    params.antes !== undefined ? JSON.stringify(params.antes) : null,
-    params.depois !== undefined ? JSON.stringify(params.depois) : null,
+    antesJson,
+    depoisJson,
     params.motivo,
     params.origem || "web",
-    nowIso()
+    criadoEm,
+    hashAnterior,
+    hash
   );
 }
 
@@ -687,23 +890,23 @@ function seedIfNeeded(db: DatabaseSync): void {
 
   // Seed 17 Agents in both demo and production modes (structural catalog)
   const agentsSeed: AgentItem[] = [
-    { id: "arquiteto", nome: "Arquiteto e Coordenador (Kael)", grupo: "Núcleo", funcao: "Coordena agentes, valida provas e chama humano só em exceção.", limite: "Não gasta nem aprova sozinho.", scriptId: null, status: "ativo", ultimaExecucaoEm: hoursAgoIso(1), ultimaProva: "3 contas revisadas sem erro crítico", ultimoErro: null, custoAcumuladoBrl: 0.42, execucoes: 18 },
-    { id: "auditor-guardiao", nome: "Auditor Guardião de Qualidade", grupo: "Núcleo", funcao: "Bloqueia promessa proibida, review gating e texto sem CTA.", limite: "Pode reprovar, nunca publicar.", scriptId: "auditor-qualidade-guardiao", status: "ativo", ultimaExecucaoEm: hoursAgoIso(2), ultimaProva: "12 peças auditadas (2 alertas)", ultimoErro: null, custoAcumuladoBrl: 0.01, execucoes: 42 },
-    { id: "onboarding", nome: "Onboarding 48h", grupo: "Entrada", funcao: "Coleta dados essenciais, fotos, provas e acessos oficiais.", limite: "Nunca pede senha no WhatsApp.", scriptId: null, status: "ativo", ultimaExecucaoEm: hoursAgoIso(6), ultimaProva: "Checklist 6/6 estruturado", ultimoErro: null, custoAcumuladoBrl: 0.08, execucoes: 5 },
-    { id: "diagnostico", nome: "Diagnóstico & Plano Mestre", grupo: "Entrada", funcao: "Mede vazamento real de site, SSL, SEO/GEO e atendimento.", limite: "Não inventa métrica externa.", scriptId: "diagnostico-site", status: "ativo", ultimaExecucaoEm: hoursAgoIso(4), ultimaProva: "Varredura HTTP concluída", ultimoErro: null, custoAcumuladoBrl: 0.14, execucoes: 9 },
-    { id: "cerebro-cliente", nome: "Cérebro do Cliente", grupo: "Memória", funcao: "Mantém fatos, preços, regras, garantias e restrições versionadas.", limite: "Toda edição gera histórico.", scriptId: null, status: "ativo", ultimaExecucaoEm: hoursAgoIso(3), ultimaProva: "3 cérebros versionados", ultimoErro: null, custoAcumuladoBrl: 0.04, execucoes: 14 },
-    { id: "cerebro-nicho", nome: "Cérebro do Nicho", grupo: "Memória", funcao: "Agrega aprendizados anônimos por nicho (película, refrigeração, beleza).", limite: "Zero vazamento entre clientes.", scriptId: null, status: "ativo", ultimaExecucaoEm: hoursAgoIso(18), ultimaProva: "3 nichos atualizados", ultimoErro: null, custoAcumuladoBrl: 0.03, execucoes: 6 },
-    { id: "site-seo-geo", nome: "Site, SEO Local & GEO", grupo: "Demanda", funcao: "Estrutura landing local, Schema.org JSON-LD e prontidão para IAs.", limite: "Não promete posição no Google.", scriptId: "validador-schema-geo", status: "ativo", ultimaExecucaoEm: hoursAgoIso(5), ultimaProva: "Schema LocalBusiness validado", ultimoErro: null, custoAcumuladoBrl: 0.11, execucoes: 11 },
-    { id: "producao-social", nome: "Produção Social & Criativos", grupo: "Demanda", funcao: "Roteiros de Reels, carrosséis e posts com fotos reais do cliente.", limite: "Nasce em rascunho até o sim.", scriptId: null, status: "ativo", ultimaExecucaoEm: hoursAgoIso(7), ultimaProva: "Lote de 3 peças pronto", ultimoErro: null, custoAcumuladoBrl: 0.19, execucoes: 8 },
-    { id: "gestor-trafego", nome: "Gestor de Tráfego Google & Meta", grupo: "Demanda", funcao: "Vigia pixel/gasto e prepara campanhas sempre pausadas.", limite: "Proibido ativar verba sem aprovação.", scriptId: "vigia-trafego", status: "ativo", ultimaExecucaoEm: hoursAgoIso(1), ultimaProva: "Vigia detectou pixel em alerta", ultimoErro: null, custoAcumuladoBrl: 0.16, execucoes: 26 },
-    { id: "atendimento-wa", nome: "Gestor de Atendimento & WhatsApp", grupo: "Conversão", funcao: "Responde rápido com transparência, qualifica e passa lead quente.", limite: "Respeita janela 24h e 20h30.", scriptId: "dedup-fila", status: "ativo", ultimaExecucaoEm: hoursAgoIso(1), ultimaProva: "Triagem com Guardião ativo", ultimoErro: null, custoAcumuladoBrl: 0.21, execucoes: 37 },
-    { id: "reputacao", nome: "Reputação & Avaliações", grupo: "Conversão", funcao: "Pede avaliação sincera para todo cliente entregue.", limite: "Proibido review gating.", scriptId: null, status: "ativo", ultimaExecucaoEm: hoursAgoIso(14), ultimaProva: "3 convites honestos na fila", ultimoErro: null, custoAcumuladoBrl: 0.02, execucoes: 7 },
-    { id: "reativacao", nome: "Reativação de Base Antiga", grupo: "Retenção", funcao: "Identifica clientes antigos e prepara oferta de retorno.", limite: "Só dispara dentro da regra e janela.", scriptId: "dedup-fila", status: "standby", ultimaExecucaoEm: hoursAgoIso(48), ultimaProva: "Aguardando lista oficial", ultimoErro: null, custoAcumuladoBrl: 0, execucoes: 2 },
-    { id: "financeiro-cobranca", nome: "Financeiro & Cobrança", grupo: "Gestão", funcao: "Acompanha mensalidade R$ 1.000 / downsell R$ 380, atrasos e caixa.", limite: "Desconto fora da regra exige Thomas.", scriptId: "calculadora-margem", status: "ativo", ultimaExecucaoEm: hoursAgoIso(2), ultimaProva: "Margem recalculada em 3 contas", ultimoErro: null, custoAcumuladoBrl: 0, execucoes: 19 },
-    { id: "suporte-sucesso", nome: "Suporte & Sucesso do Cliente", grupo: "Retenção", funcao: "Cuida de risco de cancelamento e escala Raphael/Luiz → Thomas.", limite: "Crise não resolvida sobe em 1h.", scriptId: null, status: "ativo", ultimaExecucaoEm: hoursAgoIso(3), ultimaProva: "2 chamados acompanhados", ultimoErro: null, custoAcumuladoBrl: 0.03, execucoes: 10 },
-    { id: "dados-aprendizado", nome: "Dados, Aprendizado & Margem", grupo: "Gestão", funcao: "Converte custo real de LLM, script e horas em margem por conta.", limite: "Nunca inventa ROI sem venda.", scriptId: "calculadora-margem", status: "ativo", ultimaExecucaoEm: hoursAgoIso(2), ultimaProva: "Relatório de margem atualizado", ultimoErro: null, custoAcumuladoBrl: 0, execucoes: 22 },
-    { id: "operacao-fila", nome: "Operação & Fila", grupo: "Núcleo", funcao: "Garante dedupe, retry, fila de erro e SLA mesmo sem IA.", limite: "Falha segura e rastreável.", scriptId: "dedup-fila", status: "ativo", ultimaExecucaoEm: hoursAgoIso(1), ultimaProva: "Fila sem duplicatas", ultimoErro: null, custoAcumuladoBrl: 0, execucoes: 61 },
-    { id: "bibliotecario", nome: "Bibliotecário Distribuidor", grupo: "Memória", funcao: "Distribui scripts, playbooks e peças aprovadas entre frentes.", limite: "Só promove peça auditada.", scriptId: null, status: "standby", ultimaExecucaoEm: hoursAgoIso(24), ultimaProva: "6 scripts indexados", ultimoErro: null, custoAcumuladoBrl: 0.01, execucoes: 4 },
+    { id: "arquiteto", nome: "Arquiteto e Coordenador (Kael)", grupo: "Núcleo", funcao: "Coordena agentes, valida provas e chama humano só em exceção.", limite: "Não gasta nem aprova sozinho.", scriptId: null, status: "ativo", ultimaExecucaoEm: null, ultimaProva: null, ultimoErro: null, custoAcumuladoBrl: 0, execucoes: 0 },
+    { id: "auditor-guardiao", nome: "Auditor Guardião de Qualidade", grupo: "Núcleo", funcao: "Bloqueia promessa proibida, review gating e texto sem CTA.", limite: "Pode reprovar, nunca publicar.", scriptId: "auditor-qualidade-guardiao", status: "ativo", ultimaExecucaoEm: null, ultimaProva: null, ultimoErro: null, custoAcumuladoBrl: 0, execucoes: 0 },
+    { id: "onboarding", nome: "Onboarding 48h", grupo: "Entrada", funcao: "Coleta dados essenciais, fotos, provas e acessos oficiais.", limite: "Nunca pede senha no WhatsApp.", scriptId: null, status: "ativo", ultimaExecucaoEm: null, ultimaProva: null, ultimoErro: null, custoAcumuladoBrl: 0, execucoes: 0 },
+    { id: "diagnostico", nome: "Diagnóstico & Plano Mestre", grupo: "Entrada", funcao: "Mede vazamento real de site, SSL, SEO/GEO e atendimento.", limite: "Não inventa métrica externa.", scriptId: "diagnostico-site", status: "ativo", ultimaExecucaoEm: null, ultimaProva: null, ultimoErro: null, custoAcumuladoBrl: 0, execucoes: 0 },
+    { id: "cerebro-cliente", nome: "Cérebro do Cliente", grupo: "Memória", funcao: "Mantém fatos, preços, regras, garantias e restrições versionadas.", limite: "Toda edição gera histórico.", scriptId: null, status: "ativo", ultimaExecucaoEm: null, ultimaProva: null, ultimoErro: null, custoAcumuladoBrl: 0, execucoes: 0 },
+    { id: "cerebro-nicho", nome: "Cérebro do Nicho", grupo: "Memória", funcao: "Agrega aprendizados anônimos por nicho (película, refrigeração, beleza).", limite: "Zero vazamento entre clientes.", scriptId: null, status: "ativo", ultimaExecucaoEm: null, ultimaProva: null, ultimoErro: null, custoAcumuladoBrl: 0, execucoes: 0 },
+    { id: "site-seo-geo", nome: "Site, SEO Local & GEO", grupo: "Demanda", funcao: "Estrutura landing local, Schema.org JSON-LD e prontidão para IAs.", limite: "Não promete posição no Google.", scriptId: "validador-schema-geo", status: "ativo", ultimaExecucaoEm: null, ultimaProva: null, ultimoErro: null, custoAcumuladoBrl: 0, execucoes: 0 },
+    { id: "producao-social", nome: "Produção Social & Criativos", grupo: "Demanda", funcao: "Roteiros de Reels, carrosséis e posts com fotos reais do cliente.", limite: "Nasce em rascunho até o sim.", scriptId: null, status: "ativo", ultimaExecucaoEm: null, ultimaProva: null, ultimoErro: null, custoAcumuladoBrl: 0, execucoes: 0 },
+    { id: "gestor-trafego", nome: "Gestor de Tráfego Google & Meta", grupo: "Demanda", funcao: "Vigia pixel/gasto e prepara campanhas sempre pausadas.", limite: "Proibido ativar verba sem aprovação.", scriptId: "vigia-trafego", status: "ativo", ultimaExecucaoEm: null, ultimaProva: null, ultimoErro: null, custoAcumuladoBrl: 0, execucoes: 0 },
+    { id: "atendimento-wa", nome: "Gestor de Atendimento & WhatsApp", grupo: "Conversão", funcao: "Responde rápido com transparência, qualifica e passa lead quente.", limite: "Respeita janela 24h e 20h30.", scriptId: "dedup-fila", status: "ativo", ultimaExecucaoEm: null, ultimaProva: null, ultimoErro: null, custoAcumuladoBrl: 0, execucoes: 0 },
+    { id: "reputacao", nome: "Reputação & Avaliações", grupo: "Conversão", funcao: "Pede avaliação sincera para todo cliente entregue.", limite: "Proibido review gating.", scriptId: null, status: "ativo", ultimaExecucaoEm: null, ultimaProva: null, ultimoErro: null, custoAcumuladoBrl: 0, execucoes: 0 },
+    { id: "reativacao", nome: "Reativação de Base Antiga", grupo: "Retenção", funcao: "Identifica clientes antigos e prepara oferta de retorno.", limite: "Só dispara dentro da regra e janela.", scriptId: "dedup-fila", status: "standby", ultimaExecucaoEm: null, ultimaProva: null, ultimoErro: null, custoAcumuladoBrl: 0, execucoes: 0 },
+    { id: "financeiro-cobranca", nome: "Financeiro & Cobrança", grupo: "Gestão", funcao: "Acompanha mensalidade de R$ 1.000, pagamento único de R$ 380, atrasos e caixa.", limite: "Desconto fora da regra exige Thomas.", scriptId: "calculadora-margem", status: "ativo", ultimaExecucaoEm: null, ultimaProva: null, ultimoErro: null, custoAcumuladoBrl: 0, execucoes: 0 },
+    { id: "suporte-sucesso", nome: "Suporte & Sucesso do Cliente", grupo: "Retenção", funcao: "Cuida de risco de cancelamento e escala Raphael/Luiz → Thomas.", limite: "Crise não resolvida sobe em 1h.", scriptId: null, status: "ativo", ultimaExecucaoEm: null, ultimaProva: null, ultimoErro: null, custoAcumuladoBrl: 0, execucoes: 0 },
+    { id: "dados-aprendizado", nome: "Dados, Aprendizado & Margem", grupo: "Gestão", funcao: "Converte custo real de LLM, script e horas em margem por conta.", limite: "Nunca inventa ROI sem venda.", scriptId: "calculadora-margem", status: "ativo", ultimaExecucaoEm: null, ultimaProva: null, ultimoErro: null, custoAcumuladoBrl: 0, execucoes: 0 },
+    { id: "operacao-fila", nome: "Operação & Fila", grupo: "Núcleo", funcao: "Garante dedupe, retry, fila de erro e SLA mesmo sem IA.", limite: "Falha segura e rastreável.", scriptId: "dedup-fila", status: "ativo", ultimaExecucaoEm: null, ultimaProva: null, ultimoErro: null, custoAcumuladoBrl: 0, execucoes: 0 },
+    { id: "bibliotecario", nome: "Bibliotecário Distribuidor", grupo: "Memória", funcao: "Distribui scripts, playbooks e peças aprovadas entre frentes.", limite: "Só promove peça auditada.", scriptId: null, status: "standby", ultimaExecucaoEm: null, ultimaProva: null, ultimoErro: null, custoAcumuladoBrl: 0, execucoes: 0 },
   ];
 
   const insAgent = db.prepare(`
@@ -724,15 +927,15 @@ function seedIfNeeded(db: DatabaseSync): void {
       versao: 1,
       versoesAnteriores: [],
       codigo: "// Script nativo server/scripts-pool.ts -> runDiagnosticoSite(url)",
-      execucoes: 14,
+      execucoes: 0,
       economiaPorExecucaoBrl: 0.04,
       custoPorExecucaoBrl: 0.0001,
       origem: "nativo",
       status: "promovido",
       autorId: "sistema",
       aprovadoPorId: "auditor",
-      ultimaExecucaoEm: hoursAgoIso(4),
-      ultimoResultado: "ok · SSRF protegido",
+      ultimaExecucaoEm: null,
+      ultimoResultado: null,
       testes: [{ nome: "Bloqueia IP local", entrada: { url: "http://127.0.0.1" }, esperadoOk: false }],
     },
     {
@@ -743,15 +946,15 @@ function seedIfNeeded(db: DatabaseSync): void {
       versao: 1,
       versoesAnteriores: [],
       codigo: "// Script nativo server/scripts-pool.ts -> runVigiaTrafego(campaigns)",
-      execucoes: 26,
+      execucoes: 0,
       economiaPorExecucaoBrl: 0.05,
       custoPorExecucaoBrl: 0.0001,
       origem: "nativo",
       status: "promovido",
       autorId: "sistema",
       aprovadoPorId: "auditor",
-      ultimaExecucaoEm: hoursAgoIso(1),
-      ultimoResultado: "ok · alerta detectado",
+      ultimaExecucaoEm: null,
+      ultimoResultado: null,
       testes: [],
     },
     {
@@ -762,15 +965,15 @@ function seedIfNeeded(db: DatabaseSync): void {
       versao: 1,
       versoesAnteriores: [],
       codigo: "// Script nativo server/scripts-pool.ts -> runCalculadoraMargem(...)",
-      execucoes: 22,
+      execucoes: 0,
       economiaPorExecucaoBrl: 0.03,
       custoPorExecucaoBrl: 0.0001,
       origem: "nativo",
       status: "promovido",
       autorId: "sistema",
       aprovadoPorId: "auditor",
-      ultimaExecucaoEm: hoursAgoIso(2),
-      ultimoResultado: "ok · 3 clientes auditados",
+      ultimaExecucaoEm: null,
+      ultimoResultado: null,
       testes: [],
     },
     {
@@ -781,15 +984,15 @@ function seedIfNeeded(db: DatabaseSync): void {
       versao: 1,
       versoesAnteriores: [],
       codigo: "// Script nativo server/scripts-pool.ts -> runValidadorSchemaGeo(tenant, brain)",
-      execucoes: 11,
+      execucoes: 0,
       economiaPorExecucaoBrl: 0.04,
       custoPorExecucaoBrl: 0.0001,
       origem: "nativo",
       status: "promovido",
       autorId: "sistema",
       aprovadoPorId: "auditor",
-      ultimaExecucaoEm: hoursAgoIso(5),
-      ultimoResultado: "ok · JSON-LD válido",
+      ultimaExecucaoEm: null,
+      ultimoResultado: null,
       testes: [],
     },
     {
@@ -800,15 +1003,15 @@ function seedIfNeeded(db: DatabaseSync): void {
       versao: 1,
       versoesAnteriores: [],
       codigo: "// Script nativo server/scripts-pool.ts -> runDedupFila(...)",
-      execucoes: 61,
+      execucoes: 0,
       economiaPorExecucaoBrl: 0.02,
       custoPorExecucaoBrl: 0.0001,
       origem: "nativo",
       status: "promovido",
       autorId: "sistema",
       aprovadoPorId: "auditor",
-      ultimaExecucaoEm: hoursAgoIso(1),
-      ultimoResultado: "ok · regra 24h/20h30 ativa",
+      ultimaExecucaoEm: null,
+      ultimoResultado: null,
       testes: [],
     },
     {
@@ -819,15 +1022,15 @@ function seedIfNeeded(db: DatabaseSync): void {
       versao: 1,
       versoesAnteriores: [],
       codigo: "// Script nativo server/scripts-pool.ts -> runAuditorGuardiao(texto, brain)",
-      execucoes: 42,
+      execucoes: 0,
       economiaPorExecucaoBrl: 0.04,
       custoPorExecucaoBrl: 0.0001,
       origem: "nativo",
       status: "promovido",
       autorId: "sistema",
       aprovadoPorId: "auditor",
-      ultimaExecucaoEm: hoursAgoIso(2),
-      ultimoResultado: "ok · regras verificadas",
+      ultimaExecucaoEm: null,
+      ultimoResultado: null,
       testes: [],
     },
   ];
@@ -845,19 +1048,21 @@ function seedIfNeeded(db: DatabaseSync): void {
 
   // Honest Master Checklist (partial/nao never disguised as sim!)
   const checklist: MasterChecklistItem[] = [
-    { id: "chk-01", categoria: "Segurança & Auth", item: "Bootstrap protegido por login e RBAC de 9 papéis", status: "sim", evidencia: "GET /api/bootstrap exige Bearer; 401 sem token; RBAC testado no QA", donoBloqueio: null, atualizadoEm: now },
-    { id: "chk-02", categoria: "Segurança & Auth", item: "Isolamento real por tenant (cliente nunca vê outro cliente)", status: "sim", evidencia: "Testes automatizados validam escopo de tenant_id e bloqueio de custos internos", donoBloqueio: null, atualizadoEm: now },
-    { id: "chk-03", categoria: "Segurança & Auth", item: "Rate limit em login, IA, scripts e webhooks + proteção SSRF", status: "sim", evidencia: "server/security.ts + runDiagnosticoSite bloqueando IPs privados/loopback", donoBloqueio: null, atualizadoEm: now },
-    { id: "chk-04", categoria: "Banco de Dados", item: "Persistência SQL real com migrations, transações e backup/restore", status: "sim", evidencia: "node:sqlite (30+ tabelas, FK, WAL) + backupDatabase/restore testados no QA", donoBloqueio: null, atualizadoEm: now },
-    { id: "chk-05", categoria: "Banco de Dados", item: "Banco gerenciado em nuvem (Postgres/Firestore) com backup automático", status: "nao", evidencia: "SQLite local ativo; usuário recusou Firebase neste ambiente", donoBloqueio: "Thomas", atualizadoEm: now },
-    { id: "chk-06", categoria: "Experiência", item: "Área do Cliente mobile-first (8 telas) separada do Cockpit (7 telas)", status: "sim", evidencia: "Rotas e payload isolados; Vektor removido da experiência Nyroh", donoBloqueio: null, atualizadoEm: now },
-    { id: "chk-07", categoria: "Operação", item: "17 agentes catalogados + 6 scripts reais + fila/webhook idempotente", status: "sim", evidencia: "Webhook dedupe/retry e captura ativa mesmo com IA offline", donoBloqueio: null, atualizadoEm: now },
-    { id: "chk-08", categoria: "IA & Autocriação", item: "7 fluxos Gemini server-side com saída estruturada e custo", status: "parcial", evidencia: "Código pronto em server/ai.ts; falta configurar GEMINI_API_KEY nos Secrets", donoBloqueio: "Thomas", atualizadoEm: now },
-    { id: "chk-09", categoria: "IA & Autocriação", item: "Fronteira forte de sandbox em produção (container/worker isolado)", status: "parcial", evidencia: "Usa node:vm com bloqueios + auditor diferente; prod exige isolamento em SO/container", donoBloqueio: "Engenharia", atualizadoEm: now },
-    { id: "chk-10", categoria: "Integrações", item: "WhatsApp Cloud API, Meta Ads, Google Ads, GBP e Gateway reais", status: "nao", evidencia: "10 adaptadores honestos prontos; aguardando credenciais OAuth/tokens oficiais", donoBloqueio: "Thomas / Cliente", atualizadoEm: now },
-    { id: "chk-11", categoria: "Repositório", item: "README, manifest, smoke e scan de segredos passando", status: "sim", evidencia: "Scripts atualizados com suporte a archive/ e fallback sem .git", donoBloqueio: null, atualizadoEm: now },
-    { id: "chk-12", categoria: "Repositório", item: "Tornar repositório GitHub privado (proteger inteligência)", status: "nao", evidencia: "Ação externa na conta GitHub de tgabriel324", donoBloqueio: "Thomas", atualizadoEm: now },
-    { id: "chk-13", categoria: "Auditoria", item: "Auditoria humana independente (dono + cliente) com prints reais", status: "nao", evidencia: "Pendente teste com Thomas/Raphael/Luiz e 1 cliente piloto real", donoBloqueio: "Thomas / Raphael", atualizadoEm: now },
+    { id: "chk-01", categoria: "Acesso", item: "Login, segunda etapa, recuperação de senha e 9 papéis", status: "sim", evidencia: "tests/http.ts e server/auth.ts", donoBloqueio: null, atualizadoEm: now },
+    { id: "chk-02", categoria: "Acesso", item: "Cliente nunca vê outro cliente nem custo interno", status: "sim", evidencia: "Testado pela API com dois clientes", donoBloqueio: null, atualizadoEm: now },
+    { id: "chk-03", categoria: "Acesso", item: "Limite de tentativas e bloqueio de endereço interno", status: "sim", evidencia: "server/security.ts, testado", donoBloqueio: null, atualizadoEm: now },
+    { id: "chk-04", categoria: "Banco", item: "Banco local com cópia do app e do núcleo juntos", status: "sim", evidencia: "Cópia e volta testadas; são dois arquivos", donoBloqueio: null, atualizadoEm: now },
+    { id: "chk-05", categoria: "Banco", item: "Cópia automática fora da máquina", status: "nao", evidencia: "A cópia fica no mesmo disco. Falta escolher para onde mandar", donoBloqueio: "Thomas", atualizadoEm: now },
+    { id: "chk-06", categoria: "Telas", item: "8 telas do cliente e 7 internas, no celular e no computador", status: "sim", evidencia: "Conferidas no navegador com dado de exemplo", donoBloqueio: null, atualizadoEm: now },
+    { id: "chk-07", categoria: "Operação", item: "App ligado ao núcleo: aprovação, preço e registro num lugar só", status: "sim", evidencia: "Testes do app rodam com o núcleo de verdade", donoBloqueio: null, atualizadoEm: now },
+    { id: "chk-08", categoria: "Operação", item: "13 casas reagindo aos eventos do app", status: "sim", evidencia: "Testes das casas e ponta a ponta", donoBloqueio: null, atualizadoEm: now },
+    { id: "chk-09", categoria: "IA", item: "IA trocável, com ferramentas, custo por decisão e limite por cliente", status: "parcial", evidencia: "Código e testes prontos; falta a chave da IA e a prova com conversas reais", donoBloqueio: "Thomas", atualizadoEm: now },
+    { id: "chk-10", categoria: "IA", item: "Script novo rodando isolado em produção", status: "parcial", evidencia: "O núcleo isola no Linux. O teste de script do app ainda usa isolamento fraco", donoBloqueio: "Engenharia", atualizadoEm: now },
+    { id: "chk-11", categoria: "Integrações", item: "WhatsApp, pagamento e gasto de anúncio com conta de verdade", status: "nao", evidencia: "Código testado com servidor de mentira; falta conta e chave", donoBloqueio: "Thomas / Cliente", atualizadoEm: now },
+    { id: "chk-12", categoria: "Integrações", item: "Google Meu Negócio, publicação de site e DataStorm", status: "nao", evidencia: "Ainda sem código", donoBloqueio: "Thomas", atualizadoEm: now },
+    { id: "chk-13", categoria: "Repositório", item: "Um comando confere tudo e o CI usa o mesmo", status: "sim", evidencia: "scripts/conferir.py", donoBloqueio: null, atualizadoEm: now },
+    { id: "chk-14", categoria: "Repositório", item: "Repositório do GitHub privado", status: "nao", evidencia: "Configuração na conta do GitHub", donoBloqueio: "Thomas", atualizadoEm: now },
+    { id: "chk-15", categoria: "Prova", item: "Auditoria por outra pessoa com um cliente real", status: "nao", evidencia: "Falta um cliente piloto", donoBloqueio: "Thomas / Raphael", atualizadoEm: now },
   ];
   const insChk = db.prepare("INSERT INTO master_checklist (id, categoria, item, status, evidencia, dono_bloqueio, atualizado_em) VALUES (?, ?, ?, ?, ?, ?, ?)");
   for (const c of checklist) {
@@ -929,7 +1134,7 @@ function seedIfNeeded(db: DatabaseSync): void {
       cidade: "Savassi, Belo Horizonte",
       status: "ativo",
       plano: "downsell_380",
-      mensalidadeBrl: 380,
+      mensalidadeBrl: 0,
       verbaAnuncioBrl: 1200,
       infraBrl: 55,
       horasHumanasMes: 3.0,
@@ -937,7 +1142,7 @@ function seedIfNeeded(db: DatabaseSync): void {
       saudeConta: "saudavel",
       riscoCancelamento: false,
       motivoRisco: null,
-      upgradePotencial: "Subir de downsell R$ 380 para operação completa R$ 1.000/mês",
+      upgradePotencial: "Passar do pagamento único de R$ 380 para a operação completa de R$ 1.000 por mês",
       origem: "EXEMPLO",
       imagemSlot: "beleza",
       siteUrl: "https://example.com",
@@ -980,13 +1185,13 @@ function seedIfNeeded(db: DatabaseSync): void {
 
   // Contracts & Payments
   const contracts: Contract[] = [
-    { id: "ct-alpha", tenantId: "alpha-peliculas", plano: "operacao_1000", valorMensalBrl: 1000, fidelidade: false, verbaSeparada: true, status: "ativo", inicioEm: hoursAgoIso(720), proximoVencimentoEm: daysFromNowIso(5), observacoes: "Sem fidelidade. Verba de anúncio paga direto na conta do cliente.", origem: "EXEMPLO" },
-    { id: "ct-clima", tenantId: "climafrio-bh", plano: "operacao_1000", valorMensalBrl: 1000, fidelidade: false, verbaSeparada: true, status: "ativo", inicioEm: hoursAgoIso(540), proximoVencimentoEm: daysFromNowIso(12), observacoes: "Sem fidelidade. Verba separada no Google Ads.", origem: "EXEMPLO" },
-    { id: "ct-lara", tenantId: "lara-estudio", plano: "downsell_380", valorMensalBrl: 380, fidelidade: false, verbaSeparada: true, status: "ativo", inicioEm: hoursAgoIso(400), proximoVencimentoEm: daysFromNowIso(19), observacoes: "Downsell limitado a 1 frente prioritária.", origem: "EXEMPLO" },
+    { id: "ct-alpha", tenantId: "alpha-peliculas", plano: "operacao_1000", cobranca: "mensal", valorUnicoBrl: 0, valorMensalBrl: 1000, fidelidade: false, verbaSeparada: true, status: "ativo", inicioEm: hoursAgoIso(720), proximoVencimentoEm: daysFromNowIso(5), observacoes: "Sem fidelidade. Verba de anúncio paga direto na conta do cliente.", origem: "EXEMPLO" },
+    { id: "ct-clima", tenantId: "climafrio-bh", plano: "operacao_1000", cobranca: "mensal", valorUnicoBrl: 0, valorMensalBrl: 1000, fidelidade: false, verbaSeparada: true, status: "ativo", inicioEm: hoursAgoIso(540), proximoVencimentoEm: daysFromNowIso(12), observacoes: "Sem fidelidade. Verba separada no Google Ads.", origem: "EXEMPLO" },
+    { id: "ct-lara", tenantId: "lara-estudio", plano: "downsell_380", cobranca: "unico", valorUnicoBrl: 380, valorMensalBrl: 0, fidelidade: false, verbaSeparada: true, status: "ativo", inicioEm: hoursAgoIso(400), proximoVencimentoEm: daysFromNowIso(19), observacoes: "Downsell limitado a 1 frente prioritária.", origem: "EXEMPLO" },
   ];
-  const insCt = db.prepare("INSERT INTO contracts (id, tenant_id, plano, valor_mensal_brl, fidelidade, verba_separada, status, inicio_em, proximo_vencimento_em, observacoes, origem) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)");
+  const insCt = db.prepare("INSERT INTO contracts (id, tenant_id, plano, valor_mensal_brl, fidelidade, verba_separada, status, inicio_em, proximo_vencimento_em, observacoes, origem, cobranca, valor_unico_brl) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)");
   for (const c of contracts) {
-    insCt.run(c.id, c.tenantId, c.plano, c.valorMensalBrl, c.fidelidade ? 1 : 0, c.verbaSeparada ? 1 : 0, c.status, c.inicioEm, c.proximoVencimentoEm, c.observacoes, c.origem);
+    insCt.run(c.id, c.tenantId, c.plano, c.valorMensalBrl, c.fidelidade ? 1 : 0, c.verbaSeparada ? 1 : 0, c.status, c.inicioEm, c.proximoVencimentoEm, c.observacoes, c.origem, c.cobranca, c.valorUnicoBrl);
   }
 
   const payments: PaymentRecord[] = [
@@ -1091,7 +1296,7 @@ function seedIfNeeded(db: DatabaseSync): void {
       exigeAprovacao: ["Pacote noiva exclusivo", "Deslocamento fora de BH"],
       nuncaPrometer: ["Encaixe sem sinal confirmado", "Reembolso de sinal fora da regra de 7 dias"],
       responsavelLeadQuente: "Lara / Luiz",
-      regrasComerciais: "Downsell R$ 380 cobre 1 frente prioritária (social ou anúncios).",
+      regrasComerciais: "O pagamento único de R$ 380 cobre 1 frente prioritária (social ou anúncios).",
       logoStatus: "Logo em revisão (EXEMPLO)",
       fotosReaisStatus: "Foto editorial vinculada",
       acessosOficiais: [
@@ -1275,7 +1480,7 @@ function seedIfNeeded(db: DatabaseSync): void {
 
   // Campaigns
   const campsSeed: CampaignItem[] = [
-    { id: "camp-alpha-meta", tenantId: "alpha-peliculas", canal: "Meta Ads", nome: "Varanda Sem Calor — BH", status: "ativa", orcamentoDiarioBrl: 35, gastoTotalBrl: 420, receitaBrl: 0, conversasQualificadas: 1, vendas: 0, cpcBrl: 3.1, frequencia: 3.6, pixelOk: false, criativoPrincipal: "Antes/depois com termômetro", diagnostico: "Pixel fora do ar + fadiga 3.6. Pausar e corrigir rastreamento.", origem: "EXEMPLO" },
+    { id: "camp-alpha-meta", tenantId: "alpha-peliculas", canal: "Meta Ads", nome: "Varanda Sem Calor: BH", status: "ativa", orcamentoDiarioBrl: 35, gastoTotalBrl: 420, receitaBrl: 0, conversasQualificadas: 1, vendas: 0, cpcBrl: 3.1, frequencia: 3.6, pixelOk: false, criativoPrincipal: "Antes/depois com termômetro", diagnostico: "Pixel fora do ar + fadiga 3.6. Pausar e corrigir rastreamento.", origem: "EXEMPLO" },
     { id: "camp-alpha-draft", tenantId: "alpha-peliculas", canal: "Google Search", nome: "Película Residencial Belvedere (Rascunho)", status: "rascunho_pausado", orcamentoDiarioBrl: 40, gastoTotalBrl: 0, receitaBrl: 0, conversasQualificadas: 0, vendas: 0, cpcBrl: 0, frequencia: 0, pixelOk: false, criativoPrincipal: "Pesquisa intenção alta", diagnostico: "Pausada por segurança até aprovação do cliente e correção do Pixel.", origem: "EXEMPLO" },
     { id: "camp-clima-search", tenantId: "climafrio-bh", canal: "Google Search", nome: "PMOC Clínicas & Split BH", status: "ativa", orcamentoDiarioBrl: 50, gastoTotalBrl: 640, receitaBrl: 4850, conversasQualificadas: 14, vendas: 3, cpcBrl: 4.2, frequencia: 1.8, pixelOk: true, criativoPrincipal: "Laudo PMOC 24h", diagnostico: "Saudável e lucrativa.", origem: "EXEMPLO" },
     { id: "camp-lara-meta", tenantId: "lara-estudio", canal: "Meta Ads", nome: "Formaturas & Noivas Savassi", status: "ativa", orcamentoDiarioBrl: 35, gastoTotalBrl: 510, receitaBrl: 3920, conversasQualificadas: 19, vendas: 6, cpcBrl: 1.7, frequencia: 2.1, pixelOk: true, criativoPrincipal: "Luz natural sem filtro", diagnostico: "Excelente desempenho. Candidata a upgrade de verba.", origem: "EXEMPLO" },
@@ -1317,7 +1522,7 @@ function seedIfNeeded(db: DatabaseSync): void {
       tipo: "gastar",
       titulo: "Pausar campanha Meta Ads com Pixel quebrado?",
       detalhe: "Alpha Películas gastou R$ 420 com apenas 1 conversa qualificada e Pixel offline.",
-      previewExato: "Ação: pausar conjunto \"Varanda Sem Calor — BH\" (R$ 35/dia) até corrigir Pixel e instalar Schema GEO.",
+      previewExato: "Ação: pausar conjunto \"Varanda Sem Calor: BH\" (R$ 35/dia) até corrigir Pixel e instalar Schema GEO.",
       canal: "Meta Ads",
       valorBrl: 35,
       recomendacao: "Pausar imediatamente para estancar desperdício.",
@@ -1387,8 +1592,8 @@ function seedIfNeeded(db: DatabaseSync): void {
   }
 
   const insPage = db.prepare("INSERT INTO site_pages (id, tenant_id, slug, titulo, url, ssl_ok, seo_ok, geo_schema_ok, ultima_checagem_em, status, origem) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)");
-  insPage.run("pg-alpha-1", "alpha-peliculas", "/", "Alpha Películas BH — Controle Solar", "https://example.com", 1, 1, 0, hoursAgoIso(4), "pronta_publicar", "EXEMPLO");
-  insPage.run("pg-clima-1", "climafrio-bh", "/", "ClimaFrio BH — Split e PMOC", "https://example.com", 1, 1, 1, hoursAgoIso(8), "no_ar", "EXEMPLO");
+  insPage.run("pg-alpha-1", "alpha-peliculas", "/", "Alpha Películas BH: Controle Solar", "https://example.com", 1, 1, 0, hoursAgoIso(4), "pronta_publicar", "EXEMPLO");
+  insPage.run("pg-clima-1", "climafrio-bh", "/", "ClimaFrio BH: Split e PMOC", "https://example.com", 1, 1, 1, hoursAgoIso(8), "no_ar", "EXEMPLO");
   insPage.run("pg-lara-1", "lara-estudio", "/", "Estúdio Lara Maquiagem Savassi", "https://example.com", 1, 1, 1, hoursAgoIso(6), "no_ar", "EXEMPLO");
 
   const insRev = db.prepare("INSERT INTO reviews (id, tenant_id, cliente_nome, nota, comentario, status, criado_em, origem) VALUES (?, ?, ?, ?, ?, ?, ?, ?)");
@@ -1398,7 +1603,7 @@ function seedIfNeeded(db: DatabaseSync): void {
 
   const insFile = db.prepare("INSERT INTO files (id, tenant_id, categoria, titulo, resumo, tamanho_label, criado_em, origem) VALUES (?, ?, ?, ?, ?, ?, ?, ?)");
   insFile.run("fil-alpha-1", "alpha-peliculas", "contrato", "Contrato Operação Nyroh (Sem Fidelidade)", "Plano R$ 1.000/mês com verba paga direto nas contas do cliente.", "EXEMPLO · resumo", hoursAgoIso(720), "EXEMPLO");
-  insFile.run("fil-alpha-2", "alpha-peliculas", "diagnostico", "Diagnóstico Inicial — Vazamento de Pixel e GEO", "Lista priorizada de correções técnicas.", "EXEMPLO · relatório", hoursAgoIso(200), "EXEMPLO");
+  insFile.run("fil-alpha-2", "alpha-peliculas", "diagnostico", "Diagnóstico Inicial: Vazamento de Pixel e GEO", "Lista priorizada de correções técnicas.", "EXEMPLO · relatório", hoursAgoIso(200), "EXEMPLO");
   insFile.run("fil-clima-1", "climafrio-bh", "relatorio", "Relatório Mensal de Resultado", "Leads, orçamentos e receita atribuída.", "EXEMPLO · relatório", hoursAgoIso(48), "EXEMPLO");
 
   const supportSeed: SupportTicket[] = [
@@ -1575,6 +1780,8 @@ export function listContracts(tenantId?: string | null): Contract[] {
     id: String(r.id),
     tenantId: String(r.tenant_id),
     plano: r.plano as Contract["plano"],
+    cobranca: r.cobranca as Contract["cobranca"],
+    valorUnicoBrl: Number(r.valor_unico_brl),
     valorMensalBrl: Number(r.valor_mensal_brl),
     fidelidade: Boolean(r.fidelidade),
     verbaSeparada: Boolean(r.verba_separada),
@@ -1623,7 +1830,11 @@ export function listLeads(tenantId?: string | null): LeadItem[] {
     ? (db.prepare("SELECT * FROM leads WHERE tenant_id = ? ORDER BY ultima_msg_cliente_em DESC").all(tenantId) as Array<Record<string, unknown>>)
     : (db.prepare("SELECT * FROM leads ORDER BY ultima_msg_cliente_em DESC").all() as Array<Record<string, unknown>>);
   const msgStmt = db.prepare("SELECT * FROM messages WHERE lead_id = ? ORDER BY criado_em ASC, rowid ASC");
+  const iaStmt = db.prepare("SELECT id, proposta_json, estado, criado_em FROM ia_decisoes WHERE lead_id = ? ORDER BY criado_em DESC, rowid DESC LIMIT 1");
   return rows.map((r) => {
+    const ia = iaStmt.get(String(r.id)) as { id: string; proposta_json: string; estado: string; criado_em: string } | undefined;
+    // Chegou mensagem nova depois do texto pronto: ele não responde mais ao que a pessoa disse.
+    const vale = ia && (ia.estado === "sugerida" || ia.estado === "falhou") && ia.criado_em >= String(r.ultima_msg_cliente_em);
     const msgs = msgStmt.all(String(r.id)) as Array<Record<string, unknown>>;
     return {
       id: String(r.id),
@@ -1641,6 +1852,9 @@ export function listLeads(tenantId?: string | null): LeadItem[] {
       responsavel: String(r.responsavel),
       valorEstimadoBrl: Number(r.valor_estimado_brl),
       assumidoPorHumano: Boolean(r.assumido_por_humano),
+      telefone: r.telefone ? String(r.telefone) : null,
+      optOut: Boolean(r.opt_out),
+      sugestao: vale ? { ...(JSON.parse(ia.proposta_json) as SugestaoIa), id: ia.id, estado: ia.estado as SugestaoIa["estado"], criadoEm: ia.criado_em } : null,
       origemDado: r.origem_dado as LeadItem["origemDado"],
       mensagens: msgs.map((m) => ({
         id: String(m.id),
@@ -1648,6 +1862,7 @@ export function listLeads(tenantId?: string | null): LeadItem[] {
         texto: String(m.texto),
         hora: String(m.hora),
         externalId: m.external_id ? String(m.external_id) : undefined,
+        envio: m.envio as LeadItem["mensagens"][number]["envio"],
       })),
     };
   });
@@ -1681,6 +1896,7 @@ export function listSales(tenantId?: string | null): SaleItem[] {
     valorFechadoBrl: Number(r.valor_fechado_brl),
     origemAtribuida: String(r.origem_atribuida),
     fechadoEm: String(r.fechado_em),
+    motivo: r.motivo ? String(r.motivo) : null,
     origem: r.origem as SaleItem["origem"],
   }));
 }
@@ -1890,6 +2106,8 @@ export function listApprovals(tenantId?: string | null, escopo?: "cliente" | "in
     decididoPor: r.decidido_por ? String(r.decidido_por) : null,
     decididoEm: r.decidido_em ? String(r.decidido_em) : null,
     criadoEm: String(r.criado_em),
+    expiraEm: r.expira_em ? String(r.expira_em) : null,
+    consumidaEm: r.consumida_em ? String(r.consumida_em) : null,
     origem: r.origem as ApprovalItem["origem"],
   }));
 }
@@ -1968,11 +2186,11 @@ export function listSupportTickets(tenantId?: string | null): SupportTicket[] {
   }));
 }
 
-export function listNotifications(tenantId?: string | null): NotificationItem[] {
+export function listNotifications(tenantId?: string | null, papeis?: string[]): NotificationItem[] {
   const rows = tenantId
     ? (getDb().prepare("SELECT * FROM notifications WHERE tenant_id = ? ORDER BY criado_em DESC").all(tenantId) as Array<Record<string, unknown>>)
     : (getDb().prepare("SELECT * FROM notifications ORDER BY criado_em DESC").all() as Array<Record<string, unknown>>);
-  return rows.map((r) => ({
+  return rows.filter((r) => !papeis || papeis.includes(String(r.para_role))).map((r) => ({
     id: String(r.id),
     tenantId: r.tenant_id ? String(r.tenant_id) : null,
     paraRole: String(r.para_role),
@@ -2046,11 +2264,16 @@ export function listMasterChecklist(): MasterChecklistItem[] {
 export function computeAllMargins(): MarginReport[] {
   const tenants = listTenants();
   const ledger = listCostLedger();
+  const contratos = listContracts();
+  const mes = nowIso().slice(0, 7);
   return tenants.map((t) => {
-    const entries = ledger.filter((e) => e.tenantId === t.id);
+    const contrato = contratos.find((c) => c.tenantId === t.id);
+    const unico = contrato?.cobranca === "unico";
+    // Mensalidade se compara com o custo do mês. Pagamento único, com tudo que já custou.
+    const entries = ledger.filter((e) => e.tenantId === t.id && (unico || e.criadoEm.startsWith(mes)));
     const llm = entries.filter((e) => e.tipo === "llm").reduce((acc, e) => acc + e.custoBrl, 0);
     const script = entries.filter((e) => e.tipo === "script").reduce((acc, e) => acc + e.custoBrl, 0);
-    const base = runCalculadoraMargem(t, llm, script);
+    const base = runCalculadoraMargem(t, llm, script, unico ? "unico" : "mensal", unico ? contrato!.valorUnicoBrl : t.mensalidadeBrl);
     return { ...base, plano: t.plano };
   });
 }

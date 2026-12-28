@@ -1,5 +1,7 @@
 # Ecossistema Nyroh de agentes
 
+> Em uso, as casas rodam dentro de `services/nucleo/servidor.py`, que o app liga sozinho. Cada evento do app passa por elas e a decisao aparece na tela Agentes e scripts. Os comandos abaixo servem para mexer nas casas sem o app.
+
 Operacao assinatura de R$ 1.000 para atender 1.000, 2.000 clientes.
 Treze agentes especializados, cada um com casa propria, ligados por
 nucleo comum leve de evento, aprovacao e log de decisao.

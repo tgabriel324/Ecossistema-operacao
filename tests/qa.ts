@@ -34,7 +34,7 @@ import {
 } from "../server/db.ts";
 import {
   consumePasswordResetToken,
-  createPasswordResetToken,
+  gerarCodigoRecuperacao,
   getUserById,
   hashPassword,
   loginWithEmail,
@@ -292,14 +292,17 @@ async function run() {
     const loginBad = loginWithEmail("thomas@nyroh.local", "errada");
     assert.equal(loginBad.ok, false);
 
-    const rst = createPasswordResetToken("dono@alphapeliculas.local");
-    assert.equal(rst.ok, true);
-    assert.ok(rst.resetToken);
-    const consumed = consumePasswordResetToken(rst.resetToken!, "nova-senha-2026");
+    const dono = getUserById("u-alpha-dono")!;
+    const sessaoAntiga = signToken(dono);
+    const primeiro = gerarCodigoRecuperacao(dono.id, null);
+    const codigo = gerarCodigoRecuperacao(dono.id, null);
+    assert.equal(consumePasswordResetToken(primeiro, "nova-senha-2026").ok, false, "codigo antigo deixa de valer");
+    const consumed = consumePasswordResetToken(codigo, "nova-senha-2026");
     assert.equal(consumed.ok, true);
     assert.equal(loginWithEmail("dono@alphapeliculas.local", "nova-senha-2026").ok, true);
     // Token cannot be reused
-    assert.equal(consumePasswordResetToken(rst.resetToken!, "outra-senha").ok, false);
+    assert.equal(consumePasswordResetToken(codigo, "outra-senha").ok, false);
+    assert.equal(verifyToken(sessaoAntiga), null, "trocar a senha derruba as sessoes abertas");
   });
 
   // 13. Transaction rollback + backup/restore round-trip
@@ -336,16 +339,16 @@ async function run() {
       "INSERT INTO webhook_events (id, provider, external_event_id, tenant_id, status, tentativas, resumo, erro, recebido_em) VALUES ('wh-qa-retry', 'whatsapp', 'evt-qa-retry', 'alpha-peliculas', 'retry', 1, 'Evento pendente', NULL, ?)"
     ).run(pastIso);
     tdb.prepare(
-      "INSERT INTO webhook_events (id, provider, external_event_id, tenant_id, status, tentativas, resumo, erro, recebido_em) VALUES ('wh-qa-dead', 'whatsapp', 'evt-qa-dead', 'alpha-peliculas', 'retry', 3, 'Evento limite', NULL, ?)"
+      "INSERT INTO webhook_events (id, provider, external_event_id, tenant_id, status, tentativas, resumo, erro, recebido_em) VALUES ('wh-qa-dead', 'whatsapp', 'evt-qa-dead', 'alpha-peliculas', 'erro', 5, 'Evento limite', NULL, ?)"
     ).run(pastIso);
 
     const s1 = runWorkerTick("qa-1");
     assert.equal(s1.pagamentosMarcadosAtrasados, 1);
-    assert.equal(s1.webhooksReprocessados, 2);
+    assert.equal(s1.webhooksReprocessados, 1);
     const payRow = tdb.prepare("SELECT status FROM payments WHERE id = 'pay-qa-due'").get() as { status: string };
     assert.equal(payRow.status, "atrasado");
     const whRetryRow = tdb.prepare("SELECT status FROM webhook_events WHERE id = 'wh-qa-retry'").get() as { status: string };
-    assert.equal(whRetryRow.status, "processado");
+    assert.equal(whRetryRow.status, "erro", "sem o original guardado, nunca vira processado");
     const whDeadRow = tdb.prepare("SELECT status FROM webhook_events WHERE id = 'wh-qa-dead'").get() as { status: string };
     assert.equal(whDeadRow.status, "erro");
 

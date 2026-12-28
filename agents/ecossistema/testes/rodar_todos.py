@@ -6,7 +6,10 @@ from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parent.parent
 CODIGO = """
-import importlib.util, sys
+import functools, importlib.util, sys, tempfile
+# No Windows um banco ainda aberto impede apagar a pasta temporaria.
+tempfile.TemporaryDirectory = functools.partial(
+    tempfile.TemporaryDirectory, ignore_cleanup_errors=True)
 spec = importlib.util.spec_from_file_location("teste_casa", sys.argv[1])
 mod = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(mod)

@@ -11,36 +11,11 @@ import distribuidor
 import re
 from datetime import datetime, timezone
 
-DESTINOS = {
-    "peca.distribuida": "operacao-fila",
-    "peca.exemplo_distribuida": "operacao-fila",
-    "peca.barrada": "auditor-guardiao",
-    "peca.conflito": "bibliotecario-distribuidor",
-    "tarefa.atribuida": "operacao-fila",
-    "boilerplate.atualizado": "bibliotecario-distribuidor",
-    "peca.nova": "bibliotecario-distribuidor",
-    "distribuicao.rollback": "operacao-fila",
-    "entrega.aprovada": "operacao-fila",
-    "entrega.reprovada": "operacao-fila",
-    "tarefa.atribuida": "operacao-fila",
-    "fogo.alerta": "operacao-fila",
-    "script.promovido": "arquiteto",
-    "agente.criado": "operacao-fila",
-    "aprendizado.promovido": "funil-oferta",
-    "oferta.atualizada": "gestor-cliente",
-    "acesso.pendente": "operacao-fila",
-    "lead.quente": "dados-aprendizado",
-    "risco.cancelamento": "dados-aprendizado",
-    "prova.nova": "dados-aprendizado",
-    "mercado.sinal": "funil-oferta",
-    "criativo.aprovado": "gestor-trafego",
-    "pagamento.confirmado": "suporte-sucesso",
-    "gasto.sem_conversao": "operacao-fila",
-    "objecao.repetida": "funil-oferta",
-    "reputacao.alerta": "suporte-sucesso",
-    "inadimplencia.alerta": "operacao-fila",
-    "renovacao.pronta": "gestor-cliente",
-}
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "nucleo"))
+from rotas import DESTINOS  # noqa: E402,F401  rota unica do ecossistema
 ACOES_QUE_EXIGEM_APROVACAO = {"gastar", "enviar_externo", "apagar",
                               "fechar_negocio"}
 

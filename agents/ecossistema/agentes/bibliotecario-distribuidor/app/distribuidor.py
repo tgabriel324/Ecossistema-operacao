@@ -26,6 +26,9 @@ import unicodedata
 from pathlib import Path
 
 CASA = Path(__file__).resolve().parent.parent
+# Aprovacoes que o auditor assinou. Sem este arquivo, nada e distribuido.
+REGISTRO_AUDITOR = (CASA.parent / "auditor-guardiao" / "estado" /
+                    "provas-pecas.jsonl")
 AGENTES_CONHECIDOS = [
     "arquiteto", "auditor-guardiao", "gestor-trafego", "gestor-cliente",
     "gestor-onboarding", "funil-oferta", "producao-premium", "reputacao",
@@ -1041,8 +1044,7 @@ def validar_peca(manifesto, base, aprovacao_registrada=False):
     # precisa entrada do auditor vinculada a peca, versao e hash.
     try:
         base.resolve().relative_to(CASA.resolve())
-        registros = [CASA.parent / "auditor-guardiao" / "estado" /
-                     "provas-pecas.jsonl"]
+        registros = [REGISTRO_AUDITOR]
     except ValueError:
         registros = [base.parent / "registro-auditor.jsonl"]
     registro_ok = False
@@ -1139,7 +1141,7 @@ def _escrever_atomico(destino, texto):
     fd, temporario = tempfile.mkstemp(
         dir=str(destino.parent), prefix=".candidato-", suffix=".tmp")
     try:
-        with os.fdopen(fd, "w", encoding="utf-8") as arq:
+        with os.fdopen(fd, "w", encoding="utf-8", newline="\n") as arq:
             arq.write(texto)
             arq.flush()
             os.fsync(arq.fileno())

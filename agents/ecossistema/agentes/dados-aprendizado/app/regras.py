@@ -13,29 +13,11 @@ Evento desconhecido ou payload malformado falha fechada.
 import math
 from collections import Counter, defaultdict
 
-DESTINOS = {
-    'agente.solicitado': 'arquiteto', 'erro.repetido': 'arquiteto',
-    'entrega.para_auditar': 'auditor-guardiao',
-    'cliente.onboarding_concluido': 'producao-premium',
-    'criativo.aprovado': 'gestor-trafego',
-    'lead.qualificado': 'gestor-cliente',
-    'cliente.respondeu': 'gestor-cliente',
-    'cliente.fechou': 'financeiro-cobranca',
-    'objecao.repetida': 'funil-oferta', 'mercado.sinal': 'funil-oferta',
-    'site.publicado': 'reputacao', 'avaliacao.nova': 'reputacao',
-    'pagamento.venceu': 'financeiro-cobranca',
-    'pagamento.confirmado': 'suporte-sucesso',
-    'cliente.insatisfeito': 'suporte-sucesso',
-    'lead.quente': 'dados-aprendizado',
-    'risco.cancelamento': 'dados-aprendizado',
-    'prova.nova': 'dados-aprendizado',
-    'agente.criado': 'operacao-fila', 'entrega.reprovada': 'operacao-fila',
-    'gasto.sem_conversao': 'operacao-fila',
-    'entrega.aprovada': 'operacao-fila',
-    'script.promovido': 'arquiteto',
-    'tarefa.atribuida': 'operacao-fila', 'fogo.alerta': 'operacao-fila',
-    'aprendizado.promovido': 'funil-oferta',
-}
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "nucleo"))
+from rotas import DESTINOS  # noqa: E402,F401  rota unica do ecossistema
 
 ACOES_QUE_EXIGEM_APROVACAO = {"gastar", "enviar_externo", "apagar",
                               "fechar_negocio"}
@@ -224,6 +206,25 @@ def _risco_cancelamento(payload):
                       "da base, sinal nao inventado"}
 
 
+def _resultado_registrado(payload, tipo):
+    """Venda ou perda do cliente. Um caso registra, nunca conclui."""
+    nome = "venda" if tipo == "venda.registrada" else "perda"
+    motivo = _texto(payload.get("motivo"))
+    if not motivo:
+        return {"decisao": f"registrar_{nome}_sem_motivo_e_cobrar",
+                "emite": [], "wake": False, "amostra": 0,
+                "motivo": "sem motivo o sistema nao aprende"}
+    return {"decisao": f"registrar_motivo_da_{nome}",
+            "emite": [], "wake": False, "amostra": 1,
+            "chave_correlacao": {
+                "nicho": _texto(payload.get("nicho")) or "nao_informado",
+                "origem": _texto(payload.get("origem"))
+                or "nao_informada",
+                "motivo": motivo},
+            "motivo": "um caso registra, padrao so com repeticao em "
+                      "mais de uma empresa"}
+
+
 def decidir(evento):
     if not isinstance(evento, dict):
         return _bloqueio("evento malformado, nao e objeto")
@@ -241,8 +242,7 @@ def decidir(evento):
         return _prova_nova(payload)
     if tipo == "risco.cancelamento":
         return _risco_cancelamento(payload)
+    if tipo in ("venda.registrada", "perda.registrada"):
+        return _resultado_registrado(payload, tipo)
     return {"decisao": "sem_regra_bloquear_e_acordar_dono", "emite": [],
             "wake": True, "motivo": "evento fora da regra de dominio"}
-
-# DESTINOS_EXTRA_ECOSSISTEMA, coordenador unifica destinos
-DESTINOS.update({'reputacao.alerta': 'suporte-sucesso', 'inadimplencia.alerta': 'operacao-fila', 'renovacao.pronta': 'gestor-cliente', 'tarefa.atribuida': 'operacao-fila', 'entrega.aprovada': 'reputacao', 'fogo.alerta': 'operacao-fila', 'script.promovido': 'operacao-fila', 'agente.criado': 'operacao-fila', 'aprendizado.promovido': 'funil-oferta', 'oferta.atualizada': 'gestor-cliente', 'acesso.pendente': 'operacao-fila', 'lead.quente': 'dados-aprendizado', 'risco.cancelamento': 'dados-aprendizado', 'prova.nova': 'dados-aprendizado', 'mercado.sinal': 'funil-oferta', 'criativo.aprovado': 'gestor-trafego', 'pagamento.confirmado': 'suporte-sucesso', 'entrega.reprovada': 'operacao-fila', 'gasto.sem_conversao': 'operacao-fila', 'objecao.repetida': 'funil-oferta'})

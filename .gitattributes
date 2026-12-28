@@ -1,0 +1,6 @@
+# Mesmo final de linha em qualquer maquina: ha arquivos conferidos por hash.
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.webp binary
+*.db binary

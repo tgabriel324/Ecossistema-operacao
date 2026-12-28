@@ -23,9 +23,7 @@
   "regras": {
     "cliente.onboarding_concluido": {
       "decisao": "produzir_site_seo_social_com_identidade_real",
-      "emite": [
-        "entrega.para_auditar"
-      ],
+      "emite": [],
       "wake": false
     }
   }

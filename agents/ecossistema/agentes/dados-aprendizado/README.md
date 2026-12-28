@@ -12,7 +12,7 @@ Correlacao por nicho, cidade, oferta, criativo, objecao e fechamento. O que func
 - ~/workspace/boilerplate-empresa/BOILERPLATE.md
 
 ## Eventos
-- Consome: lead.quente, risco.cancelamento, prova.nova
+- Consome: lead.quente, risco.cancelamento, prova.nova, venda.registrada, perda.registrada
 - Emite: mercado.sinal, aprendizado.promovido
 
 ## Metrica

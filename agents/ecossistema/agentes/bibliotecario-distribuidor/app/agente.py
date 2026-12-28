@@ -168,16 +168,7 @@ def processar(evento, nucleo, casa=None):
                                  else "bibliotecario-distribuidor"],
                              "faltas_graves": [volta.get("motivo", "")]},
                          "motivo": volta.get("motivo", "rollback barrado")}
-    acao = resultado.get("acao", "")
-    aprovacao_id = (evento.get("payload") or {}).get("aprovacao_id", "")
-    if not isinstance(aprovacao_id, (str, int)):
-        aprovacao_id = ""
-    if acao and not nucleo.acao_liberada(acao, aprovacao_id):
-        pedido = nucleo.pedir_aprovacao(
-            acao, AGENTE["id"], resultado["decisao"])
-        resultado = {"decisao": "bloqueado_aguardando_aprovacao_thomas",
-                     "emite": [], "wake": True, "aprovacao_id": pedido,
-                     "motivo": f"acao {acao} exige sim especifico do Thomas"}
+    resultado = nucleo.exigir_aprovacao(resultado, AGENTE["id"], evento)
     con = banco(casa)
     detalhe = json.dumps(resultado, ensure_ascii=False)
     if distribuidor.contem_segredo(detalhe):
@@ -193,6 +184,7 @@ def processar(evento, nucleo, casa=None):
     con.commit()
     relido = con.execute("SELECT decisao FROM decisoes ORDER BY id DESC "
                          "LIMIT 1").fetchone()[0]
+    con.close()
     assert relido == resultado["decisao"], "dado gravado nao releu igual"
     fila = casa / "fila" / "fila.jsonl"
     fila.parent.mkdir(parents=True, exist_ok=True)
@@ -207,9 +199,8 @@ def processar(evento, nucleo, casa=None):
         resultado["fila_barrada_link_inseguro"] = True
     emitidos = []
     for tipo in resultado.get("emite", []):
-        destino = regras.DESTINOS.get(tipo, "")
-        emitidos.append(nucleo.publicar(
-            tipo, AGENTE["id"], destino,
+        emitidos.extend(nucleo.publicar_para_todos(
+            tipo, AGENTE["id"], raiz=evento.get("raiz", ""),
             cliente_id=evento.get("cliente_id", "")
             if distribuidor.SLUG.match(
                 str(evento.get("cliente_id", ""))) and
@@ -227,7 +218,9 @@ def processar(evento, nucleo, casa=None):
                                  str(evento.get("id", ""))) and
                              not distribuidor.contem_segredo(
                                  str(evento.get("id", "")))
-                             else "evento-invalido")
+                             else "evento-invalido",
+                             evento={"raiz": evento.get("raiz", ""),
+                                     "tipo": tipo_evento})
     resultado["emitidos"] = emitidos
     return resultado
 
@@ -235,6 +228,7 @@ def processar(evento, nucleo, casa=None):
 def status(casa=None):
     con = banco(casa)
     total = con.execute("SELECT COUNT(*) FROM decisoes").fetchone()[0]
+    con.close()
     return {"agente": AGENTE["id"], "decisoes": total,
             "metrica": AGENTE["metrica"]}
 

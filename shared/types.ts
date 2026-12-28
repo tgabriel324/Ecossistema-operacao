@@ -73,6 +73,9 @@ export interface UserAccount {
 
 export interface AuthSession {
   authenticated: boolean;
+  /** Senha certa, mas falta cadastrar a segunda etapa. */
+  mfaPendente?: boolean;
+  mfaAtivo?: boolean;
   needsSetup: boolean;
   envMode: "demo" | "production";
   envPasscodeActive: boolean;
@@ -107,10 +110,18 @@ export interface Tenant {
   criadoEm: string;
 }
 
+/** O que o cliente recebe da própria empresa. Custo, hora e risco são internos da Nyroh. */
+export type TenantCliente = Omit<
+  Tenant,
+  "infraBrl" | "horasHumanasMes" | "custoHoraHumanaBrl" | "riscoCancelamento" | "motivoRisco" | "upgradePotencial" | "saudeConta" | "organizationId"
+>;
+
 export interface Contract {
   id: string;
   tenantId: string;
   plano: "operacao_1000" | "downsell_380";
+  cobranca: "mensal" | "unico";
+  valorUnicoBrl: number;
   valorMensalBrl: number;
   fidelidade: boolean;
   verbaSeparada: boolean;
@@ -217,6 +228,10 @@ export interface LeadItem {
   responsavel: string;
   valorEstimadoBrl: number;
   assumidoPorHumano: boolean;
+  telefone?: string | null;
+  optOut?: boolean;
+  /** A última proposta da IA para esta conversa, se ainda vale. */
+  sugestao?: SugestaoIa | null;
   origemDado: DataOrigin;
   mensagens: Array<{
     id: string;
@@ -224,6 +239,7 @@ export interface LeadItem {
     texto: string;
     hora: string;
     externalId?: string;
+    envio?: "recebida" | "registrada" | "enviando" | "enviada" | "falhou";
   }>;
 }
 
@@ -246,6 +262,7 @@ export interface SaleItem {
   valorFechadoBrl: number;
   origemAtribuida: string;
   fechadoEm: string;
+  motivo?: string | null;
   origem: DataOrigin;
 }
 
@@ -412,6 +429,8 @@ export interface ApprovalItem {
   decididoPor: string | null;
   decididoEm: string | null;
   criadoEm: string;
+  expiraEm?: string | null;
+  consumidaEm?: string | null;
   origem: DataOrigin;
 }
 
@@ -520,7 +539,7 @@ export interface WebhookEvent {
   provider: string;
   externalEventId: string;
   tenantId: string | null;
-  status: "processado" | "duplicado" | "erro" | "retry";
+  status: "recebido" | "processado" | "duplicado" | "erro" | "retry";
   tentativas: number;
   resumo: string;
   erro: string | null;
@@ -550,13 +569,77 @@ export interface MarginReport {
   custoTotalBrl: number;
   margemBrl: number;
   margemPct: number;
+  /** Mensal: o mês atual. Único: o pagamento contra tudo que já custou. */
+  cobranca: "mensal" | "unico";
+  receitaBrl: number;
   status: "saudavel" | "atencao" | "prejuizo";
+}
+
+/** Texto que a IA preparou. Só vira mensagem quando alguém usa, ou quando a autonomia foi ganha. */
+export interface SugestaoIa {
+  id: string;
+  resposta: string;
+  temperatura: "frio" | "morno" | "quente" | "risco";
+  intencao: string;
+  precisaHumano: boolean;
+  motivo: string;
+  avisos: string[];
+  estado: "sugerida" | "usada" | "editada" | "descartada" | "vencida" | "falhou" | "enviada_sozinha";
+  criadoEm: string;
+}
+/** Números de um mês, só com o que foi registrado. */
+export interface RelatorioMensal {
+  competencia: string;
+  contatos: number;
+  respostaMediaMin: number | null;
+  orcamentos: number;
+  valorOrcadoBrl: number;
+  vendas: number;
+  valorVendidoBrl: number;
+  perdas: number;
+  /** Nulo quando a conta de anúncio não está ligada. */
+  gastoAnunciosBrl: number | null;
+  origens: Array<{ origem: string; contatos: number; vendas: number; valorBrl: number; gastoBrl: number | null }>;
+  motivosVenda: Array<{ motivo: string; vezes: number }>;
+  motivosPerda: Array<{ motivo: string; vezes: number }>;
+}
+export interface RegraDeNicho {
+  id: string;
+  nicho: string;
+  tipo: "venda" | "perda";
+  motivo: string;
+  prova: string;
+  /** O que fazer, escrito pelo Thomas ao aprovar. */
+  regra: string | null;
+  estado: "pendente" | "aprovada" | "recusada";
+}
+
+export interface IaDoCliente {
+  tenantId: string;
+  gastoBrl: number;
+  limiteBrl: number;
+  autonomia: "sugerir" | "sozinha";
+  usadas: number;
+  editadas: number;
+  descartadas: number;
+  falhas: number;
+  sozinhas: number;
+  liberada: boolean;
+  faltam: string[];
+}
+
+/** O que a tela interna mostra do núcleo e dos agentes. */
+export interface EstadoNucleo {
+  ligado: boolean;
+  pendentes: number;
+  parados: Array<{ id: string; tipo: string; tenantId: string | null; erro: string; criadoEm: string }>;
+  decisoes: Array<{ agente: string; decisao: string; motivo: string; evento: string; tenantId: string | null; em: string }>;
 }
 
 export interface ClientPortalBootstrap {
   mode: "client";
   auth: AuthSession;
-  tenant: Tenant;
+  tenant: TenantCliente;
   contract: Contract | null;
   payments: PaymentRecord[];
   brain: ClientBrain;
@@ -576,6 +659,10 @@ export interface ClientPortalBootstrap {
   integrations: IntegrationAdapter[];
   notifications: NotificationItem[];
   aiConfigured: boolean;
+  /** Falso: a resposta fica guardada aqui e a pessoa manda pelo próprio WhatsApp. */
+  whatsappLigado: boolean;
+  mesAtual: RelatorioMensal;
+  mesesFechados: RelatorioMensal[];
 }
 
 export interface InternalBootstrap {
@@ -615,6 +702,12 @@ export interface InternalBootstrap {
   aiConfigured: boolean;
   activeModel: string;
   workerStatus: WorkerRunSummary | null;
+  nucleo: EstadoNucleo;
+  /** Por que a IA está desligada, ou nulo quando está ligada. */
+  iaFalta: string | null;
+  iaPorCliente: IaDoCliente[];
+  regrasDeNicho: RegraDeNicho[];
+  canais: Array<{ provider: string; contaExterna: string; tenantId: string }>;
 }
 
 export type BootstrapPayload = ClientPortalBootstrap | InternalBootstrap;

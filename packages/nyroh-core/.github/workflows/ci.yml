@@ -1,0 +1,16 @@
+# O GitHub so executa workflow da raiz do repositorio. Este arquivo
+# descreve como o nyroh_core se confere sozinho quando vive separado.
+# Na raiz, .github/workflows/ci.yml chama os mesmos dois comandos.
+name: nyroh-core
+on: [push, pull_request]
+jobs:
+  core:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: sudo apt-get update && sudo apt-get install -y bubblewrap
+      - run: python3 scripts/ci_local.py --sondas
+      - run: python3 scripts/ci_local.py

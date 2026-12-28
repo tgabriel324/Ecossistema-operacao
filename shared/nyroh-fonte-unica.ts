@@ -2,7 +2,7 @@
  * Fonte única Nyroh no projeto original (Ecossistema-operacao).
  *
  * Espelho executável da fonte selada do mecanismo em
- * `nyroh-ecossistema-roadmap-2026-12-27/src/nyroh_core/fonte_supervisor.py`
+ * `packages/nyroh-core/src/nyroh_core/fonte_supervisor.py`
  * (FonteUnica v1). Preço, suporte e SLA moram aqui e só aqui no app
  * TypeScript: server.ts, server/db.ts e qualquer peça nova leem deste
  * módulo, nunca de número solto no código.
@@ -47,7 +47,7 @@ export const FONTE_UNICA = {
 
 export type PlanoNyroh = "operacao_1000" | "downsell_380";
 
-/** Preço mensal em reais do plano, sempre lido da fonte única. */
+/** Valor em reais do plano. O cadastro de cliente lê do núcleo; isto é o espelho. */
 export function precoPlanoBrl(plano: PlanoNyroh): number {
   return plano === "downsell_380"
     ? FONTE_UNICA.downsellCentavos / 100

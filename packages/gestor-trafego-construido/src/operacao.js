@@ -2077,7 +2077,7 @@ function imagemRealGuardiao23(buffer) {
 let cacheGuardiaoPadrao23 = null;
 
 function executarGuardiaoAutocriacao(entregaBruta = {}) {
-  const caminhoGuardiao = path.join(process.env.HOME || '', 'workspace/guardiao-qualidade-maxima/guardiao.py');
+  const caminhoGuardiao = path.join(__dirname, '../../guardiao-qualidade-maxima/guardiao.py');
   // Cache da chamada padrao, volta 23: guardiao sem evidencias
   // e mesma pergunta repetida no falso positivo, chave por
   // mtime e tamanho do guardiao.py. Evidencia de arquivo nunca
@@ -2092,7 +2092,7 @@ function executarGuardiaoAutocriacao(entregaBruta = {}) {
     }
   }
   if (!fs.existsSync(caminhoGuardiao)) {
-    return { aprovado: false, reprovou_parcial: false, codigo: null, erro: 'guardiao ausente em ~/workspace/guardiao-qualidade-maxima/guardiao.py' };
+    return { aprovado: false, reprovou_parcial: false, codigo: null, erro: 'guardiao ausente em packages/guardiao-qualidade-maxima/guardiao.py' };
   }
   // Olho de dono dentro do gestor, volta 22: booleano true com
   // evidencia vazia existente e print que nao e imagem reprova.
@@ -2296,7 +2296,7 @@ function executarGuardiaoAutocriacao(entregaBruta = {}) {
     };
     const arquivoEntrega = path.join(dir, 'entrega.json');
     fs.writeFileSync(arquivoEntrega, JSON.stringify(entrega));
-    const resultado = spawnSync('python3', [caminhoGuardiao, arquivoEntrega], { encoding: 'utf8' });
+    const resultado = spawnSync(process.platform === 'win32' ? 'python' : 'python3', [caminhoGuardiao, arquivoEntrega], { encoding: 'utf8' });
     const saida = `${resultado.stdout || ''}${resultado.stderr || ''}`.trim();
     const resultadoGuardiao23 = {
       aprovado: resultado.status === 0,

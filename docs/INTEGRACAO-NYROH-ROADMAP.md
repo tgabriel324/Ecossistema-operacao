@@ -4,7 +4,7 @@ Data: 27/12/2026. Decisão de Thomas: deixar do jeito que tem que ser,
 mecanismo ligado no projeto original, não ilha em pasta separada.
 
 O mecanismo executável dos 18 itens vive em
-`nyroh-ecossistema-roadmap-2026-12-27/` (Python, 309 testes locais).
+`packages/nyroh-core/` (Python, 309 testes locais).
 Esta integração liga esse mecanismo nas peças que já existiam neste
 repositório, sem apagar legado. Poda aqui é índice e classificação.
 
@@ -13,7 +13,7 @@ repositório, sem apagar legado. Poda aqui é índice e classificação.
 1. Fonte única: `shared/nyroh-fonte-unica.ts` é o espelho executável
    da fonte selada. R$ 1.000 direto, downsell R$ 380, sem fidelidade,
    sem promessa de resultado, suporte segunda a sábado das 8h às 18h,
-   SLA por prioridade. `server.ts` cria tenant com `precoPlanoBrl(plano)`
+   SLA por prioridade. `server.ts` cria tenant com o preço lido direto do núcleo (`lerFonte`)
    e expõe leitura autenticada em `GET /api/nyroh/fonte-unica`.
    `server/db.ts` semeia a organização lendo preço da fonte.
 2. Ponte de decisão: `server/nyroh-integracao.ts`, funções puras sem
@@ -22,7 +22,7 @@ repositório, sem apagar legado. Poda aqui é índice e classificação.
    retenção, régua de cobrança e trava de WhatsApp. A ponte decide,
    quem executa continua sendo o app original. Nada aqui gasta,
    envia, apaga ou fecha negócio.
-3. Caller real da ponte: placar na rota interna, trava de WhatsApp antes de gastar IA no rascunho, régua de cobrança no worker de atraso. Vigia, tráfego e retenção seguem decisão testada aguardando caller no fluxo, parcial nomeado.
+3. Caller real da ponte: placar na rota interna, régua de cobrança no worker de atraso. A trava de WhatsApp do app fica em `server/atendimento.ts` (opt-out e janela de 24h). Vigia, tráfego e retenção seguem decisão testada aguardando caller no fluxo, parcial nomeado.
 4. Teste ligado: `tests/nyroh-integracao-qa.ts` roda no `npm test`,
    ao lado de `tests/qa.ts`.
 5. Gate: `scripts/verify_integracao_nyroh.py` reprova preço hardcoded
@@ -56,7 +56,7 @@ repositório, sem apagar legado. Poda aqui é índice e classificação.
 
 Vigente e mandando: fonte única, este documento, docs/inteligencia,
 docs/sistema, app em server.ts, server, src e shared, mecanismo em
-nyroh-ecossistema-roadmap-2026-12-27.
+packages/nyroh-core.
 
 Superado como regra, preservado como histórico e referência:
 boilerplates/vencedor-nyroh com entrada de 380 e recorrência de 550,
@@ -77,7 +77,7 @@ classificados e reprova a mesma divergência em qualquer outro lugar.
 4. Cliente real operando, resultado de venda e retenção medida.
 5. Apagar legado classificado como superado, só com decisão de Thomas.
 6. Repositório privado, pendente desde a importação, dono Thomas.
-7. Natureza do downsell de R$ 380: docs/sistema fala pagamento único, app e fonte tratam como mensalidade recorrente do plano downsell_380. Conflito classificado aqui, decisão de Thomas, fonte não muda sozinha.
+7. Natureza do downsell de R$ 380: docs/sistema fala pagamento único. O app agora cobra uma vez e não cria mensalidade. Falta Thomas confirmar.
 
 Nada gasto, enviado para fora além deste push autorizado, apagado ou
 fechado nesta integração.

@@ -1,28 +1,20 @@
 import path from "node:path";
 import fs from "node:fs";
 import crypto from "node:crypto";
+import { fileURLToPath } from "node:url";
 import express from "express";
 import { z } from "zod";
-import { createServer as createViteServer } from "vite";
 import {
-  ACTIVE_MODEL,
   aiAutocreateScript,
   aiDiagnoseClient,
-  aiDraftWhatsappReply,
   aiExtractBrain,
   aiGenerateSiteCopy,
   aiGenerateSocialPack,
   aiGenerateTrafficAds,
-  isAiConfigured,
 } from "./server/ai.ts";
 import {
   canAccessTenant,
-  claimInitialAdmin,
-  consumePasswordResetToken,
-  createPasswordResetToken,
-  demoSwitchRole,
-  getAuthSession,
-  loginWithEmail,
+  encerrarSessoes,
   requireAuth,
   requirePermission,
   type AuthedRequest,
@@ -67,6 +59,20 @@ import {
   runInTransaction,
 } from "./server/db.ts";
 import { listIntegrationsStatus } from "./server/integrations.ts";
+import { buildBootstrapForUser } from "./server/bootstrap.ts";
+import { decidirAprovacao, ErroAprovacao, pedirAprovacao } from "./server/aprovacoes.ts";
+import { responderLead } from "./server/atendimento.ts";
+import { fecharSugestao } from "./server/cerebro.ts";
+import { ErroIa, estadoIa } from "./server/ia/provedores.ts";
+import { rotasIa } from "./server/rotas/ia.ts";
+import { rotasEntrada } from "./server/rotas/entrada.ts";
+import { registrarEvento } from "./server/saida.ts";
+import { backupNucleo, despacharEventos, despacharNucleo, lerFonte, nucleoConfigurado, NucleoFora } from "./server/nucleo.ts";
+import { ligarNucleoLocal } from "./server/nucleo-local.ts";
+import { marcarPaginaNoAr, pedirPublicacaoDaPagina } from "./server/site.ts";
+import { confirmarPagamento } from "./server/webhooks.ts";
+import { origemAtual, validarProducao } from "./server/config.ts";
+import { rotasAcesso, senhaNova } from "./server/rotas/acesso.ts";
 import { runInSandbox } from "./server/sandbox.ts";
 import { isClientRole, rateLimit } from "./server/security.ts";
 import {
@@ -79,15 +85,25 @@ import {
 } from "./server/scripts-pool.ts";
 import { resolveUploadPath, saveValidatedUpload } from "./server/uploads.ts";
 import { getLastWorkerStatus, runWorkerTick, startBackgroundWorker } from "./server/worker.ts";
-import { FONTE_UNICA, precoPlanoBrl } from "./shared/nyroh-fonte-unica.ts";
-import { placarDinheiro, resumoIntegracaoNyroh, whatsappPodeResponder } from "./server/nyroh-integracao.ts";
+import { FONTE_UNICA } from "./shared/nyroh-fonte-unica.ts";
+import { placarDinheiro, resumoIntegracaoNyroh } from "./server/nyroh-integracao.ts";
 import type { BootstrapPayload, ClientPortalBootstrap, InternalBootstrap, NicheId, RoleId, ScriptTestCase, UserAccount } from "./shared/types.ts";
 
-const app = express();
+export const app = express();
 const PORT = Number(process.env.PORT || 3000);
-const HOST = process.env.HOST || "0.0.0.0";
+// Só abre para a rede quando HOST for definido de propósito.
+const HOST = process.env.HOST || "127.0.0.1";
+// Atrás de um proxy (Render, Cloudflare, Nginx) informe quantos são, para o limite por IP funcionar.
+if (process.env.PROXIES_CONFIAVEIS) app.set("trust proxy", Number(process.env.PROXIES_CONFIAVEIS));
+app.disable("x-powered-by");
 
-const standardJsonParser = express.json({ limit: "256kb" });
+const standardJsonParser = express.json({
+  limit: "256kb",
+  // A assinatura dos webhooks é conferida nos bytes que chegaram, não no JSON remontado.
+  verify: (req, _res, buf) => {
+    if ((req as express.Request).originalUrl.startsWith("/api/webhooks/")) (req as express.Request & { corpoBruto?: Buffer }).corpoBruto = Buffer.from(buf);
+  },
+});
 const uploadJsonParser = express.json({ limit: "8mb" });
 app.use((req, res, next) => {
   if (req.path === "/api/files/upload") {
@@ -99,6 +115,14 @@ app.use((req, res, next) => {
 app.use((_req, res, next) => {
   res.setHeader("X-Content-Type-Options", "nosniff");
   res.setHeader("X-Frame-Options", "SAMEORIGIN");
+  res.setHeader("Referrer-Policy", "no-referrer");
+  if (getEnvMode() === "production") {
+    res.setHeader("Strict-Transport-Security", "max-age=31536000");
+    res.setHeader(
+      "Content-Security-Policy",
+      "default-src 'self'; img-src 'self' data: https:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; frame-ancestors 'self'; object-src 'none'; base-uri 'self'"
+    );
+  }
   res.setHeader("Cache-Control", "no-store");
   next();
 });
@@ -111,84 +135,6 @@ function userOf(req: express.Request): UserAccount {
   return (req as AuthedRequest).authUser;
 }
 
-function buildBootstrapForUser(req: express.Request, user: UserAccount): BootstrapPayload {
-  const auth = getAuthSession(req);
-  if (isClientRole(user.role)) {
-    const tid = user.tenantId;
-    if (!tid) throw new Error("Usuário cliente sem tenant vinculado.");
-    const tenant = listTenants(tid)[0];
-    const brain = listClientBrains(tid)[0];
-    const payload: ClientPortalBootstrap = {
-      mode: "client",
-      auth,
-      tenant,
-      contract: listContracts(tid)[0] || null,
-      payments: listPayments(tid),
-      brain,
-      approvals: listApprovals(tid, "cliente"),
-      leads: listLeads(tid),
-      quotes: listQuotes(tid),
-      sales: listSales(tid),
-      losses: listLosses(tid),
-      workOrders: listWorkOrders(tid),
-      contentAssets: listContentAssets(tid),
-      campaigns: listCampaigns(tid),
-      sitePages: listSitePages(tid),
-      reviews: listReviews(tid),
-      files: listFiles(tid),
-      supportTickets: listSupportTickets(tid),
-      diagnoses: listDiagnoses(tid),
-      integrations: listIntegrationsStatus(tid),
-      notifications: listNotifications(tid),
-      aiConfigured: isAiConfigured(),
-    };
-    return payload;
-  }
-
-  // Internal roles (Thomas, Kael, Raphael, Luiz, Vitor, Auditor)
-  const showFinance = ["thomas", "kael", "raphael", "luiz", "auditor"].includes(user.role);
-  const showAudit = ["thomas", "kael", "raphael", "luiz", "auditor"].includes(user.role);
-  const payload: InternalBootstrap = {
-    mode: "internal",
-    auth,
-    organization: getOrganization(),
-    tenants: listTenants(),
-    users: user.role === "thomas" || user.role === "auditor" ? listUsersPublic() : [],
-    contracts: showFinance ? listContracts() : [],
-    payments: showFinance ? listPayments() : [],
-    clientBrains: listClientBrains(),
-    nicheBrains: listNicheBrains(),
-    integrations: listIntegrationsStatus(null),
-    leads: listLeads(),
-    quotes: listQuotes(),
-    sales: listSales(),
-    losses: listLosses(),
-    workOrders: listWorkOrders(),
-    queueJobs: listQueueJobs(),
-    agents: user.role === "vitor" ? [] : listAgents(),
-    scriptsLibrary: user.role === "vitor" ? [] : listScripts(),
-    contentAssets: listContentAssets(),
-    campaigns: listCampaigns(),
-    sitePages: listSitePages(),
-    reviews: listReviews(),
-    approvals: listApprovals(),
-    files: listFiles(),
-    auditLogs: showAudit ? listAuditLogs(80) : [],
-    costLedger: showFinance ? listCostLedger() : [],
-    supportTickets: listSupportTickets(),
-    notifications: listNotifications(),
-    variablesHistory: showAudit ? listVariablesHistory(60) : [],
-    diagnoses: listDiagnoses(),
-    webhookEvents: showAudit ? listWebhookEvents(40) : [],
-    masterChecklist: listMasterChecklist(),
-    marginReports: showFinance ? computeAllMargins() : [],
-    aiConfigured: isAiConfigured(),
-    activeModel: ACTIVE_MODEL,
-    workerStatus: getLastWorkerStatus(),
-  };
-  return payload;
-}
-
 // --- Public Health & Auth Status (ZERO client/internal data leaked!) ---
 app.get("/api/health", (_req, res) => {
   getDb(); // ensures schema ready
@@ -196,105 +142,14 @@ app.get("/api/health", (_req, res) => {
     ok: true,
     envMode: getEnvMode(),
     dbEngine: "node:sqlite",
-    aiConfigured: isAiConfigured(),
+    aiConfigured: estadoIa().configurada,
   });
 });
 
-app.get("/api/auth/status", (req, res) => {
-  res.json(getAuthSession(req));
-});
-
-// --- Auth Routes (rate-limited) ---
-const authLimiter = rateLimit({ keyPrefix: "auth", max: 25, windowMs: 60_000 });
+rotasAcesso(app);
+rotasIa(app);
 const aiLimiter = rateLimit({ keyPrefix: "ai", max: 15, windowMs: 60_000 });
 const scriptLimiter = rateLimit({ keyPrefix: "script", max: 40, windowMs: 60_000 });
-const webhookLimiter = rateLimit({ keyPrefix: "webhook", max: 60, windowMs: 60_000 });
-
-app.post("/api/auth/setup", authLimiter, (req, res) => {
-  const parsed = z
-    .object({
-      email: z.string().email("E-mail inválido."),
-      nome: z.string().min(2).max(120).optional().default("Thomas Gabriel"),
-      password: z.string().min(6, "Senha deve ter pelo menos 6 caracteres."),
-      setupCode: z.string().optional(),
-    })
-    .safeParse(req.body);
-  if (!parsed.success) {
-    res.status(400).json({ error: parsed.error.issues[0]?.message || "Dados inválidos." });
-    return;
-  }
-  const result = claimInitialAdmin(parsed.data);
-  if (!result.ok) {
-    res.status(409).json({ error: result.error });
-    return;
-  }
-  res.status(201).json({ ok: true, token: result.token, user: result.user });
-});
-
-app.post("/api/auth/login", authLimiter, (req, res) => {
-  const parsed = z
-    .object({
-      email: z.string().email("Informe um e-mail válido."),
-      password: z.string().min(1, "Informe a senha."),
-    })
-    .safeParse(req.body);
-  if (!parsed.success) {
-    res.status(400).json({ error: parsed.error.issues[0]?.message || "Credenciais inválidas." });
-    return;
-  }
-  const result = loginWithEmail(parsed.data.email, parsed.data.password);
-  if (!result.ok) {
-    res.status(401).json({ error: result.error });
-    return;
-  }
-  res.json({ ok: true, token: result.token, user: result.user });
-});
-
-app.post("/api/auth/demo-switch", authLimiter, (req, res) => {
-  if (getEnvMode() !== "demo") {
-    res.status(403).json({ error: "Indisponível em produção." });
-    return;
-  }
-  const parsed = z.object({ email: z.string().email() }).safeParse(req.body);
-  if (!parsed.success) {
-    res.status(400).json({ error: "E-mail inválido." });
-    return;
-  }
-  const result = demoSwitchRole(parsed.data.email);
-  if (!result.ok) {
-    res.status(404).json({ error: result.error });
-    return;
-  }
-  res.json({ ok: true, token: result.token, user: result.user });
-});
-
-app.post("/api/auth/request-reset", authLimiter, (req, res) => {
-  const parsed = z.object({ email: z.string().email() }).safeParse(req.body);
-  if (!parsed.success) {
-    res.status(400).json({ error: "Informe um e-mail válido." });
-    return;
-  }
-  res.json(createPasswordResetToken(parsed.data.email));
-});
-
-app.post("/api/auth/confirm-reset", authLimiter, (req, res) => {
-  const parsed = z
-    .object({
-      token: z.string().min(8),
-      newPassword: z.string().min(6, "Nova senha deve ter pelo menos 6 caracteres."),
-    })
-    .safeParse(req.body);
-  if (!parsed.success) {
-    res.status(400).json({ error: parsed.error.issues[0]?.message || "Dados inválidos." });
-    return;
-  }
-  const result = consumePasswordResetToken(parsed.data.token, parsed.data.newPassword);
-  if (!result.ok) {
-    res.status(400).json({ error: result.error });
-    return;
-  }
-  res.json({ ok: true, message: "Senha redefinida com sucesso." });
-});
 
 // --- PROTECTED Bootstrap (strictly RBAC & tenant scoped!) ---
 // Fonte única Nyroh, leitura interna autenticada, sem dado de cliente.
@@ -321,6 +176,21 @@ app.get("/api/bootstrap", requireAuth, (req, res) => {
   res.json(buildBootstrapForUser(req, user));
 });
 
+/** Erro previsto vira resposta clara. O resto segue para o tratamento geral. */
+function responderErro(res: express.Response, e: unknown): void {
+  if (e instanceof ErroAprovacao) res.status(e.status).json({ error: e.message });
+  else if (e instanceof NucleoFora) res.status(503).json({ error: e.message });
+  else throw e;
+}
+function responderErroIa(res: express.Response, e: unknown): void {
+  if (!(e instanceof ErroIa)) throw e;
+  res.status(estadoIa().configurada ? 502 : 503).json({ error: e.message });
+}
+/** Depois de gravar, acorda os agentes sem segurar a tela. */
+function avisarAgentes(): void {
+  void despacharEventos().catch((e) => console.error("Envio de eventos falhou:", e));
+}
+
 // --- Approvals (Falha fechada — client & internal scopes) ---
 app.post("/api/approvals/:id/decide", requireAuth, (req, res) => {
   const user = userOf(req);
@@ -335,65 +205,13 @@ app.post("/api/approvals/:id/decide", requireAuth, (req, res) => {
     return;
   }
   const id = String(req.params.id);
-  const row = getDb().prepare("SELECT * FROM approvals WHERE id = ?").get(id) as Record<string, unknown> | undefined;
-  if (!row) {
-    res.status(404).json({ error: "Decisão não encontrada." });
-    return;
+  try {
+    const r = decidirAprovacao(user, id, parsed.data.status, parsed.data.comentario?.trim() || null);
+    avisarAgentes();
+    res.json({ ok: true, ...r, bootstrap: buildBootstrapForUser(req, user) });
+  } catch (e) {
+    responderErro(res, e);
   }
-  const tenantId = String(row.tenant_id);
-  const escopo = String(row.escopo);
-  if (!canAccessTenant(user, tenantId)) {
-    res.status(403).json({ error: "Isolamento violado: você não pode decidir por outra empresa." });
-    return;
-  }
-  if (user.role === "auditor" || user.role === "cliente_equipe" || user.role === "vitor") {
-    res.status(403).json({ error: "Seu papel não tem permissão para aprovar decisões." });
-    return;
-  }
-  if (escopo === "interno" && isClientRole(user.role)) {
-    res.status(403).json({ error: "Aprovação interna exclusiva da Nyroh." });
-    return;
-  }
-
-  const now = new Date().toISOString();
-  const prevStatus = String(row.status);
-  runInTransaction((db) => {
-    db.prepare("UPDATE approvals SET status = ?, comentario = ?, decidido_por = ?, decidido_em = ? WHERE id = ?").run(
-      parsed.data.status,
-      parsed.data.comentario || null,
-      `${user.nome} (${user.role})`,
-      now,
-      id
-    );
-    db.prepare(
-      "INSERT INTO variables_history (id, tenant_id, chave, camada, valor_anterior, valor_novo, versao, autor, motivo, criado_em) VALUES (?, ?, ?, 'cliente', ?, ?, ?, ?, ?, ?)"
-    ).run(
-      makeId("vh"),
-      tenantId,
-      `aprovacao.${String(row.tipo)}.${String(row.numero)}`,
-      prevStatus,
-      parsed.data.status,
-      Number(row.numero),
-      user.nome,
-      parsed.data.comentario || `${String(row.titulo)} — gravado e relido no SQLite`,
-      now
-    );
-  });
-
-  logAudit({
-    tenantId,
-    autorId: user.id,
-    autorNome: user.nome,
-    autorRole: user.role,
-    acao: `approval_${parsed.data.status}`,
-    entidade: "approval",
-    entidadeId: id,
-    antes: { status: prevStatus },
-    depois: { status: parsed.data.status, comentario: parsed.data.comentario || null },
-    motivo: String(row.titulo),
-  });
-
-  res.json({ ok: true, bootstrap: buildBootstrapForUser(req, user) });
 });
 
 // --- Client Brain update ---
@@ -477,6 +295,26 @@ app.put("/api/brains/:tenantId", requireAuth, requirePermission("brain:write"), 
   res.json({ brain: updated, bootstrap: buildBootstrapForUser(req, user) });
 });
 
+const ATIVOS_POR_CANAL: Record<string, string[]> = {
+  "Google Meu Negócio": ["google"],
+  "Google Ads": ["google"],
+  "Meta BM & Pixel": ["bm_meta", "conta_anuncio", "pixel_tag"],
+  "WhatsApp Cloud": ["whatsapp"],
+  "Domínio & DNS": ["dominio"],
+  Instagram: ["pagina_instagram"],
+};
+/** Um ativo só conta como recebido quando todos os canais que o formam estão conectados. */
+function acessosParaNucleo(acessos: Array<{ canal: string; status: string }>): Record<string, { status: string; evidencia: boolean; metodo: string; dono: string }> {
+  const saida: Record<string, { status: string; evidencia: boolean; metodo: string; dono: string }> = {};
+  for (const a of acessos) {
+    for (const ativo of ATIVOS_POR_CANAL[a.canal] ?? []) {
+      const ok = a.status === "conectado" && saida[ativo]?.status !== "pendente";
+      saida[ativo] = { status: ok ? "recebido" : "pendente", evidencia: ok, metodo: "parceiro_oficial", dono: "cliente" };
+    }
+  }
+  return saida;
+}
+
 app.patch("/api/brains/:tenantId/access", requireAuth, requirePermission("brain:write"), (req, res) => {
   const user = userOf(req);
   const tenantId = String(req.params.tenantId);
@@ -503,9 +341,21 @@ app.patch("/api/brains/:tenantId/access", requireAuth, requirePermission("brain:
       a.canal === parsed.data.canal ? { ...a, status: parsed.data.status } : a
     ),
   };
-  getDb()
-    .prepare("UPDATE client_brains SET atualizado_em = ?, payload_json = ? WHERE tenant_id = ?")
-    .run(updated.atualizadoEm, JSON.stringify(updated), tenantId);
+  if (!curr.acessosOficiais.some((a) => a.canal === parsed.data.canal)) {
+    res.status(400).json({ error: "Este acesso não existe na ficha do cliente." });
+    return;
+  }
+  const contrato = listContracts(tenantId)[0];
+  runInTransaction((db) => {
+    db.prepare("UPDATE client_brains SET atualizado_em = ?, payload_json = ? WHERE tenant_id = ?").run(updated.atualizadoEm, JSON.stringify(updated), tenantId);
+    registrarEvento(db, "acesso.atualizado", tenantId, {
+      acessos: acessosParaNucleo(updated.acessosOficiais),
+      contrato: contrato?.status === "ativo",
+      autorizacao_registrada: contrato?.status === "ativo",
+      plano_devolucao: false,
+    });
+  });
+  avisarAgentes();
 
   logAudit({
     tenantId,
@@ -553,44 +403,24 @@ app.post("/api/leads/:leadId/assume", requireAuth, requirePermission("leads:assu
   res.json({ bootstrap: buildBootstrapForUser(req, user) });
 });
 
-app.post("/api/leads/:leadId/message", requireAuth, requirePermission("leads:write"), (req, res) => {
+app.post("/api/leads/:leadId/message", requireAuth, requirePermission("leads:write"), async (req, res) => {
   const user = userOf(req);
   const leadId = String(req.params.leadId);
-  const parsed = z
-    .object({
-      texto: z.string().min(1).max(2000),
-      autor: z.enum(["agente", "humano"]).optional().default("humano"),
-    })
-    .safeParse(req.body);
+  const parsed = z.object({ texto: z.string().trim().min(1).max(2000), sugestaoId: z.string().max(60).optional() }).safeParse(req.body);
   if (!parsed.success) {
     res.status(400).json({ error: "Mensagem inválida." });
     return;
   }
-  const row = getDb().prepare("SELECT tenant_id, ultima_msg_cliente_em FROM leads WHERE id = ?").get(leadId) as
-    | { tenant_id: string; ultima_msg_cliente_em: string }
-    | undefined;
-  if (!row) {
-    res.status(404).json({ error: "Lead não encontrado." });
+  const { texto, sugestaoId } = parsed.data;
+  // Texto da IA aceito sem mudar uma letra fica marcado como da IA na conversa.
+  const daIa = sugestaoId ? listLeads().find((l) => l.id === leadId)?.sugestao : null;
+  const r = await responderLead(user, leadId, texto, Boolean(daIa && daIa.id === sugestaoId && daIa.resposta.trim() === texto));
+  if ("erro" in r) {
+    res.status(r.status).json({ error: r.erro });
     return;
   }
-  if (!canAccessTenant(user, row.tenant_id)) {
-    res.status(403).json({ error: "Acesso negado a conversa de outra empresa." });
-    return;
-  }
-  const windowCheck = runDedupFila({
-    dedupKey: `${leadId}:${parsed.data.texto.slice(0, 24)}`,
-    chavesExistentes: [],
-    ultimaMsgClienteIso: row.ultima_msg_cliente_em,
-  });
-  const now = new Date();
-  const hora = now.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
-  getDb()
-    .prepare("INSERT INTO messages (id, lead_id, tenant_id, autor, texto, hora, external_id, criado_em) VALUES (?, ?, ?, ?, ?, ?, NULL, ?)")
-    .run(makeId("msg"), leadId, row.tenant_id, parsed.data.autor, parsed.data.texto, hora, now.toISOString());
-  if (parsed.data.autor === "humano") {
-    getDb().prepare("UPDATE leads SET assumido_por_humano = 1, responsavel = ? WHERE id = ?").run(user.nome, leadId);
-  }
-  res.json({ windowCheck, bootstrap: buildBootstrapForUser(req, user) });
+  if (sugestaoId) fecharSugestao(sugestaoId, leadId, texto, user);
+  res.json({ ...r, bootstrap: buildBootstrapForUser(req, user) });
 });
 
 app.post("/api/leads/:leadId/outcome", requireAuth, requirePermission("leads:write"), (req, res) => {
@@ -601,11 +431,16 @@ app.post("/api/leads/:leadId/outcome", requireAuth, requirePermission("leads:wri
       tipo: z.enum(["orcamento", "venda", "perda"]),
       valorBrl: z.number().min(0).max(1_000_000),
       descricao: z.string().min(2).max(400),
-      motivoPerda: z.string().max(180).optional(),
+      motivo: z.string().trim().max(180).optional(),
     })
     .safeParse(req.body);
   if (!parsed.success) {
     res.status(400).json({ error: "Dados de fechamento inválidos." });
+    return;
+  }
+  const motivo = parsed.data.motivo || "";
+  if (parsed.data.tipo !== "orcamento" && motivo.length < 3) {
+    res.status(400).json({ error: "Diga por que a venda fechou ou se perdeu. É assim que o sistema aprende." });
     return;
   }
   const row = getDb().prepare("SELECT * FROM leads WHERE id = ?").get(leadId) as Record<string, unknown> | undefined;
@@ -620,6 +455,9 @@ app.post("/api/leads/:leadId/outcome", requireAuth, requirePermission("leads:wri
   }
   const now = new Date().toISOString();
   const origin = getEnvMode() === "production" ? "REAL" : "EXEMPLO";
+  // Sem nome nem telefone: os agentes aprendem com o motivo, não com a pessoa.
+  const nicho = (getDb().prepare("SELECT nicho FROM tenants WHERE id = ?").get(tenantId) as { nicho: string } | undefined)?.nicho ?? "";
+  const caso = { leadId, nicho, origem: String(row.origem), motivo };
   runInTransaction((db) => {
     if (parsed.data.tipo === "orcamento") {
       db.prepare("INSERT INTO quotes (id, tenant_id, lead_id, valor_brl, descricao, status, criado_em, origem) VALUES (?, ?, ?, ?, ?, 'enviado', ?, ?)").run(
@@ -629,17 +467,20 @@ app.post("/api/leads/:leadId/outcome", requireAuth, requirePermission("leads:wri
         parsed.data.valorBrl, leadId
       );
     } else if (parsed.data.tipo === "venda") {
-      db.prepare("INSERT INTO sales (id, tenant_id, lead_id, quote_id, valor_fechado_brl, origem_atribuida, fechado_em, origem) VALUES (?, ?, ?, NULL, ?, ?, ?, ?)").run(
-        makeId("sl"), tenantId, leadId, parsed.data.valorBrl, String(row.origem), now, origin
+      db.prepare("INSERT INTO sales (id, tenant_id, lead_id, quote_id, valor_fechado_brl, origem_atribuida, fechado_em, origem, motivo) VALUES (?, ?, ?, (SELECT id FROM quotes WHERE lead_id = ? ORDER BY criado_em DESC LIMIT 1), ?, ?, ?, ?, ?)").run(
+        makeId("sl"), tenantId, leadId, leadId, parsed.data.valorBrl, String(row.origem), now, origin, motivo
       );
+      db.prepare("UPDATE quotes SET status = 'aprovado' WHERE id = (SELECT id FROM quotes WHERE lead_id = ? AND status = 'enviado' ORDER BY criado_em DESC LIMIT 1)").run(leadId);
       db.prepare("UPDATE leads SET status = 'fechado', valor_estimado_brl = ?, proximo_passo = 'Pedir avaliação sincera no Google após entrega' WHERE id = ?").run(
         parsed.data.valorBrl, leadId
       );
+      registrarEvento(db, "venda.registrada", tenantId, { ...caso, opt_out: Boolean(row.opt_out) });
     } else {
       db.prepare("INSERT INTO losses (id, tenant_id, lead_id, motivo, detalhe, valor_perdido_brl, criado_em, origem) VALUES (?, ?, ?, ?, ?, ?, ?, ?)").run(
-        makeId("ls"), tenantId, leadId, parsed.data.motivoPerda || "Sem motivo informado", parsed.data.descricao, parsed.data.valorBrl, now, origin
+        makeId("ls"), tenantId, leadId, motivo, parsed.data.descricao, parsed.data.valorBrl, now, origin
       );
       db.prepare("UPDATE leads SET status = 'perdido', proximo_passo = 'Revisar motivo da perda no próximo diagnóstico' WHERE id = ?").run(leadId);
+      registrarEvento(db, "perda.registrada", tenantId, caso);
     }
   });
   logAudit({
@@ -653,6 +494,7 @@ app.post("/api/leads/:leadId/outcome", requireAuth, requirePermission("leads:wri
     depois: parsed.data,
     motivo: parsed.data.descricao,
   });
+  if (parsed.data.tipo !== "orcamento") avisarAgentes();
   res.json({ ok: true, bootstrap: buildBootstrapForUser(req, user) });
 });
 
@@ -673,10 +515,16 @@ app.post("/api/assets/approve-batch", requireAuth, requirePermission("content:ap
     res.status(403).json({ error: "Acesso negado a outra empresa." });
     return;
   }
-  const db = getDb();
-  const stmt = parsed.data.frente
-    ? db.prepare("UPDATE content_assets SET status = 'aprovado' WHERE tenant_id = ? AND status = 'rascunho' AND frente = ?").run(parsed.data.tenantId, parsed.data.frente)
-    : db.prepare("UPDATE content_assets SET status = 'aprovado' WHERE tenant_id = ? AND status = 'rascunho'").run(parsed.data.tenantId);
+  const aprovadas = runInTransaction((db) => {
+    const pecas = db
+      .prepare("UPDATE content_assets SET status = 'aprovado' WHERE tenant_id = ? AND status = 'rascunho' AND json_extract(qa_resultado_json, '$.aprovado') = 1 AND (? IS NULL OR frente = ?) RETURNING id, frente, tipo, titulo")
+      .all(parsed.data.tenantId, parsed.data.frente ?? null, parsed.data.frente ?? null) as Array<{ id: string; frente: string; tipo: string; titulo: string }>;
+    for (const p of pecas) {
+      if (p.frente === "social") registrarEvento(db, "criativo.aprovado", parsed.data.tenantId, { assetId: p.id, tipo: p.tipo, titulo: p.titulo });
+    }
+    return pecas.length;
+  });
+  avisarAgentes();
 
   logAudit({
     tenantId: parsed.data.tenantId,
@@ -686,10 +534,10 @@ app.post("/api/assets/approve-batch", requireAuth, requirePermission("content:ap
     acao: "content_batch_approved",
     entidade: "content_asset",
     entidadeId: parsed.data.tenantId,
-    depois: { approved: stmt.changes, frente: parsed.data.frente || "todas" },
+    depois: { approved: aprovadas, frente: parsed.data.frente || "todas" },
     motivo: "Aprovação em lote",
   });
-  res.json({ approved: Number(stmt.changes), bootstrap: buildBootstrapForUser(req, user) });
+  res.json({ approved: aprovadas, bootstrap: buildBootstrapForUser(req, user) });
 });
 
 app.post("/api/assets/:assetId/review", requireAuth, requirePermission("content:approve"), (req, res) => {
@@ -705,8 +553,8 @@ app.post("/api/assets/:assetId/review", requireAuth, requirePermission("content:
     res.status(400).json({ error: "Status inválido." });
     return;
   }
-  const row = getDb().prepare("SELECT tenant_id FROM content_assets WHERE id = ?").get(assetId) as
-    | { tenant_id: string }
+  const row = getDb().prepare("SELECT tenant_id, frente, tipo, titulo, json_extract(qa_resultado_json, '$.aprovado') AS qa FROM content_assets WHERE id = ?").get(assetId) as
+    | { tenant_id: string; frente: string; tipo: string; titulo: string; qa: number | null }
     | undefined;
   if (!row) {
     res.status(404).json({ error: "Peça não encontrada." });
@@ -716,9 +564,16 @@ app.post("/api/assets/:assetId/review", requireAuth, requirePermission("content:
     res.status(403).json({ error: "Acesso negado a outra empresa." });
     return;
   }
-  getDb()
-    .prepare("UPDATE content_assets SET status = ?, comentario_cliente = ? WHERE id = ?")
-    .run(parsed.data.status, parsed.data.comentario || null, assetId);
+  if (parsed.data.status === "aprovado" && !row.qa) {
+    res.status(409).json({ error: "O Guardião barrou esta peça. Corrija os avisos antes de aprovar." });
+    return;
+  }
+  runInTransaction((db) => {
+    db.prepare("UPDATE content_assets SET status = ?, comentario_cliente = ? WHERE id = ?").run(parsed.data.status, parsed.data.comentario || null, assetId);
+    if (parsed.data.status === "aprovado" && row.frente === "social") {
+      registrarEvento(db, "criativo.aprovado", row.tenant_id, { assetId, tipo: row.tipo, titulo: row.titulo });
+    }
+  });
   logAudit({
     tenantId: row.tenant_id,
     autorId: user.id,
@@ -730,6 +585,7 @@ app.post("/api/assets/:assetId/review", requireAuth, requirePermission("content:
     depois: parsed.data,
     motivo: parsed.data.comentario || "Revisão de peça",
   });
+  avisarAgentes();
   res.json({ ok: true, bootstrap: buildBootstrapForUser(req, user) });
 });
 
@@ -747,7 +603,7 @@ app.post("/api/reputacao/request-review", requireAuth, requirePermission("conten
   const now = new Date().toISOString();
   const origin = getEnvMode() === "production" ? "REAL" : "EXEMPLO";
   runInTransaction((db) => {
-    db.prepare("INSERT INTO reviews (id, tenant_id, cliente_nome, nota, comentario, status, criado_em, origem) VALUES (?, ?, ?, NULL, 'Pedido sincero criado (sem review gating).', 'pedido_enviado', ?, ?)").run(
+    db.prepare("INSERT INTO reviews (id, tenant_id, cliente_nome, nota, comentario, status, criado_em, origem) VALUES (?, ?, ?, NULL, 'Pedido preparado, ainda não enviado.', 'pendente', ?, ?)").run(
       makeId("rev"), parsed.data.tenantId, parsed.data.clienteNome, now, origin
     );
     const dedup = `${parsed.data.tenantId}:rev:${parsed.data.clienteNome.toLowerCase().trim()}`;
@@ -774,11 +630,25 @@ app.post("/api/support/tickets", requireAuth, requirePermission("support:write")
     return;
   }
   const tenantId = isClientRole(user.role) ? user.tenantId! : parsed.data.tenantId;
+  if (!listTenants(tenantId)[0]) {
+    res.status(404).json({ error: "Cliente não encontrado." });
+    return;
+  }
   const now = new Date().toISOString();
   const isCrisis = parsed.data.prioridade === "crise";
   const id = makeId("sup");
-  getDb()
-    .prepare(
+  runInTransaction((db) => {
+    if (isCrisis) {
+      const { n } = db
+        .prepare("SELECT COUNT(*) AS n FROM support_tickets WHERE tenant_id = ? AND prioridade IN ('alta', 'crise') AND criado_em > ?")
+        .get(tenantId, new Date(Date.now() - 30 * 86_400_000).toISOString()) as { n: number };
+      registrarEvento(db, "cliente.insatisfeito", tenantId, {
+        ticketId: id,
+        reclamacoes: Number(n) + 1,
+        pediu_cancelamento: /\bcancel/i.test(`${parsed.data.titulo} ${parsed.data.descricao}`),
+      });
+    }
+    db.prepare(
       "INSERT INTO support_tickets (id, tenant_id, titulo, descricao, prioridade, status, responsavel_atual, aberto_por, criado_em, atualizado_em, mensagens_json) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
     )
     .run(
@@ -794,6 +664,8 @@ app.post("/api/support/tickets", requireAuth, requirePermission("support:write")
       now,
       JSON.stringify([{ id: makeId("sm"), autor: user.nome, papel: user.role, texto: parsed.data.descricao, criadoEm: now }])
     );
+  });
+  avisarAgentes();
   logAudit({
     tenantId,
     autorId: user.id,
@@ -884,7 +756,12 @@ app.post("/api/payments/:paymentId/mark-paid", requireAuth, requirePermission("f
     res.status(404).json({ error: "Cobrança não encontrada." });
     return;
   }
-  getDb().prepare("UPDATE payments SET status = 'pago', pago_em = ? WHERE id = ?").run(new Date().toISOString(), paymentId);
+  if (row.status === "pago") {
+    res.status(409).json({ error: "Esta cobrança já está paga." });
+    return;
+  }
+  runInTransaction((db) => confirmarPagamento(db, paymentId, Math.round(row.valor_brl * 100), null));
+  avisarAgentes();
   logAudit({
     tenantId: row.tenant_id,
     autorId: user.id,
@@ -1165,86 +1042,26 @@ app.post("/api/scripts/:scriptId/rollback", requireAuth, requirePermission("scri
   res.json({ ok: true, bootstrap: buildBootstrapForUser(req, user) });
 });
 
-// --- Idempotent Webhooks (captures lead/message/payment even if Kael/AI is offline!) ---
-app.post("/api/webhooks/:provider", webhookLimiter, (req, res) => {
-  const provider = String(req.params.provider);
-  const secretEnv = provider === "billing" ? process.env.PAYMENT_WEBHOOK_SECRET : process.env.WHATSAPP_VERIFY_TOKEN;
-  if (secretEnv?.trim()) {
-    const provided = String(req.headers["x-webhook-secret"] || "");
-    const a = Buffer.from(provided);
-    const b = Buffer.from(secretEnv.trim());
-    if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) {
-      res.status(401).json({ error: "Assinatura de webhook inválida." });
-      return;
-    }
-  }
-
-  const parsed = z
-    .object({
-      eventId: z.string().min(3).max(160),
-      tenantId: z.string().min(1).max(80).optional(),
-      tipo: z.string().min(2).max(60),
-      payload: z.record(z.string(), z.unknown()).optional().default({}),
-    })
-    .safeParse(req.body);
-  if (!parsed.success) {
-    res.status(400).json({ error: "Payload de webhook inválido (eventId e tipo obrigatórios)." });
-    return;
-  }
-
-  const db = getDb();
-  const existing = db
-    .prepare("SELECT id FROM webhook_events WHERE external_event_id = ?")
-    .get(parsed.data.eventId);
-  if (existing) {
-    res.json({ ok: true, deduplicated: true, eventId: parsed.data.eventId });
-    return;
-  }
-
-  const now = new Date().toISOString();
-  const tenantId = parsed.data.tenantId || null;
-  let resumo = `${provider}:${parsed.data.tipo}`;
-  try {
-    runInTransaction((tx) => {
-      if (provider === "whatsapp" && parsed.data.tipo === "message_in" && tenantId) {
-        const nome = String(parsed.data.payload.nome || "Lead WhatsApp");
-        const texto = String(parsed.data.payload.texto || "Olá, quero orçamento.");
-        const leadId = `lead-wh-${crypto.createHash("sha1").update(parsed.data.eventId).digest("hex").slice(0, 8)}`;
-        const tenantExists = tx.prepare("SELECT id FROM tenants WHERE id = ?").get(tenantId);
-        if (tenantExists) {
-          tx.prepare(
-            "INSERT OR IGNORE INTO leads (id, tenant_id, nome, origem, bairro, servico_interesse, status, qualificado, primeira_resposta_min, ultima_msg_cliente_em, resumo, proximo_passo, responsavel, valor_estimado_brl, assumido_por_humano, origem_dado) VALUES (?, ?, ?, 'WhatsApp Webhook', 'A confirmar', ?, 'novo', 0, 0, ?, ?, 'Responder em até 5 min', 'Fila automática', 0, 0, ?)"
-          ).run(leadId, tenantId, nome, texto.slice(0, 80), now, texto.slice(0, 200), getEnvMode() === "production" ? "REAL" : "EXEMPLO");
-          tx.prepare(
-            "INSERT OR IGNORE INTO messages (id, lead_id, tenant_id, autor, texto, hora, external_id, criado_em) VALUES (?, ?, ?, 'cliente', ?, ?, ?, ?)"
-          ).run(makeId("msg"), leadId, tenantId, texto, now.slice(11, 16), parsed.data.eventId, now);
-          resumo = `Lead capturado offline-safe: ${nome}`;
-        }
-      } else if (provider === "billing" && parsed.data.tipo === "payment_confirmed") {
-        const paymentId = String(parsed.data.payload.paymentId || "");
-        if (paymentId) {
-          tx.prepare("UPDATE payments SET status = 'pago', pago_em = ? WHERE id = ?").run(now, paymentId);
-          resumo = `Pagamento confirmado: ${paymentId}`;
-        }
-      }
-      tx.prepare(
-        "INSERT INTO webhook_events (id, provider, external_event_id, tenant_id, status, tentativas, resumo, erro, recebido_em) VALUES (?, ?, ?, ?, 'processado', 1, ?, NULL, ?)"
-      ).run(makeId("wh"), provider, parsed.data.eventId, tenantId, resumo, now);
-    });
-    res.status(201).json({ ok: true, deduplicated: false, resumo });
-  } catch (err) {
-    db.prepare(
-      "INSERT OR IGNORE INTO webhook_events (id, provider, external_event_id, tenant_id, status, tentativas, resumo, erro, recebido_em) VALUES (?, ?, ?, ?, 'retry', 1, ?, ?, ?)"
-    ).run(makeId("wh"), provider, parsed.data.eventId, tenantId, resumo, err instanceof Error ? err.message : String(err), now);
-    res.status(500).json({ error: "Evento enviado para fila de retry.", retryQueued: true });
-  }
-});
+rotasEntrada(app);
 
 // --- Backup, Reset Demo & LGPD ---
 app.post("/api/admin/backup", requireAuth, requirePermission("backup:manage"), async (req, res) => {
   const user = userOf(req);
   try {
     const info = await backupDatabase();
+    // Dois bancos, um botão. Se o núcleo não copiar, a tela diz.
+    let nucleo: { arquivo: string; sha256: string } | null = null;
+    let aviso: string | null = null;
+    if (nucleoConfigurado()) {
+      try {
+        const b = await backupNucleo();
+        nucleo = { arquivo: b.backup, sha256: b.sha256 };
+      } catch (e) {
+        aviso = `O banco do app foi copiado, mas o do núcleo não: ${e instanceof Error ? e.message : e}`;
+      }
+    } else {
+      aviso = "O banco do app foi copiado. O núcleo está desligado e ficou de fora.";
+    }
     logAudit({
       tenantId: null,
       autorId: user.id,
@@ -1253,10 +1070,10 @@ app.post("/api/admin/backup", requireAuth, requirePermission("backup:manage"), a
       acao: "database_backup_created",
       entidade: "database",
       entidadeId: path.basename(info.filePath),
-      depois: { bytes: info.bytes },
+      depois: { bytes: info.bytes, nucleo: nucleo?.sha256 ?? null },
       motivo: "Backup SQLite gerado pela API",
     });
-    res.json({ ok: true, backup: { fileName: path.basename(info.filePath), bytes: info.bytes, createdAt: info.createdAt } });
+    res.json({ ok: true, backup: { fileName: path.basename(info.filePath), bytes: info.bytes, createdAt: info.createdAt }, nucleo, aviso });
   } catch (err) {
     res.status(500).json({ error: err instanceof Error ? err.message : "Erro ao gerar backup." });
   }
@@ -1271,14 +1088,55 @@ app.post("/api/admin/reset-demo", requireAuth, requirePermission("backup:manage"
   }
 });
 
-app.post("/api/admin/worker-run", requireAuth, requirePermission("queue:write"), (req, res) => {
+app.post("/api/eventos/:id/reenviar", requireAuth, requirePermission("queue:write"), async (req, res) => {
+  const user = userOf(req);
+  const r = getDb()
+    .prepare("UPDATE eventos_saida SET status = 'pendente', tentativas = 0, proxima_tentativa_em = ?, erro = NULL WHERE id = ? AND status = 'parado'")
+    .run(new Date().toISOString(), String(req.params.id));
+  if (Number(r.changes) !== 1) {
+    res.status(404).json({ error: "Este evento não está parado." });
+    return;
+  }
+  await despacharEventos();
+  res.json({ ok: true, bootstrap: buildBootstrapForUser(req, user) });
+});
+
+// --- Página do site: sim do cliente, conferência no ar, aviso aos agentes ---
+app.post("/api/site-pages/:id/pedir-publicacao", requireAuth, requirePermission("content:write"), (req, res) => {
+  const user = userOf(req);
+  const parsed = z.object({ url: z.url().max(250) }).safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: "Informe o endereço completo da página, com https." });
+    return;
+  }
+  try {
+    pedirPublicacaoDaPagina(user, String(req.params.id), parsed.data.url);
+    res.json({ ok: true, bootstrap: buildBootstrapForUser(req, user) });
+  } catch (e) {
+    responderErro(res, e);
+  }
+});
+app.post("/api/site-pages/:id/no-ar", requireAuth, requirePermission("content:write"), async (req, res) => {
+  const user = userOf(req);
+  try {
+    await marcarPaginaNoAr(user, String(req.params.id));
+    avisarAgentes();
+    res.json({ ok: true, bootstrap: buildBootstrapForUser(req, user) });
+  } catch (e) {
+    responderErro(res, e);
+  }
+});
+
+app.post("/api/admin/worker-run", requireAuth, requirePermission("queue:write"), async (req, res) => {
   const user = userOf(req);
   const summary = runWorkerTick(`manual:${user.role}`);
+  await despacharNucleo();
+  avisarAgentes();
   res.json({ ok: true, summary, bootstrap: buildBootstrapForUser(req, user) });
 });
 
 // --- Tenant Creation & 12-Step Onboarding ---
-app.post("/api/tenants", requireAuth, requirePermission("brain:write"), (req, res) => {
+app.post("/api/tenants", requireAuth, requirePermission("brain:write"), async (req, res) => {
   const user = userOf(req);
   if (isClientRole(user.role)) {
     res.status(403).json({ error: "Apenas a equipe interna Nyroh pode cadastrar novos clientes." });
@@ -1307,11 +1165,21 @@ app.post("/api/tenants", requireAuth, requirePermission("brain:write"), (req, re
     .replace(/^-+|-+$/g, "")
     .slice(0, 32);
   const id = `${slug || "cliente"}-${crypto.randomBytes(2).toString("hex")}`;
-  const mensalidade = precoPlanoBrl(plano); // fonte única, shared/nyroh-fonte-unica.ts
+  // Preço nunca fica escrito aqui: vem da fonte do núcleo. Sem núcleo, não cadastra.
+  let fonte: Awaited<ReturnType<typeof lerFonte>>;
+  try {
+    fonte = await lerFonte();
+  } catch (e) {
+    responderErro(res, e);
+    return;
+  }
+  const unico = plano === "downsell_380";
+  const cobrado = (unico ? fonte.unico_centavos : fonte.mensal_centavos) / 100;
+  const mensalidade = unico ? 0 : cobrado;
   const now = new Date().toISOString();
   const nextDue = new Date(Date.now() + 30 * 24 * 3600 * 1000).toISOString();
   const origem = getEnvMode() === "production" ? "REAL" : "EXEMPLO";
-  const siteUrl = parsed.data.siteUrl?.trim() || "https://example.com";
+  const siteUrl = parsed.data.siteUrl?.trim() || "";
   const whatsappDisplay = parsed.data.whatsappDisplay?.trim() || "";
   const orgId = getOrganization().id;
 
@@ -1327,12 +1195,12 @@ app.post("/api/tenants", requireAuth, requirePermission("brain:write"), (req, re
 
     const ctId = makeId("ct");
     db.prepare(
-      "INSERT INTO contracts (id, tenant_id, plano, valor_mensal_brl, fidelidade, verba_separada, status, inicio_em, proximo_vencimento_em, observacoes, origem) VALUES (?, ?, ?, ?, 0, 1, 'pendente', ?, ?, 'Sem fidelidade. Verba paga direto nas contas do cliente.', ?)"
-    ).run(ctId, id, plano, mensalidade, now, nextDue, origem);
+      "INSERT INTO contracts (id, tenant_id, plano, valor_mensal_brl, fidelidade, verba_separada, status, inicio_em, proximo_vencimento_em, observacoes, origem, cobranca, valor_unico_brl) VALUES (?, ?, ?, ?, 0, 1, 'pendente', ?, ?, 'Sem fidelidade. Verba paga direto nas contas do cliente.', ?, ?, ?)"
+    ).run(ctId, id, plano, mensalidade, now, nextDue, origem, unico ? "unico" : "mensal", unico ? cobrado : 0);
 
     db.prepare(
       "INSERT INTO payments (id, tenant_id, contract_id, competencia, valor_brl, metodo, status, vencimento_em, pago_em, referencia_externa, origem) VALUES (?, ?, ?, ?, ?, 'pix', 'pendente', ?, NULL, NULL, ?)"
-    ).run(makeId("pay"), id, ctId, now.slice(0, 7), mensalidade, new Date(Date.now() + 7 * 24 * 3600 * 1000).toISOString(), origem);
+    ).run(makeId("pay"), id, ctId, now.slice(0, 7), cobrado, new Date(Date.now() + 7 * 24 * 3600 * 1000).toISOString(), origem);
 
     const brain = {
       tenantId: id,
@@ -1342,9 +1210,9 @@ app.post("/api/tenants", requireAuth, requirePermission("brain:write"), (req, re
       faixaPreco: "A definir com o dono",
       cidadesBairros: [cidade.trim()],
       capacidadeDiaria: "A definir",
-      horarios: "Seg–Sex 08:00–18:00",
+      horarios: "A definir com o dono",
       garantia: "A definir com o dono",
-      formaPagamento: "Pix e cartão",
+      formaPagamento: "A definir com o dono",
       tomDeVoz: "Claro, direto e transparente",
       diferenciais: [],
       provasAvaliacoes: [],
@@ -1370,8 +1238,13 @@ app.post("/api/tenants", requireAuth, requirePermission("brain:write"), (req, re
       id, now, JSON.stringify(brain)
     );
     db.prepare("INSERT INTO site_pages (id, tenant_id, slug, titulo, url, ssl_ok, seo_ok, geo_schema_ok, ultima_checagem_em, status, origem) VALUES (?, ?, '/', ?, ?, 0, 0, 0, NULL, 'rascunho', ?)").run(
-      makeId("pg"), id, `${nome.trim()} — Página principal`, siteUrl, origem
+      makeId("pg"), id, `${nome.trim()}: página principal`, siteUrl, origem
     );
+    // valor_mensal é o nome que o agente financeiro lê; cobranca diz se repete todo mês.
+    registrarEvento(db, "cliente.fechou", id, {
+      nome: nome.trim(), plano, cobranca: unico ? "unico" : "mensal", valor_mensal: cobrado, fonte_versao: fonte.versao,
+      horas_humanas_mes: 2, custo_hora: 65, custo_ferramentas_mes: 65,
+    });
   });
 
   logAudit({
@@ -1382,9 +1255,10 @@ app.post("/api/tenants", requireAuth, requirePermission("brain:write"), (req, re
     acao: "tenant_created",
     entidade: "tenant",
     entidadeId: id,
-    depois: { nome, nicho, cidade, plano, mensalidade },
+    depois: { nome, nicho, cidade, plano, cobrado, cobranca: unico ? "unico" : "mensal", fonteVersao: fonte.versao },
     motivo: "Novo cliente cadastrado no onboarding",
   });
+  avisarAgentes();
   res.status(201).json({ ok: true, id, bootstrap: buildBootstrapForUser(req, user) });
 });
 
@@ -1408,10 +1282,18 @@ app.patch("/api/tenants/:tenantId/onboarding", requireAuth, requirePermission("b
     res.status(404).json({ error: "Cliente não encontrado." });
     return;
   }
+  const terminou = parsed.data.etapaOnboarding === 12 && existing.etapaOnboarding < 12;
+  if (terminou && !listPayments(tenantId).some((p) => p.status === "pago")) {
+    res.status(409).json({ error: "Ainda não há pagamento confirmado deste cliente. Confirme antes de concluir a entrada." });
+    return;
+  }
   const nextStatus = parsed.data.status || (parsed.data.etapaOnboarding >= 12 ? "ativo" : existing.status);
-  getDb()
-    .prepare("UPDATE tenants SET etapa_onboarding = ?, status = ? WHERE id = ?")
-    .run(parsed.data.etapaOnboarding, nextStatus, tenantId);
+  runInTransaction((db) => {
+    db.prepare("UPDATE tenants SET etapa_onboarding = ?, status = ? WHERE id = ?").run(parsed.data.etapaOnboarding, nextStatus, tenantId);
+    // Rastreamento só conta quando alguém provar. Aqui ainda ninguém provou.
+    if (terminou) registrarEvento(db, "cliente.onboarding_concluido", tenantId, { plano: existing.plano, nicho_local: true, tracking_ok: false });
+  });
+  if (terminou) avisarAgentes();
   logAudit({
     tenantId,
     autorId: user.id,
@@ -1439,10 +1321,10 @@ app.post("/api/users", requireAuth, requirePermission("backup:manage"), (req, re
     nome: z.string().min(2).max(120),
     role: z.enum(["thomas", "kael", "raphael", "luiz", "vitor", "cliente_dono", "cliente_equipe", "auditor", "sistema"]),
     tenantId: z.string().nullable().optional(),
-    password: z.string().min(8).max(128),
+    password: senhaNova,
   }).safeParse(req.body);
   if (!parsed.success) {
-    res.status(400).json({ error: "Dados inválidos (verifique e-mail, papel e senha mínima de 8 caracteres)." });
+    res.status(400).json({ error: "Dados inválidos (verifique e-mail, papel e senha com 12 caracteres ou mais)." });
     return;
   }
   const isClient = parsed.data.role === "cliente_dono" || parsed.data.role === "cliente_equipe";
@@ -1497,6 +1379,7 @@ app.patch("/api/users/:userId/status", requireAuth, requirePermission("backup:ma
     res.status(404).json({ error: "Usuário não encontrado." });
     return;
   }
+  encerrarSessoes(targetId);
   logAudit({
     tenantId: null,
     autorId: user.id,
@@ -1674,7 +1557,7 @@ app.post("/api/assets", requireAuth, requirePermission("content:write"), (req, r
   const now = new Date().toISOString();
   getDb()
     .prepare(
-      "INSERT INTO content_assets (id, tenant_id, frente, tipo, titulo, resumo, conteudo, status, comentario_cliente, qa_resultado_json, criado_em, origem) VALUES (?, ?, ?, ?, ?, ?, ?, 'rascunho', NULL, ?, ?, 'REAL')"
+      `INSERT INTO content_assets (id, tenant_id, frente, tipo, titulo, resumo, conteudo, status, comentario_cliente, qa_resultado_json, criado_em, origem) VALUES (?, ?, ?, ?, ?, ?, ?, 'rascunho', NULL, ?, ?, '${origemAtual()}')`
     )
     .run(id, tenantId, frente, tipo, titulo.trim(), resumo.trim(), conteudo.trim(), JSON.stringify({ aprovado: Boolean(qa.aprovado), avisos: qa.avisos || [] }), now);
   logAudit({
@@ -1698,7 +1581,7 @@ app.patch("/api/assets/:assetId", requireAuth, requirePermission("content:write"
     titulo: z.string().min(3).max(160).optional(),
     resumo: z.string().min(3).max(300).optional(),
     conteudo: z.string().min(5).max(5000).optional(),
-    status: z.enum(["rascunho", "ajuste_pedido", "aprovado", "publicado"]).optional(),
+    status: z.enum(["rascunho", "ajuste_pedido"]).optional(),
   }).safeParse(req.body);
   if (!parsed.success) {
     res.status(400).json({ error: "Campos inválidos para edição da peça." });
@@ -1714,7 +1597,9 @@ app.patch("/api/assets/:assetId", requireAuth, requirePermission("content:write"
   const nextTitulo = parsed.data.titulo ?? String(existing.titulo);
   const nextResumo = parsed.data.resumo ?? String(existing.resumo);
   const nextConteudo = parsed.data.conteudo ?? String(existing.conteudo);
-  const nextStatus = parsed.data.status ?? String(existing.status);
+  // Editar uma peça aprovada derruba a aprovação: o que foi aprovado foi o texto anterior.
+  const mudou = nextTitulo !== existing.titulo || nextResumo !== existing.resumo || nextConteudo !== existing.conteudo;
+  const nextStatus = parsed.data.status ?? (mudou ? "rascunho" : String(existing.status));
   const qa = brain ? runAuditorGuardiao(nextConteudo, brain) : { aprovado: true, avisos: [] };
   getDb()
     .prepare("UPDATE content_assets SET titulo = ?, resumo = ?, conteudo = ?, status = ?, qa_resultado_json = ? WHERE id = ?")
@@ -1880,12 +1765,9 @@ app.post("/api/ai/diagnostico", aiLimiter, requireAuth, requirePermission("ai:ex
     getDb()
       .prepare("INSERT INTO diagnoses (id, tenant_id, url, criado_em, checks_json, analise_ia, roadmap_json, origem) VALUES (?, ?, ?, ?, ?, ?, ?, 'REAL_HTTP')")
       .run(makeId("diag"), tenant.id, parsed.data.url, now, JSON.stringify(siteChecks), aiRes.data.resumoExecutivo, JSON.stringify(aiRes.data.roadmap));
-    getDb()
-      .prepare("INSERT INTO cost_ledger (id, tenant_id, tipo, acao, custo_brl, tokens, horas, criado_em) VALUES (?, ?, 'llm', 'Diagnóstico IA + Plano Mestre', ?, ?, 0, ?)")
-      .run(makeId("cst"), tenant.id, aiRes.estimatedCostBrl, aiRes.estimatedTokens, now);
     res.json({ siteChecks, ai: aiRes.data, bootstrap: buildBootstrapForUser(req, user) });
   } catch (err) {
-    res.status(502).json({ error: err instanceof Error ? err.message : "Erro ao chamar Gemini API." });
+    responderErroIa(res, err);
   }
 });
 
@@ -1921,12 +1803,9 @@ app.post("/api/ai/onboarding-brain", aiLimiter, requireAuth, requirePermission("
     getDb().prepare("UPDATE client_brains SET versao = ?, atualizado_em = ?, payload_json = ? WHERE tenant_id = ?").run(
       updated.versao, updated.atualizadoEm, JSON.stringify(updated), tenant.id
     );
-    getDb().prepare("INSERT INTO cost_ledger (id, tenant_id, tipo, acao, custo_brl, tokens, horas, criado_em) VALUES (?, ?, 'llm', 'Onboarding -> Cérebro', ?, ?, 0, ?)").run(
-      makeId("cst"), tenant.id, aiRes.estimatedCostBrl, aiRes.estimatedTokens, updated.atualizadoEm
-    );
     res.json({ extracted: aiRes.data, bootstrap: buildBootstrapForUser(req, user) });
   } catch (err) {
-    res.status(502).json({ error: err instanceof Error ? err.message : "Erro ao chamar Gemini API." });
+    responderErroIa(res, err);
   }
 });
 
@@ -1947,15 +1826,12 @@ app.post("/api/ai/site-seo-geo", aiLimiter, requireAuth, requirePermission("ai:e
     const aiRes = await aiGenerateSiteCopy(tenant, brain);
     const qa = runAuditorGuardiao(aiRes.data.conteudo, brain);
     const now = new Date().toISOString();
-    getDb().prepare("INSERT INTO content_assets (id, tenant_id, frente, tipo, titulo, resumo, conteudo, status, comentario_cliente, qa_resultado_json, criado_em, origem) VALUES (?, ?, 'site_seo_geo', 'landing', ?, ?, ?, 'rascunho', NULL, ?, ?, 'REAL')").run(
+    getDb().prepare(`INSERT INTO content_assets (id, tenant_id, frente, tipo, titulo, resumo, conteudo, status, comentario_cliente, qa_resultado_json, criado_em, origem) VALUES (?, ?, 'site_seo_geo', 'landing', ?, ?, ?, 'rascunho', NULL, ?, ?, '${origemAtual()}')`).run(
       makeId("ast"), tenant.id, aiRes.data.titulo, aiRes.data.resumo, aiRes.data.conteudo, JSON.stringify({ aprovado: Boolean(qa.aprovado), avisos: qa.avisos || [] }), now
-    );
-    getDb().prepare("INSERT INTO cost_ledger (id, tenant_id, tipo, acao, custo_brl, tokens, horas, criado_em) VALUES (?, ?, 'llm', 'Copy Landing + GEO', ?, ?, 0, ?)").run(
-      makeId("cst"), tenant.id, aiRes.estimatedCostBrl, aiRes.estimatedTokens, now
     );
     res.json({ data: aiRes.data, qa, bootstrap: buildBootstrapForUser(req, user) });
   } catch (err) {
-    res.status(502).json({ error: err instanceof Error ? err.message : "Erro ao chamar Gemini API." });
+    responderErroIa(res, err);
   }
 });
 
@@ -1977,16 +1853,13 @@ app.post("/api/ai/social-pack", aiLimiter, requireAuth, requirePermission("ai:ex
     const now = new Date().toISOString();
     for (const p of aiRes.data.pecas) {
       const qa = runAuditorGuardiao(p.conteudo, brain);
-      getDb().prepare("INSERT INTO content_assets (id, tenant_id, frente, tipo, titulo, resumo, conteudo, status, comentario_cliente, qa_resultado_json, criado_em, origem) VALUES (?, ?, 'social', ?, ?, ?, ?, 'rascunho', NULL, ?, ?, 'REAL')").run(
+      getDb().prepare(`INSERT INTO content_assets (id, tenant_id, frente, tipo, titulo, resumo, conteudo, status, comentario_cliente, qa_resultado_json, criado_em, origem) VALUES (?, ?, 'social', ?, ?, ?, ?, 'rascunho', NULL, ?, ?, '${origemAtual()}')`).run(
         makeId("ast"), tenant.id, p.tipo, p.titulo, p.resumo, p.conteudo, JSON.stringify({ aprovado: Boolean(qa.aprovado), avisos: qa.avisos || [] }), now
       );
     }
-    getDb().prepare("INSERT INTO cost_ledger (id, tenant_id, tipo, acao, custo_brl, tokens, horas, criado_em) VALUES (?, ?, 'llm', 'Lote Social IA (3 peças)', ?, ?, 0, ?)").run(
-      makeId("cst"), tenant.id, aiRes.estimatedCostBrl, aiRes.estimatedTokens, now
-    );
     res.json({ data: aiRes.data, bootstrap: buildBootstrapForUser(req, user) });
   } catch (err) {
-    res.status(502).json({ error: err instanceof Error ? err.message : "Erro ao chamar Gemini API." });
+    responderErroIa(res, err);
   }
 });
 
@@ -2007,61 +1880,20 @@ app.post("/api/ai/traffic-ads", aiLimiter, requireAuth, requirePermission("ai:ex
     const aiRes = await aiGenerateTrafficAds(tenant, brain);
     const now = new Date().toISOString();
     const daily = Math.max(10, Math.min(500, Math.round(aiRes.data.orcamentoDiarioSugeridoBrl)));
-    const nextNumRow = getDb().prepare("SELECT MAX(numero) AS m FROM approvals").get() as { m: number | null };
-    const nextNum = Number(nextNumRow.m || 0) + 1;
-    getDb().prepare(
-      "INSERT INTO campaigns (id, tenant_id, canal, nome, status, orcamento_diario_brl, gasto_total_brl, receita_brl, conversas_qualificadas, vendas, cpc_brl, frequencia, pixel_ok, criativo_principal, diagnostico, origem) VALUES (?, ?, ?, ?, 'rascunho_pausado', ?, 0, 0, 0, 0, 0, 0, 0, ?, ?, 'REAL')"
-    ).run(makeId("camp"), tenant.id, aiRes.data.canal, aiRes.data.nomeCampanha, daily, aiRes.data.conceitoPrincipal, `Rascunho pausado: ${aiRes.data.justificativa}`);
-    getDb().prepare(
-      "INSERT INTO approvals (id, numero, tenant_id, escopo, tipo, titulo, detalhe, preview_exato, canal, valor_brl, recomendacao, status, comentario, decidido_por, decidido_em, criado_em, origem) VALUES (?, ?, ?, 'cliente', 'gastar', ?, ?, ?, ?, ?, ?, 'pendente', NULL, NULL, NULL, ?, 'REAL')"
-    ).run(
-      makeId("dec"), nextNum, tenant.id, `Ativar campanha "${aiRes.data.nomeCampanha}"?`,
-      `${aiRes.data.canal} · R$ ${daily}/dia`,
-      `Copy proposta: "${aiRes.data.copyAnuncio}"`,
-      aiRes.data.canal, daily, aiRes.data.justificativa, now
-    );
-    getDb().prepare("INSERT INTO cost_ledger (id, tenant_id, tipo, acao, custo_brl, tokens, horas, criado_em) VALUES (?, ?, 'llm', 'Rascunho campanha pausada IA', ?, ?, 0, ?)").run(
-      makeId("cst"), tenant.id, aiRes.estimatedCostBrl, aiRes.estimatedTokens, now
-    );
+    const campanhaId = makeId("camp");
+    runInTransaction((db) => {
+      db.prepare(
+        "INSERT INTO campaigns (id, tenant_id, canal, nome, status, orcamento_diario_brl, gasto_total_brl, receita_brl, conversas_qualificadas, vendas, cpc_brl, frequencia, pixel_ok, criativo_principal, diagnostico, origem) VALUES (?, ?, ?, ?, 'rascunho_pausado', ?, 0, 0, 0, 0, 0, 0, 0, ?, ?, ?)"
+      ).run(campanhaId, tenant.id, aiRes.data.canal, aiRes.data.nomeCampanha, daily, aiRes.data.conceitoPrincipal, `Rascunho pausado: ${aiRes.data.justificativa}`, origemAtual());
+      pedirAprovacao(db, {
+        tenantId: tenant.id, escopo: "cliente", tipo: "gastar", titulo: `Ativar a campanha "${aiRes.data.nomeCampanha}"?`,
+        detalhe: `${aiRes.data.canal}, R$ ${daily} por dia`, previewExato: aiRes.data.copyAnuncio, canal: aiRes.data.canal,
+        valorCentavos: daily * 100, recurso: `campanha:${campanhaId}`, recomendacao: aiRes.data.justificativa,
+      });
+    });
     res.json({ data: aiRes.data, bootstrap: buildBootstrapForUser(req, user) });
   } catch (err) {
-    res.status(502).json({ error: err instanceof Error ? err.message : "Erro ao chamar Gemini API." });
-  }
-});
-
-app.post("/api/ai/whatsapp-reply", aiLimiter, requireAuth, requirePermission("ai:execute"), async (req, res) => {
-  const user = userOf(req);
-  const parsed = z.object({ leadId: z.string() }).safeParse(req.body);
-  if (!parsed.success) {
-    res.status(400).json({ error: "leadId inválido." });
-    return;
-  }
-  const lead = listLeads().find((l) => l.id === parsed.data.leadId);
-  if (!lead) {
-    res.status(404).json({ error: "Lead não encontrado." });
-    return;
-  }
-  const tenant = listTenants(lead.tenantId)[0];
-  const brain = listClientBrains(lead.tenantId)[0];
-  const ultimaCliente = [...(lead.mensagens || [])].reverse().find((m) => m.autor === "cliente");
-  const trava = whatsappPodeResponder({
-    textoCliente: ultimaCliente?.texto || "",
-    horasDesdeUltimaMensagemCliente: lead.ultimaMsgClienteEm ? (Date.now() - new Date(lead.ultimaMsgClienteEm).getTime()) / 3600000 : 0,
-    templateAprovado: false,
-  });
-  if (!trava.pode) {
-    res.status(409).json({ error: `WhatsApp travado pela fonte única: ${trava.motivo}.` });
-    return;
-  }
-  try {
-    const aiRes = await aiDraftWhatsappReply(tenant, brain, lead.mensagens);
-    const qa = runAuditorGuardiao(aiRes.data.resposta, brain);
-    getDb().prepare("INSERT INTO cost_ledger (id, tenant_id, tipo, acao, custo_brl, tokens, horas, criado_em) VALUES (?, ?, 'llm', 'Rascunho WhatsApp IA', ?, ?, 0, ?)").run(
-      makeId("cst"), tenant.id, aiRes.estimatedCostBrl, aiRes.estimatedTokens, new Date().toISOString()
-    );
-    res.json({ draft: aiRes.data, qa, bootstrap: buildBootstrapForUser(req, user) });
-  } catch (err) {
-    res.status(502).json({ error: err instanceof Error ? err.message : "Erro ao chamar Gemini API." });
+    responderErroIa(res, err);
   }
 });
 
@@ -2075,42 +1907,48 @@ app.post("/api/ai/autocriar-script", aiLimiter, requireAuth, requirePermission("
   try {
     const aiRes = await aiAutocreateScript(parsed.data.problema);
     const sandbox = runInSandbox(aiRes.data.codigo, aiRes.data.testes);
-    const firstTenant = listTenants()[0]?.id || "alpha-peliculas";
-    getDb().prepare("INSERT INTO cost_ledger (id, tenant_id, tipo, acao, custo_brl, tokens, horas, criado_em) VALUES (?, ?, 'llm', 'Arquiteto -> script candidato', ?, ?, 0, ?)").run(
-      makeId("cst"), firstTenant, aiRes.estimatedCostBrl, aiRes.estimatedTokens, new Date().toISOString()
-    );
     res.json({ candidate: aiRes.data, sandbox, bootstrap: buildBootstrapForUser(req, user) });
   } catch (err) {
-    res.status(502).json({ error: err instanceof Error ? err.message : "Erro ao chamar Gemini API." });
+    responderErroIa(res, err);
   }
 });
 
 // --- Serve Frontend ---
-async function start(): Promise<void> {
+export async function iniciar(): Promise<void> {
   getDb(); // Initialize SQLite schema & seed right at startup
   const distDir = path.resolve(process.cwd(), "dist");
-  const isProd = process.env.NODE_ENV === "production" && fs.existsSync(distDir);
+  validarProducao();
+  const producao = getEnvMode() === "production" || process.env.NODE_ENV === "production";
+  if (producao && !fs.existsSync(path.join(distDir, "index.html"))) {
+    throw new Error("A tela ainda não foi montada. Rode npm run build antes de npm start.");
+  }
 
-  if (isProd) {
+  if (producao) {
     app.use(express.static(distDir));
     app.get("/{*splat}", (_req, res) => {
       res.sendFile(path.join(distDir, "index.html"));
     });
   } else {
-    const vite = await createViteServer({
+    const { createServer } = await import("vite");
+    const vite = await createServer({
       server: { middlewareMode: true },
       appType: "spa",
     });
     app.use(vite.middlewares);
   }
 
+  const nucleo = await ligarNucleoLocal();
+  if (!nucleo) console.error("Núcleo desligado: instale o Python 3.12 ou informe NYROH_NUCLEO_URL. Cadastro de cliente e agentes ficam travados.");
   startBackgroundWorker(60_000);
   app.listen(PORT, HOST, () => {
-    console.log(`Nyroh OS (${getEnvMode()}) rodando em http://${HOST}:${PORT} · DB: node:sqlite · Worker SLA ativo`);
+    console.log(`Nyroh OS (${getEnvMode()}) rodando em http://${HOST}:${PORT} · Núcleo: ${nucleo ? "ligado" : "desligado"}`);
   });
 }
 
-start().catch((err) => {
-  console.error("Falha ao iniciar servidor:", err);
-  process.exit(1);
-});
+// Importado pelos testes, só expõe o app. Rodado direto, sobe o servidor.
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  iniciar().catch((err: unknown) => {
+    console.error("Falha ao iniciar servidor:", err instanceof Error ? err.message : err);
+    process.exit(1);
+  });
+}

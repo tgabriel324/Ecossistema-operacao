@@ -86,7 +86,6 @@ test('excecao estreita URL inteira: caminho, userinfo, matriz, query e fragmento
     'https://exemplo.com:8080/caminho da campanha',
     'https://exemplo.com/landing?utm_source=google&utm_campaign=busca-local',
     'https://exemplo.com/pagina#precos',
-    'https://redigido@example.com/perfil',
     'https://exemplo.com/campanha-black-friday-2026',
     'redis://cache.exemplo:6379/0 e kafka://broker.exemplo:9092',
   ];

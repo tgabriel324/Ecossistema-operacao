@@ -8,7 +8,7 @@ Prova, sem executar código do app, que:
 2. server.ts e server/db.ts leem preço da fonte, sem mensalidade
    hardcoded na criação de tenant nem no seed da organização.
 3. A ponte de decisão existe e o teste dela está ligado no npm test.
-4. O mecanismo Python continua presente na pasta do roadmap.
+4. O mecanismo Python continua presente em packages/nyroh-core.
 5. Divergência conhecida (R$ 550 de recorrência, R$ 380 como entrada,
    suporte 8h30-18h30) só aparece em arquivo de histórico, hipótese
    ou referência antiga classificada na poda. Fora disso, reprova.
@@ -41,8 +41,8 @@ for trecho in ["ofertaCentavos: 100_000", "downsellCentavos: 38_000",
         erros.append(f"fonte única sem: {trecho}")
 
 server = ler("server.ts")
-if "nyroh-fonte-unica" not in server or "precoPlanoBrl(plano)" not in server:
-    erros.append("server.ts não lê preço da fonte única")
+if "await lerFonte()" not in server:
+    erros.append("server.ts não lê preço da fonte do núcleo")
 if 'plano === "downsell_380" ? 380 : 1000' in server:
     erros.append("server.ts ainda tem mensalidade hardcoded 380/1000")
 if "/api/nyroh/fonte-unica" not in server:
@@ -62,9 +62,9 @@ pkg = ler("package.json")
 if "nyroh-integracao-qa" not in pkg:
     erros.append("npm test não roda tests/nyroh-integracao-qa.ts")
 
-mecanismo = root / "nyroh-ecossistema-roadmap-2026-12-27/src/nyroh_core/fonte_supervisor.py"
+mecanismo = root / "packages/nyroh-core/src/nyroh_core/fonte_supervisor.py"
 if not mecanismo.exists():
-    erros.append("mecanismo Python ausente na pasta do roadmap")
+    erros.append("mecanismo Python ausente em packages/nyroh-core")
 
 readme = ler("README.md")
 if "INTEGRACAO-NYROH-ROADMAP" not in readme:
@@ -74,7 +74,7 @@ if "INTEGRACAO-NYROH-ROADMAP" not in readme:
 # Classificados na poda (docs/INTEGRACAO-NYROH-ROADMAP.md): boilerplate
 # vencedor antigo, referências de cérebro antigas e archive inteiro.
 classificados = ("archive/", "boilerplates/vencedor-nyroh/",
-                 "agents/cerebros/", "nyroh-ecossistema-roadmap-2026-12-27/")
+                 "agents/cerebros/", "packages/nyroh-core/")
 padroes = [
     (re.compile(r"R\$\s?550"), "recorrência R$ 550 divergente da fonte"),
     (re.compile(r"(entrada de|primeiro m[eê]s (de|por))\s*R\$\s?380|R\$\s?380\s+(de entrada|no primeiro m[eê]s(?!.*nunca))", re.I), "R$ 380 como entrada divergente da fonte"),

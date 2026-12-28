@@ -2,7 +2,7 @@
  * Ponte de decisão do mecanismo Nyroh dentro do app original.
  *
  * Funções puras, sem banco e sem rede, espelhando as regras provadas
- * no mecanismo Python (`nyroh-ecossistema-roadmap-2026-12-27`):
+ * no mecanismo Python (`packages/nyroh-core`):
  * supervisor e vigia de silêncio, tráfego matar/manter/escalar,
  * placar de dinheiro, retenção, cobrança e WhatsApp.
  * Quem chama continua sendo o app original (server.ts, worker,
@@ -132,7 +132,7 @@ export function resumoIntegracaoNyroh() {
     downsellBrl: FONTE_UNICA.downsellCentavos / 100,
     suporte: FONTE_UNICA.suporte.rotulo,
     promessaResultado: FONTE_UNICA.promessaResultado,
-    mecanismo: "nyroh-ecossistema-roadmap-2026-12-27",
+    mecanismo: "packages/nyroh-core",
     ponte: "server/nyroh-integracao.ts",
     gate: "scripts/verify_integracao_nyroh.py",
   };

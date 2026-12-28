@@ -3,17 +3,12 @@ import pathlib, sys, re, subprocess
 
 root = pathlib.Path(__file__).resolve().parents[1]
 
-ARCHIVE_MAP = [
-    ("skeleton/", "archive/skeleton/"),
-    ("ops/", "archive/ops/"),
-    ("agents/ecossistema/nivel-mercado/", "archive/agents_ecossistema_nivel-mercado/"),
-    ("packages/gestor-trafego-construido/tests/frente-b-volta", "archive/gestor-trafego-voltas/frente-b-volta"),
-]
+sys.path.insert(0, str(root / "scripts"))
+from mapa_arquivo import achar
+
 
 def resolve_path(rel: str) -> pathlib.Path:
-    direct = root / rel
-    if direct.exists():
-        return direct
+    return achar(rel)[0]
     for old_prefix, new_prefix in ARCHIVE_MAP:
         if rel.startswith(old_prefix):
             mapped = root / (new_prefix + rel[len(old_prefix):])
@@ -72,7 +67,7 @@ estado_exec = [x for x in tracked if "/estado/trilhas/" in x]
 
 links = []
 for rel in ["README.md", "docs/entrada-raphael/00-COMECE-AQUI.md"]:
-    text = (root / rel).read_text()
+    text = (root / rel).read_text(encoding="utf-8")
     for target in re.findall(r"\]\(([^)]+)\)", text):
         if target.startswith(("http", "#")):
             continue

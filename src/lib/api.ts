@@ -76,7 +76,7 @@ export function formatRelativeTime(iso: string | null): string {
 }
 
 export function formatDateTime(iso: string | null): string {
-  if (!iso) return "—";
+  if (!iso) return "nunca";
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return iso;
   return d.toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
@@ -95,15 +95,27 @@ export const api = {
     return res;
   },
 
-  loginAuth: async (email: string, password: string) => {
-    const res = await request<{ ok: boolean; token: string; user: UserAccount }>("/api/auth/login", {
+  /** Devolve o desafio quando falta o código da segunda etapa. */
+  loginAuth: async (email: string, password: string): Promise<{ desafio?: string }> => {
+    const res = await request<{ ok: boolean; token?: string; desafio?: string }>("/api/auth/login", {
       method: "POST",
       body: JSON.stringify({ email, password }),
     });
-    setSessionToken(res.token);
-    return res;
+    if (res.token) setSessionToken(res.token);
+    return { desafio: res.desafio };
   },
-
+  mfaEntrar: async (desafio: string, codigo: string) => {
+    const res = await request<{ token: string }>("/api/auth/mfa/entrar", { method: "POST", body: JSON.stringify({ desafio, codigo }) });
+    setSessionToken(res.token);
+  },
+  mfaIniciar: () => request<{ segredo: string; qr: string }>("/api/auth/mfa/iniciar", { method: "POST", body: "{}" }),
+  mfaConfirmar: async (codigo: string) => {
+    const res = await request<{ token: string; reservas: string[] }>("/api/auth/mfa/confirmar", { method: "POST", body: JSON.stringify({ codigo }) });
+    setSessionToken(res.token);
+    return res.reservas;
+  },
+  codigoRecuperacao: (userId: string, tirarSegundaEtapa: boolean) =>
+    request<{ codigo: string; validadeMin: number }>(`/api/users/${userId}/codigo-recuperacao`, { method: "POST", body: JSON.stringify({ tirarSegundaEtapa }) }),
   demoSwitch: async (email: string) => {
     const res = await request<{ ok: boolean; token: string; user: UserAccount }>("/api/auth/demo-switch", {
       method: "POST",
@@ -148,15 +160,15 @@ export const api = {
       method: "POST",
     }),
 
-  sendLeadMessage: (leadId: string, texto: string, autor: "agente" | "humano" = "humano") =>
-    request<{ windowCheck: Record<string, unknown>; bootstrap: BootstrapPayload }>(
+  sendLeadMessage: (leadId: string, texto: string, sugestaoId?: string) =>
+    request<{ envio: "enviada" | "registrada" | "falhou"; aviso: string | null; bootstrap: BootstrapPayload }>(
       `/api/leads/${encodeURIComponent(leadId)}/message`,
-      { method: "POST", body: JSON.stringify({ texto, autor }) }
+      { method: "POST", body: JSON.stringify({ texto, sugestaoId }) }
     ),
 
   recordLeadOutcome: (
     leadId: string,
-    payload: { tipo: "orcamento" | "venda" | "perda"; valorBrl: number; descricao: string; motivoPerda?: string }
+    payload: { tipo: "orcamento" | "venda" | "perda"; valorBrl: number; descricao: string; motivo?: string }
   ) =>
     request<{ ok: boolean; bootstrap: BootstrapPayload }>(`/api/leads/${encodeURIComponent(leadId)}/outcome`, {
       method: "POST",
@@ -244,7 +256,7 @@ export const api = {
     }),
 
   createBackup: () =>
-    request<{ ok: boolean; backup: { fileName: string; bytes: number; createdAt: string } }>("/api/admin/backup", {
+    request<{ ok: boolean; backup: { fileName: string; bytes: number; createdAt: string }; aviso: string | null }>("/api/admin/backup", {
       method: "POST",
     }),
 
@@ -288,12 +300,22 @@ export const api = {
       body: JSON.stringify({ tenantId }),
     }),
 
-  aiWhatsappReply: (leadId: string) =>
-    request<{
-      draft: { resposta: string; classificacao: string; precisaHumano: boolean; motivo: string };
-      qa: { aprovado: boolean; avisos: string[] };
-      bootstrap: BootstrapPayload;
-    }>("/api/ai/whatsapp-reply", { method: "POST", body: JSON.stringify({ leadId }) }),
+  pedirSugestao: (leadId: string) =>
+    request<{ bootstrap: BootstrapPayload }>(`/api/leads/${encodeURIComponent(leadId)}/sugestao`, { method: "POST", body: "{}" }),
+  descartarSugestao: (leadId: string, id: string) =>
+    request<{ bootstrap: BootstrapPayload }>(`/api/leads/${encodeURIComponent(leadId)}/sugestao/${encodeURIComponent(id)}/descartar`, { method: "POST", body: "{}" }),
+  ajustarIa: (tenantId: string, corpo: { limiteBrl?: number; autonomia?: "sugerir" | "sozinha" }) =>
+    request<{ bootstrap: BootstrapPayload }>(`/api/tenants/${encodeURIComponent(tenantId)}/ia`, { method: "PATCH", body: JSON.stringify(corpo) }),
+  ligarCanal: (provider: string, contaExterna: string, tenantId: string) =>
+    request<{ bootstrap: BootstrapPayload }>("/api/canais", { method: "POST", body: JSON.stringify({ provider, contaExterna, tenantId }) }),
+  decidirRegra: (id: string, corpo: { estado: "aprovada"; regra: string } | { estado: "recusada" }) =>
+    request<{ bootstrap: BootstrapPayload }>(`/api/regras-nicho/${encodeURIComponent(id)}/decidir`, { method: "POST", body: JSON.stringify(corpo) }),
+  reenviarEvento: (id: string) => request<{ bootstrap: BootstrapPayload }>(`/api/eventos/${encodeURIComponent(id)}/reenviar`, { method: "POST", body: "{}" }),
+  reprocessarWebhook: (id: string) =>
+    request<{ ok: boolean; bootstrap: BootstrapPayload }>(`/api/webhook-events/${encodeURIComponent(id)}/reprocessar`, { method: "POST", body: "{}" }),
+  pedirPublicacao: (id: string, url: string) =>
+    request<{ bootstrap: BootstrapPayload }>(`/api/site-pages/${encodeURIComponent(id)}/pedir-publicacao`, { method: "POST", body: JSON.stringify({ url }) }),
+  marcarNoAr: (id: string) => request<{ bootstrap: BootstrapPayload }>(`/api/site-pages/${encodeURIComponent(id)}/no-ar`, { method: "POST", body: "{}" }),
 
   aiAutocreateScript: (problema: string) =>
     request<{

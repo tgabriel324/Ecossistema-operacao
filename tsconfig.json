@@ -15,5 +15,5 @@
     "allowImportingTsExtensions": true,
     "types": ["node"]
   },
-  "include": ["src", "server", "server.ts", "tests", "shared"]
+  "include": ["src", "server", "server.ts", "tests", "shared", "services", "evals", "ops"]
 }

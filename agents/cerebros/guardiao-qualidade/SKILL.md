@@ -5,7 +5,7 @@ description: Use em toda missão de Thomas antes de construir e antes de entrega
 
 # Guardião de Qualidade Máxima
 
-Leia ~/workspace/guardiao-qualidade-maxima/GUARDIAO.md e CHECKLIST.md.
+Leia references/guardiao.md e references/checklist.md.
 
 Antes de construir: referência ou imagem primeiro, lista mestra congelada grave primeiro, critério de desejo, lugar real da prova, teto anti-loop.
 

@@ -1,3 +1,8 @@
+---
+name: gestor-trafego
+description: Diagnostica, planeja e revisa trafego pago (Google, Meta, YouTube, TikTok, Native) com matematica, tracking e regras de corte. Use ao montar estrategia, campanha em rascunho, criativo ou leitura de resultado. Nunca publica nem gasta: prepara para o sim do Thomas.
+---
+
 # Gestor de Trafego Cerebro
 
 Skill de gestao de trafego pago construida em 17/12/2026 a partir de pesquisa da janela 17/10/2026 a 17/12/2026, 7 frentes em paralelo, cerca de 189 fontes contadas pelos 7 especialistas, 28 fontes ancora com URL preservadas na skill, tabelas completas dos especialistas nao anexadas e portanto contagem total nao auditavel arquivo a arquivo, e cerca de 45 videos identificados na janela, com nivel de evidencia marcado em references/fontes-2026-10-17-a-2026-12-17.md. Complementa /opt/muse/skills/advertising-campaigns/SKILL.md, nao substitui as regras de conta e conector dela. Complementacao de 17/12/2026: fontes e benchmark auditaveis, categorias especiais, playbooks por nicho, criativo produzivel, Google local SEO GEO, economia e aprendizado com evals. Benchmark Brasil e Portugal por nicho local nao achado auditavel, metodo de piloto manda. Atualizacao de 17/12/2026 as 20h53 por ordem de Thomas: ciclos de vida diario, semanal, quinzenal, mensal, trimestral e semestral por cliente e do gestor como profissional, ronda, alerta, plantao, descanso, substituto e auto-crescimento por feedback negativo virando peca criada, teste, auditor diferente e regra com escopo, em references/ciclos-vida-auto-crescimento.md. Regra escrita nao prova rotina viva sem dono, horario, fonte conferida e prova gravada e relida.

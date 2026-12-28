@@ -1,56 +1,69 @@
-# Nyroh OS — Operação de Demanda e Receita
+# Nyroh OS
 
-Sistema operacional da **Nyroh** para empresas locais (entrada R$ 1.000/mês sem fidelidade, downsell R$ 380, verba de anúncio separada e paga direto nas contas do cliente).
+Sistema da **Nyroh** para empresas locais: contatos, orçamentos, vendas, aprovações e agentes num lugar só.
+Oferta: R$ 1.000 por mês sem fidelidade. Entrada menor: R$ 380 em pagamento único. A verba de anúncio é separada e paga direto nas contas do cliente.
 
-> **Aviso importante de segurança (repositório público):** este repositório foi importado como referência em `tgabriel324/Ecossistema-operacao`. **Torne o repositório privado no GitHub** antes de adicionar qualquer processo confidencial, e **nunca** commite `.env`, banco vivo (`data/*.db`), tokens, sessões ou dados reais de clientes.
+> **Repositório público.** Torne privado antes de colocar qualquer processo confidencial. Nunca suba `.env`, banco (`data/`), token, sessão ou dado de cliente.
 
-## Comece aqui
+## Como as partes se ligam
 
-1. [Entrada Raphael](docs/entrada-raphael/00-COMECE-AQUI.md) — ordem de leitura e papéis.
-2. [Operação pós entrada](docs/entrada-raphael/01-operacao/OPERACAO-POS-ENTRADA.md) — onboarding, entrega, retenção e crise.
-3. [Sistema Nyroh](docs/sistema/README.md) — oferta, nichos, cérebros, fluxo e integrações.
-4. [Ecossistema de agentes](agents/ecossistema/README.md) — 13 casas originais + núcleo.
-5. [Arquivo histórico](archive/README.md) — `skeleton`, `ops`, `nivel-mercado` e voltas antigas preservados com hash verificado.
-6. [Boilerplates](boilerplates/empresa/BOILERPLATE.md) — empresa, oferta vencedora e GEO.
-7. [Estado e cobertura](docs/ESTADO-E-COBERTURA.md) — matriz honesta (`sim` / `parcial` / `nao`).
-8. [Inteligência Nyroh](docs/inteligencia/README.md): regras, oferta vigente, site/SEO/GEO, diagnóstico, social/vídeo, tráfego, CRM/pós-venda, atendimento, exemplos e QA para Raphael e Luiz entregarem com qualidade máxima.
-9. [Manifest](manifest.json) — proveniência arquivo por arquivo e SHA-256.
-10. [Integração Nyroh Roadmap](docs/INTEGRACAO-NYROH-ROADMAP.md) — mecanismo dos 18 itens ligado peça por peça neste projeto, fonte única em `shared/nyroh-fonte-unica.ts`, ponte em `server/nyroh-integracao.ts`, gate em `scripts/verify_integracao_nyroh.py`.
+```
+Cliente e equipe  ->  src/ (telas)  ->  server/ (regras, banco, IA, canais)
+                                           |
+                                           v
+                              services/nucleo (Python)
+                              packages/nyroh-core   decide, trava, aprova, registra
+                              agents/ecossistema    13 casas que reagem aos eventos
+```
 
-## Arquitetura do app (`server.ts` + `src/`)
+- **`packages/nyroh-core` é o coração.** Dinheiro, permissão, aprovação e registro passam por ele.
+- **O app é a tela.** Se o núcleo cair, os avisos ficam guardados e saem quando ele voltar. O que depende dele para, não inventa.
+- **A IA é trocável:** Claude, Gemini ou qualquer serviço compatível. Ela prepara a resposta. Quem envia é gente, até a IA provar que pode.
+- **O Claude também pode ser o cérebro por fora:** `npm run mcp` abre o Nyroh como ferramenta, com as permissões de quem entrou.
 
-- **Banco real:** `node:sqlite` (`server/db.ts`) com migrations versionadas (`schema_migrations`), WAL, chaves estrangeiras, transações, backup/restore e 30+ tabelas (`tenant_id` em todo registro de cliente).
-- **Segurança e RBAC (9 papéis):** `thomas`, `kael`, `raphael`, `luiz`, `vitor`, `cliente_dono`, `cliente_equipe`, `auditor`, `sistema`. Zero dados entregues antes do login (`/api/bootstrap` exige Bearer token HMAC de 12h). Rate limiting e proteção SSRF ativos.
-- **Área do Cliente (8 telas mobile-first):** Hoje, Clientes e leads, Operação, Aprovações, Resultado, Informações essenciais, Arquivos e conta (LGPD), Ajuda.
-- **Cockpit Interno Nyroh (7 telas, sem Vektor):** Dono, Operação, Clientes, Frentes, Agentes e scripts (17 agentes + 6 scripts reais + autocriação em sandbox com auditor diferente), Financeiro e margem, Qualidade e 10 adaptadores de integração.
-- **Webhooks idempotentes:** `POST /api/webhooks/:provider` captura leads e confirmações de pagamento mesmo se a IA estiver indisponível.
+## Rodar
 
-## Como rodar local
+Precisa de Node 24 e Python 3.12.
 
 ```bash
 npm install
 cp .env.example .env
-# Modo demo (seed claramente marcado EXEMPLO):
 npm run dev
-# Modo produção (sem dados de exemplo):
-# NYROH_ENV=production SESSION_SECRET=<segredo-forte> NYROH_ADMIN_PASSCODE=<codigo> npm run build && npm start
 ```
 
-## Verificação
+`npm run dev` usa dados de exemplo, sempre marcados EXEMPLO. Em produção (`NYROH_ENV=production`) não há dado de exemplo nem troca rápida de papel: `npm run build && npm start`.
+
+## Conferir
 
 ```bash
-npm run lint
-npm run build
-npm test
-python3 scripts/scan_secrets.py
-python3 scripts/smoke.py
-python3 scripts/verify_manifest.py
-python3 scripts/verify_integracao_nyroh.py
+npm run conferir
 ```
 
-## Estado real (sem fingir produção)
+É o mesmo comando do CI. A parte de sandbox do núcleo só roda em Linux com `bubblewrap`; em outro sistema ele avisa que não rodou.
+`npm run provar` mede a qualidade da IA nas conversas de `evals/`. Com chave configurada, esse comando gasta dinheiro.
 
-- **Banco em nuvem (Postgres/Firestore):** pendente — SQLite local ativo no servidor (com backup/restore testados).
-- **Integrações externas (WhatsApp Cloud, Meta, Google Ads, GBP, Gateway, Storage, E-mail):** adaptadores honestos prontos aguardando credenciais oficiais.
-- **IA Gemini server-side:** 7 rotas prontas; exige `GEMINI_API_KEY` no servidor.
-- **Repositório privado & auditoria humana independente:** ações pendentes com Thomas/Raphael.
+## Ligar o mundo de fora
+
+Tudo vem desligado. Cada bloco do `.env.example` diz o que preencher. Depois, na tela **Qualidade**, diga de qual cliente é cada número ou conta.
+
+| Conexão | Estado |
+|---|---|
+| WhatsApp oficial | código pronto e testado com servidor de mentira; falta a conta |
+| Pagamento (Asaas) | recebe confirmação; falta a conta. Não cobra ninguém sozinho |
+| Gasto Meta e Google | só leitura; falta a chave |
+| IA | falta a chave e a prova com conversas reais |
+| E-mail | falta o servidor de envio |
+
+## Onde está cada coisa
+
+1. [Comece aqui, Raphael](docs/entrada-raphael/00-COMECE-AQUI.md)
+2. [Operação depois da entrada](docs/entrada-raphael/01-operacao/OPERACAO-POS-ENTRADA.md)
+3. [Sistema Nyroh](docs/sistema/README.md): oferta, nichos e fluxo
+4. [Inteligência](docs/inteligencia/README.md)
+5. [Agentes](agents/ecossistema/README.md)
+6. [Estado e cobertura](docs/ESTADO-E-COBERTURA.md): o que está pronto, parcial e não feito
+7. [O que falta trazer da máquina antiga](docs/ARQUIVOS-QUE-FALTAM.md)
+8. [Arquivo histórico](archive/README.md)
+9. [Integração do roadmap](docs/INTEGRACAO-NYROH-ROADMAP.md): os 18 itens, peça por peça
+
+Arquivo importado que mudar precisa de motivo: `python scripts/verify_manifest.py --registrar "motivo"`.

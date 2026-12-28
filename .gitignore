@@ -20,11 +20,17 @@ build/
 id_rsa*
 *.log
 *.jsonl
+# Aprovacoes do auditor e casos de avaliacao fazem parte do projeto.
+!agents/ecossistema/agentes/auditor-guardiao/estado/provas-pecas.jsonl
+!evals/**/*.jsonl
+# Conversa de verdade nunca sobe.
+evals/**/*-reais.*
 *.zip
 packages/gestor-onboarding-construido/estado/trilhas/
 **/estado/trilhas/
 **/state/trilhas/
 **/fila/*.jsonl
+**/estado/vigia.json
 *.lock
 *.db-wal
 *.db-shm
